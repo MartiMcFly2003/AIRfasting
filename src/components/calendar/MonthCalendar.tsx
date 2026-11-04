@@ -81,11 +81,14 @@ const BLOCK_STYLES: Record<
 };
 
 /** User-facing phase labels, shared with the fast-planner dialogs so "Rise"/"Radiate" copy has one source of truth. */
+/** The locked framework: Inhale, Bloom, Radiate, Exhale. These were shown as "Rise" and "Rest"
+ *  for inhale and exhale, which left the interface and the method using different words for the
+ *  same four phases. */
 export const PHASE_LABELS: Record<PhaseBlockName, string> = {
-  inhale: "Rise",
+  inhale: "Inhale",
   bloom: "Bloom",
   radiate: "Radiate",
-  exhale: "Rest",
+  exhale: "Exhale",
 };
 
 export const FAST_MARKER_STYLE: Record<

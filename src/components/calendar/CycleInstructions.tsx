@@ -20,9 +20,9 @@ function ChevronDown(props: SVGProps<SVGSVGElement>) {
 }
 
 const CYCLE_COPY: string[] = [
-  "This calendar predicts your cycle from the first day of your last period and your average cycle length — four phases repeat each cycle: Rise, Bloom, Radiate and Rest.",
-  "Rise and Radiate are fasting-friendly windows, Bloom and Rest are nourish-only days with no fasting recommended. You can see exactly which day each phase starts by the small rising-sun icon (Rise) or radiating-sun icon (Radiate) in the corner of that day.",
-  "Tap any Rise (yellow) or Radiate (coral) day directly to plan a fast — set the type, start time and length.",
+  "This calendar predicts your cycle from the first day of your last period and your average cycle length — four phases repeat each cycle: Inhale, Bloom, Radiate and Exhale.",
+  "Inhale and Radiate are fasting-friendly windows, Bloom and Exhale are nourish-only days with no fasting recommended. You can see exactly which day each phase starts by the small rising-sun icon (Inhale) or radiating-sun icon (Radiate) in the corner of that day.",
+  "Tap any Inhale (gold) or Radiate (orange) day directly to plan a fast — set the type, start time and length.",
   "Future months are forecasted from your average cycle length. When your next predicted period arrives, tap it to confirm the actual date — or pick an earlier one if it started sooner.",
   "If a period lands on a different day than predicted, you'll be asked whether to treat it as a one-off or update your average cycle length going forward.",
   "Want to fast on a Bloom or Rest day anyway? \"Plan a fast outside my rhythm\" below the calendar lets you pick any date and time.",

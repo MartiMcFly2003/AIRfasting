@@ -69,7 +69,7 @@ function dateRangeLabel(dates: ISODate[]): string {
 export interface PlanFastDialogProps {
   /** 1+ contiguous dates from a single click or a committed drag range. */
   dates: ISODate[];
-  /** "Rise" or "Radiate" — for title/body copy. */
+  /** "Inhale" or "Radiate" — for title/body copy. */
   blockLabel: string;
   /** Set when editing a single already-planned day. */
   existingPlan?: FastPlan;
