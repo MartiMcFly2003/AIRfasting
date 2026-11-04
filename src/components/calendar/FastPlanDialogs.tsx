@@ -174,7 +174,7 @@ export function PlanFastDialog({
           type="time"
           value={startTime}
           onChange={(e) => setStartTime(e.target.value)}
-          className="w-full bg-transparent font-body text-sm text-ivory [color-scheme:dark] focus:outline-none"
+          className="w-full bg-transparent font-body text-sm text-ivory [color-scheme:light] focus:outline-none"
         />
       </label>
 

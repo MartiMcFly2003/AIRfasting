@@ -21,7 +21,7 @@ function InlineError({ children }: { children: React.ReactNode }) {
 }
 
 const DATE_INPUT =
-  "mt-2 w-full rounded-lg border border-ivory/20 bg-transparent px-3 py-2 font-body text-sm text-ivory focus:outline-none [color-scheme:dark]";
+  "mt-2 w-full rounded-lg border border-ivory/20 bg-transparent px-3 py-2 font-body text-sm text-ivory focus:outline-none [color-scheme:light]";
 
 export interface TimeZoneTravelDialogProps {
   userId: string;

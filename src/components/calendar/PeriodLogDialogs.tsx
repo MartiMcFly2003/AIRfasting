@@ -42,7 +42,7 @@ export function DateEntryDialog({
         min={min}
         max={max}
         onChange={(e) => setDate(e.target.value)}
-        className="mt-4 w-full rounded-lg border border-ivory/20 bg-transparent px-3 py-2 font-body text-sm text-ivory [color-scheme:dark]"
+        className="mt-4 w-full rounded-lg border border-ivory/20 bg-transparent px-3 py-2 font-body text-sm text-ivory [color-scheme:light]"
       />
       <div className="mt-5 flex flex-col gap-2">
         <PrimaryButton onClick={() => onConfirm(date)} disabled={min !== undefined && date < min}>
@@ -96,7 +96,7 @@ export function MonthEntryDialog({
         min={min}
         max={max}
         onChange={(e) => setMonth(e.target.value)}
-        className="mt-4 w-full rounded-lg border border-ivory/20 bg-transparent px-3 py-2 font-body text-sm text-ivory [color-scheme:dark]"
+        className="mt-4 w-full rounded-lg border border-ivory/20 bg-transparent px-3 py-2 font-body text-sm text-ivory [color-scheme:light]"
       />
       {taken && (
         <p className="mt-2 font-accent text-xs text-coral">

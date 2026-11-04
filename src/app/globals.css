@@ -1,34 +1,87 @@
 @import "tailwindcss";
 
+/*
+ * AIR runs on one fixed light theme — the "sanctuary" direction: warm cream ground, dark brown
+ * ink, gold and soft blue. It replaced a fixed dark theme in November 2026.
+ *
+ * Tokens are named for the ROLE they play, not the colour they happen to be. The old set
+ * (ivory, obsidian, silver) named colours, so `text-ivory` meant "near-white text" and every
+ * one of its ~470 uses had to be re-decided by hand when the ground changed from near-black to
+ * cream. Role names survive that: `text-ink` is the reading colour whatever the theme is, and a
+ * future change happens here instead of across 46 files.
+ *
+ * The colour-named tokens below are kept as aliases so screens not yet migrated still render,
+ * and so the migration can happen a screen at a time rather than in one unreviewable commit.
+ * They are deliberately not a long-term fixture — see MIGRATION at the bottom.
+ */
 :root {
-  --color-obsidian: #0b0b0f;
-  --color-ivory: #f6f3ec;
-  --color-coral: #ffba6a;
-  --color-gold: #ffc971;
-  --color-silver: #b7bcc6;
-  --color-period: #e8536a;
-  --color-yellow: #ffdd57;
+  /* ── ground and surfaces ─────────────────────────────────────────────── */
+  --color-ground: #fff8ec;        /* page background, warm cream */
+  --color-surface: #fffbf2;       /* cards sitting on the ground */
+  --color-surface-sunk: #fdf3e2;  /* wells, inputs, anything recessed */
+  --color-line: #ece0cc;          /* hairlines and card edges */
 
-  --color-phase-inhale: #e8b969;
-  --color-phase-bloom: #e8a6b8;
-  --color-phase-radiate: #ff8f5e;
-  --color-phase-exhale: #8f97a8;
+  /* ── ink ─────────────────────────────────────────────────────────────── */
+  --color-ink: #2a2014;           /* reading text, 13.8:1 on ground */
+  --color-ink-muted: #6a5840;     /* secondary text, 6.4:1 on ground */
+  --color-ink-faint: #8c7a60;     /* labels and eyebrows, 4.6:1 on ground */
+
+  /* ── accents ─────────────────────────────────────────────────────────── */
+  --color-sun: #e2a03c;           /* the primary accent; gold that holds on cream */
+  --color-sun-soft: #f2be66;      /* the gradient's bright end, decorative only */
+  --color-sky: #6ea5d7;           /* the cool counterpoint */
+  --color-sky-soft: #a9c6e2;
+  --color-period: #c2344a;        /* darkened from the dark theme's #e8536a for contrast */
+  --color-alert: #b4452c;         /* errors and refusals */
+
+  /* ── cycle phases ────────────────────────────────────────────────────── */
+  /* Solid, and each one legible as text on the cream ground — the dark theme's versions were
+     tuned against near-black and several of them washed out here. */
+  --color-phase-inhale: #b07d1f;
+  --color-phase-bloom: #b9527a;
+  --color-phase-radiate: #c4572a;
+  --color-phase-exhale: #5f7596;
+
+  /* ── aliases, kept only while screens migrate ────────────────────────── */
+  --color-obsidian: var(--color-ground);
+  --color-ivory: var(--color-ink);
+  --color-silver: var(--color-ink-muted);
+  --color-coral: var(--color-sun);
+  --color-gold: var(--color-sun);
+  --color-yellow: var(--color-sun-soft);
 }
 
 @theme inline {
-  --color-background: var(--color-obsidian);
-  --color-foreground: var(--color-ivory);
+  --color-background: var(--color-ground);
+  --color-foreground: var(--color-ink);
+
+  --color-ground: var(--color-ground);
+  --color-surface: var(--color-surface);
+  --color-surface-sunk: var(--color-surface-sunk);
+  --color-line: var(--color-line);
+
+  --color-ink: var(--color-ink);
+  --color-ink-muted: var(--color-ink-muted);
+  --color-ink-faint: var(--color-ink-faint);
+
+  --color-sun: var(--color-sun);
+  --color-sun-soft: var(--color-sun-soft);
+  --color-sky: var(--color-sky);
+  --color-sky-soft: var(--color-sky-soft);
+  --color-period: var(--color-period);
+  --color-alert: var(--color-alert);
+
+  --color-phase-inhale: var(--color-phase-inhale);
+  --color-phase-bloom: var(--color-phase-bloom);
+  --color-phase-radiate: var(--color-phase-radiate);
+  --color-phase-exhale: var(--color-phase-exhale);
+
+  /* aliases — remove with the last screen that uses them */
   --color-obsidian: var(--color-obsidian);
   --color-ivory: var(--color-ivory);
   --color-coral: var(--color-coral);
   --color-gold: var(--color-gold);
   --color-silver: var(--color-silver);
-  --color-period: var(--color-period);
-  --color-yellow: var(--color-yellow);
-  --color-phase-inhale: var(--color-phase-inhale);
-  --color-phase-bloom: var(--color-phase-bloom);
-  --color-phase-radiate: var(--color-phase-radiate);
-  --color-phase-exhale: var(--color-phase-exhale);
 
   --font-heading: var(--font-cinzel);
   --font-body: var(--font-inter);
@@ -36,15 +89,28 @@
 }
 
 html {
-  /* AIRfasting is a single fixed dark theme by design (no light-mode variant) — without this,
-     native browser chrome not manually styled elsewhere (mainly scrollbars; every date/time
-     input already forces [color-scheme:dark] individually) falls back to the browser's own
-     default rather than following the app's actual theme. */
-  color-scheme: dark;
+  /* One fixed light theme, declared so native chrome not styled by hand — scrollbars, and any
+     date or time input that hasn't been given [color-scheme] of its own — follows the app
+     rather than the browser's default. Every such input still carries its own, and those now
+     say light; a leftover [color-scheme:dark] shows as a black field on a cream card. */
+  color-scheme: light;
 }
 
 body {
   background: var(--color-background);
   color: var(--color-foreground);
   font-family: var(--font-body), Arial, Helvetica, sans-serif;
+  /* 16px floor for the whole app: the audience is 35-55 and the old 10-13px labels were the
+     single most common complaint in review. Smaller type is now a deliberate exception that
+     has to be written out, not the default a component inherits. */
+  font-size: 16px;
+  line-height: 1.55;
 }
+
+/*
+ * MIGRATION
+ * Screens still on the colour-named aliases render in the right colours but say the wrong
+ * thing: `text-ivory` is dark brown now. When a screen is rebuilt, swap it onto the role
+ * tokens — ivory to ink, silver to ink-muted, obsidian to ground or surface, coral and gold to
+ * sun — and when none are left, delete the alias blocks above.
+ */

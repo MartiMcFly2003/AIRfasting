@@ -20,7 +20,7 @@ function InlineError({ children }: { children: React.ReactNode }) {
 }
 
 const SELECT =
-  "mt-2 w-full rounded-lg border border-ivory/20 bg-obsidian px-3 py-2 font-body text-sm text-ivory focus:outline-none [color-scheme:dark]";
+  "mt-2 w-full rounded-lg border border-ivory/20 bg-obsidian px-3 py-2 font-body text-sm text-ivory focus:outline-none [color-scheme:light]";
 
 export interface TimeZoneConfirmDialogProps {
   userId: string;

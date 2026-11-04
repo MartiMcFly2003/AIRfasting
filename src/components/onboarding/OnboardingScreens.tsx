@@ -25,9 +25,9 @@ function todayAsISODate(): string {
 
 const FIELD_LABEL = "font-accent text-xs uppercase tracking-wider text-silver";
 const TEXT_INPUT =
-  "mt-1 w-full rounded-lg border border-ivory/20 bg-transparent px-3 py-2 font-body text-sm text-ivory focus:outline-none [color-scheme:dark]";
+  "mt-1 w-full rounded-lg border border-ivory/20 bg-transparent px-3 py-2 font-body text-sm text-ivory focus:outline-none [color-scheme:light]";
 const SELECT_INPUT =
-  "mt-2 w-full rounded-lg border border-ivory/20 bg-obsidian px-3 py-2 font-body text-sm text-ivory focus:outline-none [color-scheme:dark]";
+  "mt-2 w-full rounded-lg border border-ivory/20 bg-obsidian px-3 py-2 font-body text-sm text-ivory focus:outline-none [color-scheme:light]";
 
 export interface ConsentScreenProps extends ScreenProps {
   /** Bumped every time Next is pressed with something still unanswered. A counter rather than

@@ -19,4 +19,4 @@ export function InlineError({ children }: { children: React.ReactNode }) {
 
 export const FIELD_LABEL = "font-accent text-xs uppercase tracking-wider text-silver";
 export const TEXT_INPUT =
-  "mt-1 w-full rounded-lg border border-ivory/20 bg-transparent px-3 py-2 font-body text-sm text-ivory focus:outline-none [color-scheme:dark]";
+  "mt-1 w-full rounded-lg border border-ivory/20 bg-transparent px-3 py-2 font-body text-sm text-ivory focus:outline-none [color-scheme:light]";
