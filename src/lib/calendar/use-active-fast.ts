@@ -16,6 +16,15 @@ export interface ActiveFast {
   fastType: FastType;
   /** Set when this live fast is tracking against an existing plan; null for an ad-hoc fast. */
   planId: string | null;
+  /**
+   * What they are fasting toward, so the ring has something to fill. Null for an open-ended
+   * fast, which the brief treats as a legitimate choice rather than a missing answer.
+   *
+   * Optional on read: a fast that was already running when this field was added has no goal
+   * recorded, and losing somebody's in-progress fast to a schema change would be worse than
+   * showing it without a target.
+   */
+  goalHours?: number | null;
 }
 
 // Module-level store (single localStorage key, so a simple singleton is enough — no need for
@@ -57,7 +66,7 @@ function writeSnapshot(next: ActiveFast | null) {
 
 export interface UseActiveFastResult {
   activeFast: ActiveFast | null;
-  start: (fastType: FastType, planId: string | null) => void;
+  start: (fastType: FastType, planId: string | null, goalHours: number | null) => void;
   /** Clears the active fast and returns what was active, so the caller can build a FastLog. */
   stop: () => ActiveFast | null;
   elapsedMs: number;
@@ -75,8 +84,8 @@ export function useActiveFast(): UseActiveFastResult {
     return () => window.clearInterval(id);
   }, [activeFast]);
 
-  const start = useCallback((fastType: FastType, planId: string | null) => {
-    writeSnapshot({ startedAt: new Date().toISOString(), fastType, planId });
+  const start = useCallback((fastType: FastType, planId: string | null, goalHours: number | null) => {
+    writeSnapshot({ startedAt: new Date().toISOString(), fastType, planId, goalHours });
   }, []);
 
   const stop = useCallback(() => {

@@ -260,7 +260,7 @@ export function TodayScreen({
         </Ring>
 
         <Link
-          href="/calendar"
+          href={activeFast ? "/fast" : "/calendar"}
           className="flex min-h-[56px] w-full items-center justify-center rounded-full border border-white/95 font-accent text-[17px] font-semibold text-ink"
           style={{
             background:
@@ -268,7 +268,7 @@ export function TodayScreen({
             boxShadow: "0 12px 28px rgba(226,160,60,0.38), inset 0 1px 0 rgba(255,255,255,0.9)",
           }}
         >
-          {activeFast ? "Enter the fast" : nextPlan ? "Enter the fast" : "Plan a fast"}
+          {activeFast ? "Enter the fast" : nextPlan ? "Go to your plan" : "Plan a fast"}
         </Link>
 
         {!activeFast && nextPlan && (

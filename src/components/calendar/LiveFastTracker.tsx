@@ -31,7 +31,7 @@ export interface LiveFastTrackerProps {
   todaysPlan?: FastPlan;
   /** Contextual copy on typical fast durations — informational only, shown to every tier. */
   durationTip?: string;
-  onStart: (fastType: FastType, planId: string | null) => void;
+  onStart: (fastType: FastType, planId: string | null, goalHours: number | null) => void;
   onStop: () => void;
 }
 
@@ -108,7 +108,7 @@ export function LiveFastTracker({
         </div>
         <button
           type="button"
-          onClick={() => onStart(todaysPlan.fastType, todaysPlan.id)}
+          onClick={() => onStart(todaysPlan.fastType, todaysPlan.id, todaysPlan.plannedHours ? Number(todaysPlan.plannedHours) : null)}
           className="shrink-0 rounded-full bg-ivory px-4 py-1.5 font-accent text-xs font-medium text-obsidian transition-opacity hover:opacity-90"
         >
           Start fast
@@ -131,7 +131,7 @@ export function LiveFastTracker({
         <StartFastDialog
           durationTip={durationTip}
           onConfirm={(fastType) => {
-            onStart(fastType, null);
+            onStart(fastType, null, null);
             setDialogOpen(false);
           }}
           onCancel={() => setDialogOpen(false)}
