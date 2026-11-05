@@ -1,14 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { FastType } from "./fast-plans";
-
-const STORAGE_KEY = "air:activeFast:v1";
+import { clearActiveFast, saveActiveFast } from "./persistence/active-fast";
 
 /**
- * The in-progress live fast — persisted to localStorage so a refresh or closed tab doesn't
- * lose it. Deliberately the only piece of calendar state with real persistence this pass;
- * everything else (periodHistory, fastPlans, etc.) still resets on refresh.
+ * The fast running right now.
+ *
+ * It lives on the server, in four columns on the person's profile. It used to live in
+ * localStorage, which survived a refresh and nothing else: a fast begun on a phone was
+ * invisible on a laptop, and a replaced phone lost it mid-way. A fast can run three days.
+ *
+ * The screen is seeded with what the server already knew — the page that renders this has read
+ * it — so there is no loading state and no flash of "no fast running" in front of somebody who
+ * is, in fact, fasting.
  */
 export interface ActiveFast {
   /** ISO 8601 timestamp, includes time (unlike ISODate used elsewhere). */
@@ -16,84 +21,71 @@ export interface ActiveFast {
   fastType: FastType;
   /** Set when this live fast is tracking against an existing plan; null for an ad-hoc fast. */
   planId: string | null;
-  /**
-   * What they are fasting toward, so the ring has something to fill. Null for an open-ended
-   * fast, which the brief treats as a legitimate choice rather than a missing answer.
-   *
-   * Optional on read: a fast that was already running when this field was added has no goal
-   * recorded, and losing somebody's in-progress fast to a schema change would be worse than
-   * showing it without a target.
-   */
+  /** What they are fasting toward. Null for an open-ended fast, which is a choice. */
   goalHours?: number | null;
-}
-
-// Module-level store (single localStorage key, so a simple singleton is enough — no need for
-// a per-instance store). Read via useSyncExternalStore rather than useState+useEffect so the
-// client/server snapshot mismatch is handled by React itself instead of a setState-in-effect,
-// which both avoids a hydration mismatch and an extra render pass.
-let cachedSnapshot: ActiveFast | null | undefined;
-const listeners = new Set<() => void>();
-
-function readFromStorage(): ActiveFast | null {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as ActiveFast) : null;
-  } catch {
-    return null;
-  }
-}
-
-function getSnapshot(): ActiveFast | null {
-  if (cachedSnapshot === undefined) cachedSnapshot = readFromStorage();
-  return cachedSnapshot;
-}
-
-function getServerSnapshot(): ActiveFast | null {
-  return null;
-}
-
-function subscribe(callback: () => void): () => void {
-  listeners.add(callback);
-  return () => listeners.delete(callback);
-}
-
-function writeSnapshot(next: ActiveFast | null) {
-  cachedSnapshot = next;
-  if (next) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-  else window.localStorage.removeItem(STORAGE_KEY);
-  for (const listener of listeners) listener();
 }
 
 export interface UseActiveFastResult {
   activeFast: ActiveFast | null;
-  start: (fastType: FastType, planId: string | null, goalHours: number | null) => void;
-  /** Clears the active fast and returns what was active, so the caller can build a FastLog. */
-  stop: () => ActiveFast | null;
+  /** Writes through to the server; the screen updates immediately either way. */
+  start: (fastType: FastType, planId: string | null, goalHours: number | null) => Promise<void>;
+  /** Clears it and returns what was running, so the caller can build a FastLog. */
+  stop: () => Promise<ActiveFast | null>;
   elapsedMs: number;
+  /** Set when a write failed — the screen has already moved, so somebody has to say so. */
+  syncError: string | null;
 }
 
-export function useActiveFast(): UseActiveFastResult {
-  const activeFast = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+export function useActiveFast(
+  userId: string,
+  initialActiveFast: ActiveFast | null,
+): UseActiveFastResult {
+  const [activeFast, setActiveFast] = useState<ActiveFast | null>(initialActiveFast);
   const [now, setNow] = useState(() => Date.now());
+  const [syncError, setSyncError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!activeFast) return;
-    // Ticking every second (rather than every minute) is what makes the display visibly
-    // read as "running" rather than a frozen number.
+    // Every second rather than every minute: a number that only moves once a minute reads as
+    // frozen, and the whole point of this screen is that something is running.
     const id = window.setInterval(() => setNow(Date.now()), 1_000);
     return () => window.clearInterval(id);
   }, [activeFast]);
 
-  const start = useCallback((fastType: FastType, planId: string | null, goalHours: number | null) => {
-    writeSnapshot({ startedAt: new Date().toISOString(), fastType, planId, goalHours });
-  }, []);
+  const start = useCallback(
+    async (fastType: FastType, planId: string | null, goalHours: number | null) => {
+      const next: ActiveFast = {
+        startedAt: new Date().toISOString(),
+        fastType,
+        planId,
+        goalHours,
+      };
+      // Shown first, saved second. A fast that starts the moment it is tapped and reconciles
+      // afterwards is right far more often than a spinner over a button.
+      setActiveFast(next);
+      setNow(Date.now());
+      setSyncError(null);
+      try {
+        await saveActiveFast(userId, next);
+      } catch (error) {
+        setSyncError((error as Error).message);
+      }
+    },
+    [userId],
+  );
 
-  const stop = useCallback(() => {
-    const current = getSnapshot();
-    writeSnapshot(null);
+  const stop = useCallback(async () => {
+    const current = activeFast;
+    setActiveFast(null);
+    setSyncError(null);
+    try {
+      await clearActiveFast(userId);
+    } catch (error) {
+      setSyncError((error as Error).message);
+    }
     return current;
-  }, []);
+  }, [activeFast, userId]);
 
   const elapsedMs = activeFast ? now - new Date(activeFast.startedAt).getTime() : 0;
-  return { activeFast, start, stop, elapsedMs };
+  return { activeFast, start, stop, elapsedMs, syncError };
 }

@@ -11,6 +11,7 @@ import type { PauseReason } from "@/components/calendar/PauseDialogs";
 import { TRACK_PROTOCOL, toISODate, type ISODate, type Track, type YearMonth } from "@/lib/calendar";
 import type { FastLog, FastPlan } from "@/lib/calendar/fast-plans";
 import { getMoonHighlightsForMonth } from "@/lib/calendar/moon-highlights";
+import { rowToActiveFast } from "@/lib/calendar/persistence/active-fast";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { graceDaysRemaining, type DunningState } from "@/lib/billing/dunning";
@@ -56,7 +57,7 @@ export default async function CalendarPage({ searchParams }: CalendarPageProps) 
   const { data: profile } = await supabase
     .from("user_profiles")
     .select(
-      "track, last_period_date, cycle_length, paused_reason, role, notifications_prompt_answered_at, timezone, home_timezone, timezone_reverts_on, timezone_confirmed_at, timezone_travel_declined, subscription_status, past_due_since, dunning_frozen_at, last_seen_at",
+      "track, last_period_date, cycle_length, paused_reason, role, notifications_prompt_answered_at, timezone, home_timezone, timezone_reverts_on, timezone_confirmed_at, timezone_travel_declined, subscription_status, past_due_since, dunning_frozen_at, last_seen_at, active_fast_started_at, active_fast_type, active_fast_plan_id, active_fast_goal_hours",
     )
     .eq("user_id", user.id)
     .single();
@@ -219,6 +220,7 @@ export default async function CalendarPage({ searchParams }: CalendarPageProps) 
       />
 
       <CalendarTrackManager
+        initialActiveFast={rowToActiveFast(profile)}
         initialTrack={track}
         tier={tier}
         viewedMonth={viewedMonth}

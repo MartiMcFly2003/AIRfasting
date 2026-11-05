@@ -22,7 +22,7 @@ import { insertFastLog } from "@/lib/calendar/persistence/fast-logs";
 import { syncNoPeriodMonths } from "@/lib/calendar/persistence/no-period-months";
 import { syncPeriodHistory } from "@/lib/calendar/persistence/period-logs";
 import { saveCycleLength, savePauseState, saveTrack } from "@/lib/calendar/persistence/profile-fields";
-import { useActiveFast } from "@/lib/calendar/use-active-fast";
+import { useActiveFast, type ActiveFast } from "@/lib/calendar/use-active-fast";
 import { CalendarView } from "./CalendarView";
 import { CycleHistoryPanel } from "./CycleHistoryPanel";
 import { FastAnalysisPanel, FastPlanSummaryPanel } from "./FastPlanningPanels";
@@ -83,6 +83,8 @@ export interface CalendarTrackManagerProps {
   /** Signed-in user id, or null when unauthenticated (the URL-param preview path). Every
    *  mutation below only persists to Supabase when this is set. */
   userId: string | null;
+  /** What the server knew was running when the page rendered. */
+  initialActiveFast: ActiveFast | null;
   initialPeriodHistory?: ISODate[];
   /** First-of-month ISODates explicitly marked "no period". */
   initialNoPeriodMonths?: ISODate[];
@@ -102,6 +104,7 @@ export function CalendarTrackManager({
   content,
   initialPeriodDate,
   userId,
+  initialActiveFast,
   initialPeriodHistory,
   initialNoPeriodMonths,
   initialFastPlans,
@@ -137,7 +140,13 @@ export function CalendarTrackManager({
   // Dismissing the prep/refeed nudge only silences it for the current day — it naturally
   // reappears once todayISO advances, with no extra persistence needed.
   const [nudgeDismissedDate, setNudgeDismissedDate] = useState<ISODate | null>(null);
-  const { activeFast, start: startFast, stop: stopFast, elapsedMs } = useActiveFast();
+  const {
+    activeFast,
+    start: startFast,
+    stop: stopFast,
+    elapsedMs,
+    syncError: fastSyncError,
+  } = useActiveFast(userId ?? "", initialActiveFast);
 
   function reportSyncError(e: unknown) {
     console.error(e);
@@ -242,8 +251,8 @@ export function CalendarTrackManager({
   }
   const prepRefeedTip = showRefeedNudge ? content["refeed_day_after"] : content["prep_day_before"];
 
-  function handleStopFast() {
-    const finished = stopFast();
+  async function handleStopFast() {
+    const finished = await stopFast();
     if (!finished) return;
     const plan = finished.planId ? fastPlans.find((p) => p.id === finished.planId) : undefined;
     const endedAt = new Date();
@@ -311,9 +320,11 @@ export function CalendarTrackManager({
 
   return (
     <>
-      {syncError && (
+      {/* The timer writes to the server now, and its failures belong in this same banner:
+          from the reader's side a write that didn't land is a write that didn't land. */}
+      {(syncError ?? fastSyncError) && (
         <div className="flex w-full max-w-xl items-center justify-between gap-3 rounded-xl border border-coral/30 bg-coral/10 px-4 py-3 text-sm text-ivory">
-          <span>Couldn&apos;t save your last change — {syncError}</span>
+          <span>Couldn&apos;t save your last change — {syncError ?? fastSyncError}</span>
           <button
             type="button"
             onClick={() => setSyncError(null)}

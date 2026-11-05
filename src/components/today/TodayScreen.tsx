@@ -5,9 +5,12 @@ import { useState } from "react";
 import { PHASE_LABELS } from "@/components/calendar/MonthCalendar";
 import type { PhaseBlockName } from "@/lib/calendar";
 import type { FastPlan } from "@/lib/calendar/fast-plans";
-import { useActiveFast } from "@/lib/calendar/use-active-fast";
+import { useActiveFast, type ActiveFast } from "@/lib/calendar/use-active-fast";
 
 export interface TodayScreenProps {
+  userId: string;
+  /** Seeded from the server so the hero shows a running fast on first paint. */
+  initialActiveFast: ActiveFast | null;
   phase: PhaseBlockName;
   cycleDay: number;
   fastingPossible: boolean;
@@ -195,6 +198,8 @@ function Rituals() {
 }
 
 export function TodayScreen({
+  userId,
+  initialActiveFast,
   phase,
   cycleDay,
   fastingPossible,
@@ -202,7 +207,7 @@ export function TodayScreen({
   foodGuidance,
   hasFasted,
 }: TodayScreenProps) {
-  const { activeFast, elapsedMs } = useActiveFast();
+  const { activeFast, elapsedMs } = useActiveFast(userId, initialActiveFast);
   const hour = new Date().getHours();
 
   const goalHours = activeFast && nextPlan?.plannedHours ? Number(nextPlan.plannedHours) : 16;

@@ -1,6 +1,10 @@
 import { redirect } from "next/navigation";
 import { TabBar } from "@/components/shell/TabBar";
 import { FastScreen } from "@/components/today/FastScreen";
+import {
+  ACTIVE_FAST_COLUMNS,
+  rowToActiveFast,
+} from "@/lib/calendar/persistence/active-fast";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -19,9 +23,15 @@ export default async function FastPage() {
   } = await supabase.auth.getUser();
   if (!user) redirect("/log-in");
 
+  const { data: profile } = await supabase
+    .from("user_profiles")
+    .select(ACTIVE_FAST_COLUMNS)
+    .eq("user_id", user.id)
+    .single();
+
   return (
     <>
-      <FastScreen userId={user.id} />
+      <FastScreen userId={user.id} initialActiveFast={rowToActiveFast(profile)} />
       <TabBar />
     </>
   );

@@ -3,6 +3,10 @@ import { TabBar } from "@/components/shell/TabBar";
 import { TodayScreen } from "@/components/today/TodayScreen";
 import { getPhaseDayInfo, type Track } from "@/lib/calendar";
 import type { FastPlan } from "@/lib/calendar/fast-plans";
+import {
+  ACTIVE_FAST_COLUMNS,
+  rowToActiveFast,
+} from "@/lib/calendar/persistence/active-fast";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -31,7 +35,7 @@ export default async function TodayPage() {
 
   const { data: profile } = await supabase
     .from("user_profiles")
-    .select("track, last_period_date, cycle_length")
+    .select(`track, last_period_date, cycle_length, ${ACTIVE_FAST_COLUMNS}`)
     .eq("user_id", user.id)
     .single();
 
@@ -85,6 +89,8 @@ export default async function TodayPage() {
   return (
     <>
       <TodayScreen
+        userId={user.id}
+        initialActiveFast={rowToActiveFast(profile)}
         phase={phase}
         cycleDay={phaseInfo?.cycleDay ?? 1}
         fastingPossible={phaseInfo?.fastingPossible ?? true}

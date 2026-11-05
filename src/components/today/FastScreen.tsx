@@ -4,10 +4,13 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { FastLog } from "@/lib/calendar/fast-plans";
 import { insertFastLog } from "@/lib/calendar/persistence/fast-logs";
-import { useActiveFast } from "@/lib/calendar/use-active-fast";
+import { useActiveFast, type ActiveFast } from "@/lib/calendar/use-active-fast";
 
 export interface FastScreenProps {
   userId: string;
+  /** What the server already knew was running, so the screen opens on it rather than on a
+   *  flash of "no fast running" in front of somebody who is fasting. */
+  initialActiveFast: ActiveFast | null;
 }
 
 /**
@@ -52,9 +55,9 @@ function timeOfDay(iso: string): string {
   return d.toLocaleString("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false });
 }
 
-export function FastScreen({ userId }: FastScreenProps) {
+export function FastScreen({ userId, initialActiveFast }: FastScreenProps) {
   const router = useRouter();
-  const { activeFast, stop, elapsedMs } = useActiveFast();
+  const { activeFast, stop, elapsedMs, syncError } = useActiveFast(userId, initialActiveFast);
   const [step, setStep] = useState<"running" | "confirming" | "summary">("running");
   const [ended, setEnded] = useState<{ ms: number; startedAt: string } | null>(null);
   const [mood, setMood] = useState<string | null>(null);
@@ -87,7 +90,7 @@ export function FastScreen({ userId }: FastScreenProps) {
   async function handleEnd() {
     setError(null);
     setSaving(true);
-    const stopped = stop();
+    const stopped = await stop();
     if (!stopped) {
       setSaving(false);
       return;
@@ -174,9 +177,9 @@ export function FastScreen({ userId }: FastScreenProps) {
           </p>
         </div>
 
-        {error && (
+        {(error || syncError) && (
           <p className="font-accent text-sm text-alert">
-            Your fast ended, but saving it failed — {error}
+            Your fast ended, but saving it failed — {error ?? syncError}
           </p>
         )}
 
