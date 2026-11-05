@@ -85,6 +85,8 @@ export interface CalendarTrackManagerProps {
   userId: string | null;
   /** What the server knew was running when the page rendered. */
   initialActiveFast: ActiveFast | null;
+  /** The clock the server rendered with — keeps the first client paint identical. */
+  serverNow: number;
   initialPeriodHistory?: ISODate[];
   /** First-of-month ISODates explicitly marked "no period". */
   initialNoPeriodMonths?: ISODate[];
@@ -105,6 +107,7 @@ export function CalendarTrackManager({
   initialPeriodDate,
   userId,
   initialActiveFast,
+  serverNow,
   initialPeriodHistory,
   initialNoPeriodMonths,
   initialFastPlans,
@@ -146,7 +149,7 @@ export function CalendarTrackManager({
     stop: stopFast,
     elapsedMs,
     syncError: fastSyncError,
-  } = useActiveFast(userId ?? "", initialActiveFast);
+  } = useActiveFast(userId ?? "", initialActiveFast, serverNow);
 
   function reportSyncError(e: unknown) {
     console.error(e);

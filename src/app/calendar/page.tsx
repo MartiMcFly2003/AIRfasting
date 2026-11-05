@@ -54,6 +54,10 @@ export default async function CalendarPage({ searchParams }: CalendarPageProps) 
 
   if (!user) redirect("/log-in");
 
+  // Read once and handed to the client: the ring's dash offset is computed from it, and a
+  // second reading a few milliseconds later is what a hydration mismatch is made of.
+  const serverNow = new Date().getTime();
+
   const { data: profile } = await supabase
     .from("user_profiles")
     .select(
@@ -221,6 +225,7 @@ export default async function CalendarPage({ searchParams }: CalendarPageProps) 
 
       <CalendarTrackManager
         initialActiveFast={rowToActiveFast(profile)}
+        serverNow={serverNow}
         initialTrack={track}
         tier={tier}
         viewedMonth={viewedMonth}

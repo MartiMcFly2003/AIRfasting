@@ -11,6 +11,8 @@ export interface FastScreenProps {
   /** What the server already knew was running, so the screen opens on it rather than on a
    *  flash of "no fast running" in front of somebody who is fasting. */
   initialActiveFast: ActiveFast | null;
+  /** The clock the server rendered with — keeps the first client paint identical. */
+  serverNow: number;
 }
 
 /**
@@ -55,9 +57,9 @@ function timeOfDay(iso: string): string {
   return d.toLocaleString("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false });
 }
 
-export function FastScreen({ userId, initialActiveFast }: FastScreenProps) {
+export function FastScreen({ userId, initialActiveFast, serverNow }: FastScreenProps) {
   const router = useRouter();
-  const { activeFast, stop, elapsedMs, syncError } = useActiveFast(userId, initialActiveFast);
+  const { activeFast, stop, elapsedMs, syncError } = useActiveFast(userId, initialActiveFast, serverNow);
   const [step, setStep] = useState<"running" | "confirming" | "summary">("running");
   const [ended, setEnded] = useState<{ ms: number; startedAt: string } | null>(null);
   const [mood, setMood] = useState<string | null>(null);

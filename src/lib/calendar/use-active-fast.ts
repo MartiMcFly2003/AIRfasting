@@ -39,9 +39,19 @@ export interface UseActiveFastResult {
 export function useActiveFast(
   userId: string,
   initialActiveFast: ActiveFast | null,
+  /**
+   * The clock the server rendered with.
+   *
+   * Without it the server computes elapsed time a fraction of a second before the browser
+   * does, the ring's dash offset differs in the sixth decimal place, and React reports a
+   * hydration mismatch on every page that shows a running fast. Starting from the server's
+   * own reading makes the first client render identical by construction; the interval below
+   * takes over a second later and nobody sees the difference.
+   */
+  serverNow: number,
 ): UseActiveFastResult {
   const [activeFast, setActiveFast] = useState<ActiveFast | null>(initialActiveFast);
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState(serverNow);
   const [syncError, setSyncError] = useState<string | null>(null);
 
   useEffect(() => {

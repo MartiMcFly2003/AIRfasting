@@ -11,6 +11,8 @@ export interface TodayScreenProps {
   userId: string;
   /** Seeded from the server so the hero shows a running fast on first paint. */
   initialActiveFast: ActiveFast | null;
+  /** The clock the server rendered with — keeps the first client paint identical. */
+  serverNow: number;
   phase: PhaseBlockName;
   cycleDay: number;
   fastingPossible: boolean;
@@ -200,6 +202,7 @@ function Rituals() {
 export function TodayScreen({
   userId,
   initialActiveFast,
+  serverNow,
   phase,
   cycleDay,
   fastingPossible,
@@ -207,7 +210,7 @@ export function TodayScreen({
   foodGuidance,
   hasFasted,
 }: TodayScreenProps) {
-  const { activeFast, elapsedMs } = useActiveFast(userId, initialActiveFast);
+  const { activeFast, elapsedMs } = useActiveFast(userId, initialActiveFast, serverNow);
   const hour = new Date().getHours();
 
   const goalHours = activeFast && nextPlan?.plannedHours ? Number(nextPlan.plannedHours) : 16;

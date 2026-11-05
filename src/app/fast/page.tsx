@@ -23,6 +23,10 @@ export default async function FastPage() {
   } = await supabase.auth.getUser();
   if (!user) redirect("/log-in");
 
+  // Read once and handed to the client: the ring's dash offset is computed from it, and a
+  // second reading a few milliseconds later is what a hydration mismatch is made of.
+  const serverNow = new Date().getTime();
+
   const { data: profile } = await supabase
     .from("user_profiles")
     .select(ACTIVE_FAST_COLUMNS)
@@ -31,7 +35,11 @@ export default async function FastPage() {
 
   return (
     <>
-      <FastScreen userId={user.id} initialActiveFast={rowToActiveFast(profile)} />
+      <FastScreen
+        userId={user.id}
+        initialActiveFast={rowToActiveFast(profile)}
+        serverNow={serverNow}
+      />
       <TabBar />
     </>
   );

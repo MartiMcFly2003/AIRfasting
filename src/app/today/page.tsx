@@ -33,6 +33,10 @@ export default async function TodayPage() {
   } = await supabase.auth.getUser();
   if (!user) redirect("/log-in");
 
+  // Read once and handed to the client: the ring's dash offset is computed from it, and a
+  // second reading a few milliseconds later is what a hydration mismatch is made of.
+  const serverNow = new Date().getTime();
+
   const { data: profile } = await supabase
     .from("user_profiles")
     .select(`track, last_period_date, cycle_length, ${ACTIVE_FAST_COLUMNS}`)
@@ -91,6 +95,7 @@ export default async function TodayPage() {
       <TodayScreen
         userId={user.id}
         initialActiveFast={rowToActiveFast(profile)}
+        serverNow={serverNow}
         phase={phase}
         cycleDay={phaseInfo?.cycleDay ?? 1}
         fastingPossible={phaseInfo?.fastingPossible ?? true}
