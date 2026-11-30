@@ -24,6 +24,7 @@ import {
 import { useFastPlanCrud } from "@/lib/calendar/use-fast-plan-crud";
 import { CycleInstructions } from "./CycleInstructions";
 import { FastContinuationDialog, LogActualHoursDialog, PlanFastDialog, RefeedInfoDialog } from "./FastPlanDialogs";
+import { MarkerLegend } from "./CalendarLegend";
 import { MonthCalendar, PhaseLegend, PHASE_LABELS } from "./MonthCalendar";
 import { MoonHighlightDialog } from "./MoonHighlightDialog";
 import { CycleDeviationDialog, DateEntryDialog } from "./PeriodLogDialogs";
@@ -363,6 +364,7 @@ export function CalendarView({
       />
 
       <PhaseLegend />
+      <MarkerLegend />
 
       <button
         type="button"

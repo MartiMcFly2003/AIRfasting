@@ -114,3 +114,20 @@ body {
  * tokens — ivory to ink, silver to ink-muted, obsidian to ground or surface, coral and gold to
  * sun — and when none are left, delete the alias blocks above.
  */
+
+/*
+ * The bottom sheet's entrance. Dialogs on a phone slide up from the bottom edge rather than
+ * appearing in place, so the sheet reads as having come from somewhere and as being able to go
+ * back there. Declared here rather than inline because Tailwind's arbitrary-animation syntax
+ * can name a keyframe but not define one.
+ */
+@keyframes sheet-rise {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}

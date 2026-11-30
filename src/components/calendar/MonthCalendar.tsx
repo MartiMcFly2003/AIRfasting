@@ -523,12 +523,15 @@ export function PhaseLegend() {
     <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
       {entries.map(({ block, fastingPossible }) => {
         const style = BLOCK_STYLES[block];
-        const descriptor = fastingPossible ? "fasting possible" : "nourish";
+        // PHASE_LABELS, not style.label: BLOCK_STYLES still carries the old "Rise"/"Rest"
+        // wording, so the legend was naming two of the four phases differently from every
+        // other screen — the one place on the calendar whose whole job is to explain them.
+        const descriptor = fastingPossible ? "fast-friendly" : "nourish";
         return (
           <div key={block} className="flex items-center gap-2">
             <span className={`h-2.5 w-2.5 rounded-full ${style.solidBg}`} />
             <span className="font-accent text-sm text-silver">
-              {style.label} <span className="text-silver/60">· {descriptor}</span>
+              {PHASE_LABELS[block]} <span className="text-silver/60">· {descriptor}</span>
             </span>
           </div>
         );
