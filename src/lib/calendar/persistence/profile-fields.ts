@@ -30,3 +30,19 @@ export async function saveCycleLength(userId: string, cycleLength: number): Prom
     .eq("user_id", userId);
   if (error) throw error;
 }
+
+/**
+ * Records that the calendar's first-run walkthrough has been shown.
+ *
+ * Fire-and-forget at the call site: if this write fails the worst outcome is that the
+ * introduction appears once more, which is not worth blocking her on a spinner or interrupting
+ * with an error she can do nothing about.
+ */
+export async function markCalendarIntroSeen(userId: string): Promise<void> {
+  const supabase = createClient();
+  const { error } = await supabase
+    .from("user_profiles")
+    .update({ calendar_intro_seen_at: new Date().toISOString() })
+    .eq("user_id", userId);
+  if (error) throw error;
+}

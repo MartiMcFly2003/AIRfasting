@@ -24,8 +24,14 @@ import { getPlansForMonth, type FastLog, type FastPlan } from "@/lib/calendar/fa
 import { insertFastLog } from "@/lib/calendar/persistence/fast-logs";
 import { syncNoPeriodMonths } from "@/lib/calendar/persistence/no-period-months";
 import { syncPeriodHistory } from "@/lib/calendar/persistence/period-logs";
-import { saveCycleLength, savePauseState, saveTrack } from "@/lib/calendar/persistence/profile-fields";
+import {
+  markCalendarIntroSeen,
+  saveCycleLength,
+  savePauseState,
+  saveTrack,
+} from "@/lib/calendar/persistence/profile-fields";
 import { useActiveFast, type ActiveFast } from "@/lib/calendar/use-active-fast";
+import { CalendarIntro } from "./CalendarIntro";
 import { CalendarView } from "./CalendarView";
 import { CycleHistoryPanel } from "./CycleHistoryPanel";
 import { FastAnalysisPanel, FastPlanSummaryPanel } from "./FastPlanningPanels";
@@ -103,6 +109,8 @@ export interface CalendarTrackManagerProps {
   initialFastLogs?: FastLog[];
   initialCycleLength?: number;
   initialPause?: PauseState | null;
+  /** True once she has been through (or skipped) the first-run walkthrough. */
+  introSeen?: boolean;
 }
 
 export function CalendarTrackManager({
@@ -123,6 +131,7 @@ export function CalendarTrackManager({
   initialFastLogs,
   initialCycleLength,
   initialPause,
+  introSeen,
 }: CalendarTrackManagerProps) {
   const router = useRouter();
   const [track, setTrack] = useState<Track>(initialTrack);
@@ -145,6 +154,7 @@ export function CalendarTrackManager({
   const [regularBannerDismissed, setRegularBannerDismissed] = useState(false);
   const [irregularDialogDismissed, setIrregularDialogDismissed] = useState(false);
   const [absenceDialogDismissed, setAbsenceDialogDismissed] = useState(false);
+  const [introDismissed, setIntroDismissed] = useState(false);
   const [showUnpauseDialog, setShowUnpauseDialog] = useState(false);
   const [showLogHistoricDialog, setShowLogHistoricDialog] = useState(false);
   const [showLogNoPeriodDialog, setShowLogNoPeriodDialog] = useState(false);
@@ -244,7 +254,21 @@ export function CalendarTrackManager({
   // cycle, and after twelve months that framing has stopped making sense. Only one of the two
   // ever shows.
   const today = todayISO ?? todayAsISODate();
+
+  // The introduction comes before every other prompt. Being asked whether your cycle has
+  // changed is a strange first thing to meet on a screen whose colours have not been explained
+  // yet, and both of the prompts below will still be waiting afterwards.
+  const showIntro = !introSeen && !introDismissed;
+
+  function dismissIntro() {
+    setIntroDismissed(true);
+    // Not awaited: if this write fails she sees the introduction once more, which is not worth
+    // an error message she can do nothing about.
+    if (userId) void markCalendarIntroSeen(userId).catch(reportSyncError);
+  }
+
   const showAbsenceDialog =
+    !showIntro &&
     track !== "weekly_rhythm" &&
     track !== "no_cycle" &&
     pause === null &&
@@ -252,6 +276,7 @@ export function CalendarTrackManager({
     hasProlongedAbsence(periodHistory, today);
 
   const showIrregularDialog =
+    !showIntro &&
     !showAbsenceDialog &&
     protocol === "protocol1" &&
     pause === null &&
@@ -475,6 +500,13 @@ export function CalendarTrackManager({
 
       <FastPlanSummaryPanel plans={getPlansForMonth(fastPlans, viewedMonth)} monthLabel={monthLabel} />
       <FastAnalysisPanel plans={fastPlans} logs={fastLogs} />
+
+      {showIntro && (
+        <CalendarIntro
+          variant={protocol === "protocol3" ? "weekly" : "banded"}
+          onDone={dismissIntro}
+        />
+      )}
 
       {showAbsenceDialog && (
         <ProlongedAbsenceDialog
