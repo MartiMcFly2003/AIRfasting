@@ -95,3 +95,50 @@ export function getAverageOfLastNCycles(periodHistory: ISODate[], n = 3): number
   const lastN = lengths.slice(-n);
   return Math.round(lastN.reduce((sum, x) => sum + x, 0) / n);
 }
+
+/**
+ * Twelve consecutive months without a period is the clinical marker for menopause.
+ *
+ * This app cannot observe that. It can only observe that nothing has been *logged* for twelve
+ * months, which is a different fact with the same shape — somebody who stopped opening the app
+ * looks identical to somebody whose cycle ended. So nothing downstream of this should tell a
+ * person she is menopausal; it should tell her what the app can actually see and let her say
+ * which it is.
+ */
+export const PROLONGED_ABSENCE_MONTHS = 12;
+
+/** Whole months between the most recent logged period and today, or null if none logged. */
+export function monthsSinceLastPeriod(periodHistory: ISODate[], today: ISODate): number | null {
+  const mostRecent = [...periodHistory].sort().at(-1);
+  if (!mostRecent) return null;
+  // Whole months rather than days / 30: "eleven months" should not become twelve because of
+  // which months they happened to be.
+  const [ly, lm] = mostRecent.split("-").map(Number);
+  const [ty, tm, td] = today.split("-").map(Number);
+  const ld = Number(mostRecent.split("-")[2]);
+  let months = (ty - ly) * 12 + (tm - lm);
+  if (td < ld) months -= 1;
+  return Math.max(0, months);
+}
+
+/**
+ * True once nothing has been logged for a year.
+ *
+ * Deliberately not called "isMenopausal". Explicitly recorded "no period this month" entries
+ * make the absence far more credible than silence does, so they are counted separately and the
+ * caller can say so.
+ */
+export function hasProlongedAbsence(periodHistory: ISODate[], today: ISODate): boolean {
+  const months = monthsSinceLastPeriod(periodHistory, today);
+  return months != null && months >= PROLONGED_ABSENCE_MONTHS;
+}
+
+/** How many of the trailing 12 months she explicitly marked as having had no period. */
+export function confirmedNoPeriodMonths(noPeriodMonths: ISODate[], today: ISODate): number {
+  const [ty, tm] = today.split("-").map(Number);
+  return noPeriodMonths.filter((m) => {
+    const [y, mo] = m.split("-").map(Number);
+    const age = (ty - y) * 12 + (tm - mo);
+    return age >= 0 && age < PROLONGED_ABSENCE_MONTHS;
+  }).length;
+}

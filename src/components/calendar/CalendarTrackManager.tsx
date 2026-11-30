@@ -13,7 +13,10 @@ import {
 } from "@/lib/calendar";
 import {
   detectLatePeriod,
+  confirmedNoPeriodMonths,
   detectRegularity,
+  hasProlongedAbsence,
+  monthsSinceLastPeriod,
   getAverageOfLastNCycles,
   getCycleLengths,
 } from "@/lib/calendar/cycle-analysis";
@@ -29,7 +32,13 @@ import { FastAnalysisPanel, FastPlanSummaryPanel } from "./FastPlanningPanels";
 import { LiveFastTracker } from "./LiveFastTracker";
 import { ChangeRhythmDialog, type FastingRhythmOption } from "./ChangeRhythmDialog";
 import { MoonSyncCalendarView } from "./MoonSyncCalendarView";
-import { IrregularPeriodDialog, PauseStatusStrip, UnpauseDialog, type PauseReason } from "./PauseDialogs";
+import {
+  IrregularPeriodDialog,
+  PauseStatusStrip,
+  ProlongedAbsenceDialog,
+  UnpauseDialog,
+  type PauseReason,
+} from "./PauseDialogs";
 import { DateEntryDialog, MonthEntryDialog } from "./PeriodLogDialogs";
 import { PrepRefeedBanner } from "./PrepRefeedBanner";
 import { ProgressPanel } from "./ProgressPanel";
@@ -135,6 +144,7 @@ export function CalendarTrackManager({
   const [fastLogs, setFastLogs] = useState<FastLog[]>(initialFastLogs ?? MOCK_FAST_LOGS);
   const [regularBannerDismissed, setRegularBannerDismissed] = useState(false);
   const [irregularDialogDismissed, setIrregularDialogDismissed] = useState(false);
+  const [absenceDialogDismissed, setAbsenceDialogDismissed] = useState(false);
   const [showUnpauseDialog, setShowUnpauseDialog] = useState(false);
   const [showLogHistoricDialog, setShowLogHistoricDialog] = useState(false);
   const [showLogNoPeriodDialog, setShowLogNoPeriodDialog] = useState(false);
@@ -230,7 +240,19 @@ export function CalendarTrackManager({
   const showRegularBanner =
     protocol === "protocol2" && regularity.status === "regular" && !regularBannerDismissed;
 
+  // A year with nothing logged outranks "your period is late": late is a question about this
+  // cycle, and after twelve months that framing has stopped making sense. Only one of the two
+  // ever shows.
+  const today = todayISO ?? todayAsISODate();
+  const showAbsenceDialog =
+    track !== "weekly_rhythm" &&
+    track !== "no_cycle" &&
+    pause === null &&
+    !absenceDialogDismissed &&
+    hasProlongedAbsence(periodHistory, today);
+
   const showIrregularDialog =
+    !showAbsenceDialog &&
     protocol === "protocol1" &&
     pause === null &&
     !irregularDialogDismissed &&
@@ -453,6 +475,26 @@ export function CalendarTrackManager({
 
       <FastPlanSummaryPanel plans={getPlansForMonth(fastPlans, viewedMonth)} monthLabel={monthLabel} />
       <FastAnalysisPanel plans={fastPlans} logs={fastLogs} />
+
+      {showAbsenceDialog && (
+        <ProlongedAbsenceDialog
+          months={monthsSinceLastPeriod(periodHistory, today) ?? 12}
+          confirmedMonths={confirmedNoPeriodMonths(noPeriodMonths, today)}
+          onStayOnMoon={() => {
+            changeTrack("moon_sync");
+            setAbsenceDialogDismissed(true);
+          }}
+          onSwitchToWeeklyRhythm={() => {
+            changeTrack("weekly_rhythm");
+            setAbsenceDialogDismissed(true);
+          }}
+          onLogMissedPeriods={() => {
+            setAbsenceDialogDismissed(true);
+            setShowLogHistoricDialog(true);
+          }}
+          onCancel={() => setAbsenceDialogDismissed(true)}
+        />
+      )}
 
       {showIrregularDialog && (
         <IrregularPeriodDialog

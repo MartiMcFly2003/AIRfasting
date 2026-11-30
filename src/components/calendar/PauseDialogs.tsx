@@ -85,3 +85,63 @@ export function PauseStatusStrip({ reason }: PauseStatusStripProps) {
     </div>
   );
 }
+
+export interface ProlongedAbsenceDialogProps {
+  /** Whole months since the most recent logged period. */
+  months: number;
+  /** Of the last twelve, how many she explicitly marked as having had none. */
+  confirmedMonths: number;
+  onStayOnMoon: () => void;
+  onSwitchToWeeklyRhythm: () => void;
+  onLogMissedPeriods: () => void;
+  onCancel: () => void;
+}
+
+/**
+ * Shown once nothing has been logged for a year.
+ *
+ * Twelve months without a period is the clinical definition of menopause, and this dialog
+ * deliberately does not say so. The app cannot tell the difference between a cycle that ended
+ * and an app that stopped being opened, and telling a woman in her forties that she is
+ * menopausal on the strength of missing data would be both wrong and unkind. It says what is
+ * actually known — nothing logged for a year — and lets her say which it is.
+ *
+ * Where she has explicitly marked months as having had no period, the absence is real rather
+ * than merely unrecorded, and the copy leans on that instead.
+ */
+export function ProlongedAbsenceDialog({
+  months,
+  confirmedMonths,
+  onStayOnMoon,
+  onSwitchToWeeklyRhythm,
+  onLogMissedPeriods,
+  onCancel,
+}: ProlongedAbsenceDialogProps) {
+  return (
+    <DialogShell>
+      <DialogTitle>It&apos;s been a year</DialogTitle>
+      <DialogBody>
+        {confirmedMonths >= 6
+          ? `You've recorded no period for ${confirmedMonths} of the last twelve months. If that's where you are now, your calendar can follow a steadier rhythm instead of waiting for a cycle.`
+          : `Nothing has been logged for ${months} months. That might mean your cycle has changed, or just that the logging slipped — either is fine, and they lead different places.`}
+      </DialogBody>
+      <div className="mt-5 flex flex-col gap-2">
+        <SecondaryButton onClick={onLogMissedPeriods}>
+          I&apos;ve had periods, I just haven&apos;t logged them
+        </SecondaryButton>
+        <SecondaryButton onClick={onStayOnMoon}>
+          Keep following the moon calendar
+        </SecondaryButton>
+        <SecondaryButton onClick={onSwitchToWeeklyRhythm}>
+          Move to a weekly rhythm &mdash; 1 or 2 fasting days a week
+        </SecondaryButton>
+        <CancelLink onClick={onCancel}>Decide later</CancelLink>
+      </div>
+      <p className="mt-3 font-accent text-xs leading-relaxed text-ink-faint">
+        Twelve months without a period is how menopause is usually defined clinically, but
+        that&apos;s a conversation for you and your doctor &mdash; this is only about which
+        calendar suits you.
+      </p>
+    </DialogShell>
+  );
+}
