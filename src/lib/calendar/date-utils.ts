@@ -59,3 +59,13 @@ export function yearMonthOf(date: ISODate): YearMonth {
   const [year, month] = date.split("-").map(Number);
   return { year, month };
 }
+
+/**
+ * Today, as the calendar's own date type.
+ *
+ * Three components each kept a private copy of this. It lives here now because anything that
+ * judges whether data is recent needs it, and four definitions of "today" is three too many.
+ */
+export function todayAsISODate(): ISODate {
+  return new Date().toISOString().slice(0, 10) as ISODate;
+}

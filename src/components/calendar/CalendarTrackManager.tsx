@@ -214,7 +214,7 @@ export function CalendarTrackManager({
   const protocol = TRACK_PROTOCOL[track];
   const periodStartDate = periodHistory[periodHistory.length - 1] as ISODate | undefined;
   const cycleLengths = getCycleLengths(periodHistory);
-  const regularity = detectRegularity(cycleLengths);
+  const regularity = detectRegularity(cycleLengths, periodHistory, todayISO ?? todayAsISODate());
   // Cycling women's forecast is always the average of the last 3 registered (non-zero) cycles
   // once that many exist — supersedes cycleLength (the raw, manually-adjustable state) rather
   // than requiring a dialog choice each time. Before 3 real cycles are on record, cycleLength
@@ -225,7 +225,10 @@ export function CalendarTrackManager({
     ? detectLatePeriod(periodStartDate, forecastedCycleLength, todayAsISODate())
     : false;
 
-  const showRegularBanner = protocol === "protocol2" && regularity.status === "regular" && !regularBannerDismissed;
+  // "regular" is now a claim about the present, not about whenever these dates happen to be
+  // from, so a stale history can no longer offer to move somebody back onto a period calendar.
+  const showRegularBanner =
+    protocol === "protocol2" && regularity.status === "regular" && !regularBannerDismissed;
 
   const showIrregularDialog =
     protocol === "protocol1" &&
@@ -455,6 +458,10 @@ export function CalendarTrackManager({
         <IrregularPeriodDialog
           onChoosePause={handlePauseChoice}
           onChooseSwitchToMoonSync={handleSwitchToMoonSyncFromIrregular}
+          onLogMissedPeriods={() => {
+            setIrregularDialogDismissed(true);
+            setShowLogHistoricDialog(true);
+          }}
           onCancel={() => setIrregularDialogDismissed(true)}
         />
       )}

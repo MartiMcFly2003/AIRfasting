@@ -10,7 +10,13 @@ export function getCycleLengths(periodHistory: ISODate[]): number[] {
   return lengths;
 }
 
-export type RegularityStatus = "regular" | "irregular" | "insufficient_data" | "mixed";
+export type RegularityStatus =
+  | "regular"
+  | "irregular"
+  | "insufficient_data"
+  | "mixed"
+  /** Enough history to judge, but all of it too old to describe the present. */
+  | "stale";
 
 export interface RegularityResult {
   status: RegularityStatus;
@@ -20,11 +26,42 @@ export interface RegularityResult {
 const REGULAR_BAND_DAYS = 3;
 const IRREGULAR_RANGE_DAYS = 10;
 
-/** Regularity of the last 3 cycles: regular if all within +/-3 days of their average, irregular if the range exceeds 10 days. */
-export function detectRegularity(cycleLengths: number[]): RegularityResult {
+/**
+ * How long after the most recent logged period the history stops describing the present.
+ *
+ * Three months, because every statement this function makes is about "the last 3 months". A
+ * person whose last entry is older than that may have stopped logging, stopped menstruating,
+ * or changed entirely — and the honest answer in all three cases is that we don't know, not a
+ * confident verdict computed from the spring.
+ */
+const STALE_AFTER_DAYS = 95;
+
+/**
+ * Regularity of the last 3 cycles: regular if all within +/-3 days of their average, irregular
+ * if the range exceeds 10 days.
+ *
+ * `today` is not optional, and the reason is a bug this function used to have. It judged only
+ * the gaps between logged dates and never asked when they were, so three tidy cycles logged in
+ * the spring still reported "regular for the last 3 months" in November — to somebody who had
+ * logged nothing since. The app then offered to switch her to a period-based calendar in the
+ * same session it had told her that her cycle was irregular.
+ */
+export function detectRegularity(
+  cycleLengths: number[],
+  periodHistory: ISODate[],
+  today: ISODate,
+): RegularityResult {
   const lastThree = cycleLengths.slice(-3);
   if (lastThree.length < 3) {
     return { status: "insufficient_data", averageCycleLength: null };
+  }
+
+  const mostRecent = [...periodHistory].sort().at(-1);
+  if (!mostRecent || daysBetween(mostRecent, today) > STALE_AFTER_DAYS) {
+    // The average is still returned: it is the best estimate of her cycle length if she
+    // resumes, and the caller may want it even while refusing to call the cycle regular.
+    const average = lastThree.reduce((sum, n) => sum + n, 0) / lastThree.length;
+    return { status: "stale", averageCycleLength: Math.round(average) };
   }
 
   const average = lastThree.reduce((sum, n) => sum + n, 0) / lastThree.length;

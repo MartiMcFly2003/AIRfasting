@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { ISODate } from "@/lib/calendar";
+import { todayAsISODate } from "@/lib/calendar/date-utils";
 import {
   detectRegularity,
   getAverageOfLastNCycles,
@@ -29,6 +30,8 @@ const STATUS_COPY: Record<RegularityStatus, string> = {
   irregular: "Your cycle has been irregular for the last 3 months.",
   mixed: "Your cycle has shown some variation recently.",
   insufficient_data: "Log a few more periods to see a regularity assessment.",
+  stale:
+    "Nothing logged in the last three months, so there's nothing recent to read. Add the periods you missed, or switch to the moon calendar.",
 };
 
 function formatMonthLabel(monthDate: ISODate): string {
@@ -82,7 +85,7 @@ export function CycleHistoryPanel({
   // Same "last 3 actual cycles" window detectRegularity and the rest of the app already use —
   // an all-time average would silently drift from what those other views show as history grows.
   const cycleLengths = getCycleLengths(periodHistory);
-  const regularity = detectRegularity(cycleLengths);
+  const regularity = detectRegularity(cycleLengths, periodHistory, todayAsISODate());
   const averageCycleLength = getAverageOfLastNCycles(periodHistory, 3);
 
   const rows: HistoryRow[] = [

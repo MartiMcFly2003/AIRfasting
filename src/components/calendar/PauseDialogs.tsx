@@ -7,19 +7,29 @@ export type PauseReason = "unsure" | "other";
 export interface IrregularPeriodDialogProps {
   onChoosePause: (reason: PauseReason) => void;
   onChooseSwitchToMoonSync: () => void;
+  /** "Nothing is wrong with my cycle, I just haven't been logging it." */
+  onLogMissedPeriods: () => void;
   onCancel: () => void;
 }
 
 export function IrregularPeriodDialog({
   onChoosePause,
   onChooseSwitchToMoonSync,
+  onLogMissedPeriods,
   onCancel,
 }: IrregularPeriodDialogProps) {
   return (
     <DialogShell>
       <DialogTitle>Your period is late</DialogTitle>
-      <DialogBody>We&apos;re not recommending fasting right now — please rule out pregnancy first.</DialogBody>
+      <DialogBody>
+        Going by what&apos;s been logged, your period is later than expected. If that&apos;s
+        because it hasn&apos;t been entered, add the dates and this goes away. If it really is
+        late, please rule out pregnancy before fasting.
+      </DialogBody>
       <div className="mt-5 flex flex-col gap-2">
+        <SecondaryButton onClick={onLogMissedPeriods}>
+          My period came, I just didn&apos;t log it &mdash; let me add the dates
+        </SecondaryButton>
         <SecondaryButton onClick={() => onChoosePause("unsure")}>
           I&apos;m unsure of the reasons, pause fasting for now
         </SecondaryButton>
