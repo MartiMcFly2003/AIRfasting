@@ -39,18 +39,18 @@ export function DialogShell({ children }: { children: React.ReactNode }) {
 }
 
 export function DialogTitle({ children }: { children: React.ReactNode }) {
-  return <h2 className="font-heading text-2xl tracking-wide text-ivory">{children}</h2>;
+  return <h2 className="font-heading text-2xl tracking-wide text-ink">{children}</h2>;
 }
 
 export function DialogBody({ children }: { children: React.ReactNode }) {
-  return <p className="mt-3 font-body text-sm leading-relaxed text-silver">{children}</p>;
+  return <p className="mt-3 font-body text-sm leading-relaxed text-ink-muted">{children}</p>;
 }
 
 export function PrimaryButton(props: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button
       {...props}
-      className="w-full rounded-full bg-coral px-4 py-2.5 font-accent text-sm font-medium text-obsidian transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+      className="w-full rounded-full bg-action px-4 py-2.5 font-accent text-sm font-medium text-action-ink transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
     />
   );
 }
@@ -59,7 +59,7 @@ export function SecondaryButton(props: React.ButtonHTMLAttributes<HTMLButtonElem
   return (
     <button
       {...props}
-      className="w-full rounded-full border border-ivory/20 px-4 py-2.5 font-accent text-sm text-ivory transition-colors hover:bg-ivory/10"
+      className="w-full rounded-full border border-ink/20 px-4 py-2.5 font-accent text-sm text-ink transition-colors hover:bg-ink/5"
     />
   );
 }
@@ -68,7 +68,7 @@ export function CancelLink(props: React.ButtonHTMLAttributes<HTMLButtonElement>)
   return (
     <button
       {...props}
-      className="mt-4 w-full text-center font-accent text-xs text-silver hover:text-ivory hover:underline"
+      className="mt-4 w-full text-center font-accent text-xs text-ink-muted hover:text-ink hover:underline"
     />
   );
 }

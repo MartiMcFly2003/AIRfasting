@@ -57,8 +57,8 @@ const GROUPS: MarkerGroup[] = [
       },
       {
         Icon: WaterFastIcon,
-        tone: "text-silver",
-        badge: "border border-dashed border-silver",
+        tone: "text-sea",
+        badge: "border border-dashed border-sea",
         label: "Water fast",
       },
       {

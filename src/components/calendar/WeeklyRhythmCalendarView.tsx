@@ -248,7 +248,7 @@ export function WeeklyRhythmCalendarView({
           type="button"
           onClick={handleToggleArmed2ndDay}
           className={`rounded-full px-4 py-1.5 font-accent text-sm transition-colors ${
-            armed2ndDay ? "bg-coral text-obsidian" : "border border-ivory/20 text-ivory hover:bg-ivory/10"
+            armed2ndDay ? "bg-action text-action-ink" : "border border-ivory/20 text-ivory hover:bg-ivory/10"
           }`}
         >
           {armed2ndDay ? "Cancel" : "+ Add a 2nd deep-fast day"}

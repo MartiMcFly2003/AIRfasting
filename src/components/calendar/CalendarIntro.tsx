@@ -62,23 +62,41 @@ function PhasesFigure() {
 }
 
 function WeekFigure() {
-  const days = [
-    { letter: "M", tone: "bg-ink/10" },
-    { letter: "T", tone: "bg-ink/10" },
-    { letter: "W", tone: "bg-sun" },
-    { letter: "T", tone: "bg-ink/10" },
-    { letter: "F", tone: "bg-ink/10" },
-    { letter: "S", tone: "bg-ink/10" },
-    { letter: "S", tone: "bg-ink/10" },
+  // Three day types, in the colours the weekly grid actually draws them: the deeper fast, the
+  // nourish day that follows it, and the support days around both. The figure used to show
+  // only the fasting day against a neutral week, which left two of the sentence's three
+  // ideas with nothing to point at.
+  const days: { letter: string; tone: string }[] = [
+    { letter: "M", tone: "bg-gold-soft/45" },
+    { letter: "T", tone: "bg-gold-soft/45" },
+    { letter: "W", tone: "bg-action" },
+    { letter: "T", tone: "bg-ink/20" },
+    { letter: "F", tone: "bg-gold-soft/45" },
+    { letter: "S", tone: "bg-gold-soft/45" },
+    { letter: "S", tone: "bg-gold-soft/45" },
   ];
   return (
-    <div className="flex items-end justify-between gap-1.5">
-      {days.map(({ letter, tone }, i) => (
-        <div key={i} className="flex flex-1 flex-col items-center gap-1.5">
-          <span className={`h-9 w-full rounded-lg ${tone}`} />
-          <span className="font-accent text-[11px] text-ink-muted">{letter}</span>
-        </div>
-      ))}
+    <div>
+      <div className="flex items-end justify-between gap-1.5">
+        {days.map(({ letter, tone }, i) => (
+          <div key={i} className="flex flex-1 flex-col items-center gap-1.5">
+            <span className={`h-9 w-full rounded-lg ${tone}`} />
+            <span className="font-accent text-[11px] text-ink-muted">{letter}</span>
+          </div>
+        ))}
+      </div>
+      <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1.5 font-accent text-[11px] text-ink-muted">
+        {[
+          { tone: "bg-action", label: "Deep fast" },
+          { tone: "bg-ink/20", label: "Nourish" },
+          { tone: "bg-gold-soft/45", label: "Support" },
+        ].map(({ tone, label }) => (
+          <span key={label} className="flex items-center gap-1.5">
+            <span className={`h-2.5 w-2.5 rounded-sm ${tone}`} />
+            {label}
+          </span>
+        ))}
+      </div>
     </div>
   );
 }
@@ -93,8 +111,8 @@ function PlanFigure() {
         <span className="font-accent text-[11px] text-ink-muted">Air</span>
       </div>
       <div className="flex flex-col items-center gap-1.5">
-        <span className="flex h-11 w-11 items-center justify-center rounded-full border border-dashed border-silver">
-          <WaterFastIcon className="h-5 w-5 text-silver" />
+        <span className="flex h-11 w-11 items-center justify-center rounded-full border border-dashed border-sea">
+          <WaterFastIcon className="h-5 w-5 text-sea" />
         </span>
         <span className="font-accent text-[11px] text-ink-muted">Water</span>
       </div>
@@ -209,7 +227,7 @@ export function CalendarIntro({ variant, onDone }: CalendarIntroProps) {
         <button
           type="button"
           onClick={() => (isLast ? onDone() : setIndex(index + 1))}
-          className="min-h-11 flex-1 rounded-full bg-sun px-4 font-accent text-[15px] font-medium text-ground transition-opacity hover:opacity-90"
+          className="min-h-11 flex-1 rounded-full bg-action px-4 font-accent text-[15px] font-medium text-action-ink transition-opacity hover:opacity-90"
         >
           {isLast ? "Show me my calendar" : "Next"}
         </button>
@@ -223,7 +241,7 @@ export function CalendarIntro({ variant, onDone }: CalendarIntroProps) {
           <span
             key={i}
             className={`h-1.5 rounded-full transition-all ${
-              i === index ? "w-5 bg-sun" : "w-1.5 bg-ink/15"
+              i === index ? "w-5 bg-action" : "w-1.5 bg-ink/15"
             }`}
           />
         ))}

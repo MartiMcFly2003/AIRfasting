@@ -16,7 +16,7 @@ function BannerPrimary(props: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button
       {...props}
-      className={`${BANNER_BUTTON} bg-coral font-medium text-obsidian hover:opacity-90`}
+      className={`${BANNER_BUTTON} bg-action font-medium text-action-ink hover:opacity-90`}
     />
   );
 }

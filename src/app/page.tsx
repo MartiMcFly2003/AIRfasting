@@ -34,7 +34,7 @@ export default function Home() {
       <div className="flex gap-4 pt-6">
         <Link
           href="/sign-up"
-          className="rounded-full bg-coral px-5 py-2 font-accent text-sm font-medium text-obsidian transition-opacity hover:opacity-90"
+          className="rounded-full bg-action px-5 py-2 font-accent text-sm font-medium text-action-ink transition-opacity hover:opacity-90"
         >
           Sign up
         </Link>

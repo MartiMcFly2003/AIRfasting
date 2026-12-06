@@ -95,7 +95,7 @@ export const FAST_MARKER_STYLE: Record<
   FastType,
   { Icon: (props: React.SVGProps<SVGSVGElement>) => React.JSX.Element; ring: string; text: string; dashed: string }
 > = {
-  water: { Icon: WaterFastIcon, ring: "ring-silver", text: "text-silver", dashed: "border-dashed border-silver" },
+  water: { Icon: WaterFastIcon, ring: "ring-sea", text: "text-sea", dashed: "border-dashed border-sea" },
   dry: { Icon: DryFastIcon, ring: "ring-gold", text: "text-gold", dashed: "border-dashed border-gold" },
 };
 
@@ -461,7 +461,7 @@ export function MonthCalendar({
                   type="button"
                   onClick={() => onRefeedDayClick?.(day.date)}
                   aria-label={`Refeed day, following a ${refeedInfo.sourceFastType} fast — tap to learn more`}
-                  className="absolute bottom-1.5 right-1.5 flex h-[18px] w-[18px] cursor-pointer items-center justify-center rounded-full bg-obsidian ring-1 ring-coral/60 transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-coral"
+                  className="absolute bottom-1.5 right-1.5 flex h-[18px] w-[18px] cursor-pointer items-center justify-center rounded-full bg-surface ring-1 ring-action/60 transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-action"
                 >
                   <StopIcon className="h-2.5 w-2.5 text-coral/80" />
                 </button>

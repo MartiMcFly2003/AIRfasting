@@ -17,7 +17,7 @@ export function ProgressDots({ total, current }: { total: number; current: numbe
   return (
     <div className="mb-5 flex items-center justify-center gap-1.5">
       {Array.from({ length: total }, (_, i) => (
-        <span key={i} className={`h-1.5 w-1.5 rounded-full ${i === current ? "bg-coral" : "bg-ivory/20"}`} />
+        <span key={i} className={`h-1.5 w-1.5 rounded-full ${i === current ? "bg-action" : "bg-ivory/20"}`} />
       ))}
     </div>
   );
@@ -37,7 +37,7 @@ export function ChoiceButton({ label, selected, onSelect }: ChoiceButtonProps) {
       onClick={onSelect}
       aria-pressed={selected}
       className={`w-full rounded-xl border px-4 py-3 text-left font-accent text-sm transition-colors ${
-        selected ? "border-transparent bg-coral text-obsidian" : "border-ivory/20 text-ivory hover:bg-ivory/10"
+        selected ? "border-transparent bg-action text-action-ink" : "border-ivory/20 text-ivory hover:bg-ivory/10"
       }`}
     >
       {label}

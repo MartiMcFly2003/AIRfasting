@@ -39,39 +39,39 @@ const DAY_STYLES: Record<
   { bg: string; todayBg: string; border: string; text: string; solidBg: string; glow: string; label: string }
 > = {
   fasting: {
-    bg: "bg-yellow/30",
-    todayBg: "bg-yellow/55",
-    border: "border-yellow",
-    text: "text-yellow",
-    solidBg: "bg-yellow",
-    glow: "shadow-[0_0_10px_var(--color-yellow)]",
+    bg: "bg-gold-soft/15",
+    todayBg: "bg-gold-soft/22",
+    border: "border-gold",
+    text: "text-gold",
+    solidBg: "bg-gold",
+    glow: "shadow-[0_0_10px_var(--color-gold-soft)]",
     label: "Support",
   },
   deep_fasting: {
-    bg: "bg-coral/30",
-    todayBg: "bg-coral/55",
-    border: "border-coral",
-    text: "text-coral",
-    solidBg: "bg-coral",
-    glow: "shadow-[0_0_10px_var(--color-coral)]",
+    bg: "bg-sea-soft/25",
+    todayBg: "bg-sea-soft/40",
+    border: "border-sea",
+    text: "text-sea",
+    solidBg: "bg-action",
+    glow: "shadow-[0_0_10px_var(--color-sea-soft)]",
     label: "Deep fast",
   },
   rest: {
-    bg: "bg-silver/25",
-    todayBg: "bg-silver/50",
-    border: "border-silver",
-    text: "text-silver",
-    solidBg: "bg-silver",
-    glow: "shadow-[0_0_10px_var(--color-silver)]",
+    bg: "bg-ink/12",
+    todayBg: "bg-ink/22",
+    border: "border-ink-muted",
+    text: "text-ink",
+    solidBg: "bg-ink-muted",
+    glow: "shadow-[0_0_10px_var(--color-ink-muted)]",
     label: "Nourish",
   },
   unplanned: {
-    bg: "bg-ivory/5",
-    todayBg: "bg-ivory/20",
-    border: "border-ivory/10",
-    text: "text-ivory/60",
-    solidBg: "bg-ivory/40",
-    glow: "shadow-[0_0_10px_theme(colors.ivory/40%)]",
+    bg: "bg-ink/5",
+    todayBg: "bg-ink/16",
+    border: "border-ink/10",
+    text: "text-ink-muted",
+    solidBg: "bg-ink/40",
+    glow: "shadow-[0_0_10px_theme(colors.ink/40%)]",
     label: "Unplanned",
   },
 };
@@ -310,7 +310,7 @@ export function WeeklyRhythmCalendar({
                     onRefeedDayClick?.(date);
                   }}
                   aria-label={`Refeed day, following a ${refeedDays[date].sourceFastType} fast — tap to learn more`}
-                  className="absolute bottom-1.5 right-1.5 flex h-[18px] w-[18px] cursor-pointer items-center justify-center rounded-full bg-obsidian ring-1 ring-coral/60 transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-coral"
+                  className="absolute bottom-1.5 right-1.5 flex h-[18px] w-[18px] cursor-pointer items-center justify-center rounded-full bg-surface ring-1 ring-action/60 transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-action"
                 >
                   <StopIcon className="h-2.5 w-2.5 text-coral/80" />
                 </button>

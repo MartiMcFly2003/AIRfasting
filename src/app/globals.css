@@ -1,54 +1,71 @@
 @import "tailwindcss";
 
 /*
- * AIR runs on one fixed light theme — the "sanctuary" direction: warm cream ground, dark brown
- * ink, gold and soft blue. It replaced a fixed dark theme in November 2026.
+ * AIR runs on one fixed light theme — "Pearl Halo": a pearl ground, deep teal ink, warm gold
+ * kept for the halo and the moon. It replaced the warm-cream "sanctuary" direction in December
+ * 2026, which had itself replaced a fixed dark theme a month earlier.
  *
  * Tokens are named for the ROLE they play, not the colour they happen to be. The old set
  * (ivory, obsidian, silver) named colours, so `text-ivory` meant "near-white text" and every
  * one of its ~470 uses had to be re-decided by hand when the ground changed from near-black to
- * cream. Role names survive that: `text-ink` is the reading colour whatever the theme is, and a
- * future change happens here instead of across 46 files.
+ * cream. Role names survive that, and this theme is the proof: the whole app moved from warm
+ * cream and brown to pearl and teal by editing the block below, not 46 files.
  *
- * The colour-named tokens below are kept as aliases so screens not yet migrated still render,
- * and so the migration can happen a screen at a time rather than in one unreviewable commit.
- * They are deliberately not a long-term fixture — see MIGRATION at the bottom.
+ * The colour-named tokens at the end are kept as aliases so screens not yet migrated still
+ * render. They are deliberately not a long-term fixture — see MIGRATION at the bottom.
  */
 :root {
   /* ── ground and surfaces ─────────────────────────────────────────────── */
-  --color-ground: #fff8ec;        /* page background, warm cream */
-  --color-surface: #fffbf2;       /* cards sitting on the ground */
-  --color-surface-sunk: #fdf3e2;  /* wells, inputs, anything recessed */
-  --color-line: #ece0cc;          /* hairlines and card edges */
+  /* Sampled from the Pearl Halo mockups: the flat panel that sits below each screen's
+     photographic hero, the pill and card white, and the sand the day cells are drawn in. */
+  --color-ground: #f2efe7;        /* pearl, the page itself */
+  --color-surface: #faf8f3;       /* cards, pills, the audio player */
+  --color-surface-sunk: #efe2cf;  /* sand — day cells, wells, inputs */
+  --color-line: #e3ddd0;          /* hairlines and card edges */
 
   /* ── ink ─────────────────────────────────────────────────────────────── */
-  --color-ink: #2a2014;           /* reading text, 13.8:1 on ground */
-  --color-ink-muted: #6a5840;     /* secondary text, 6.4:1 on ground */
-  --color-ink-faint: #8c7a60;     /* labels and eyebrows, 4.6:1 on ground */
+  --color-ink: #1f3b3b;           /* reading text, deep teal */
+  --color-ink-muted: #4d6b69;     /* secondary text */
+  --color-ink-faint: #587270;     /* labels and eyebrows, 4.5:1 on ground */
+
+  /* ── the primary action ──────────────────────────────────────────────── */
+  /* New in this theme, and a split that was overdue. `coral` used to be both the button fill
+     and the colour of "payment failed" — one token meaning two opposite things, which the dark
+     theme got away with because both were warm. Pearl Halo's primary action is deep teal, so
+     the two had to part company. Alert keeps the red; this keeps the button. */
+  --color-action: #244848;
+  --color-action-ink: #f4f1e9;    /* type on top of it */
 
   /* ── accents ─────────────────────────────────────────────────────────── */
-  --color-sun: #e2a03c;           /* the primary accent; gold that holds on cream */
-  --color-sun-soft: #f2be66;      /* the gradient's bright end, decorative only */
-  --color-sky: #6ea5d7;           /* the cool counterpoint */
-  --color-sky-soft: #a9c6e2;
-  --color-period: #c2344a;        /* darkened from the dark theme's #e8536a for contrast */
-  --color-alert: #b4452c;         /* errors and refusals */
+  /* Two golds. The halo in the mockups is a pale, luminous #d9b87c that would fail as text on
+     pearl, so `gold` is darkened to carry labels and markers and `gold-soft` keeps the mockup's
+     glow for decoration only — gradients, rings, the halo's bright edge. */
+  --color-gold: #806028;          /* markers, labels, the air-fast icon; 4.5:1 on the sand cell */
+  --color-gold-soft: #d9b87c;     /* the halo; decorative, never type */
+  --color-sea: #35635f;           /* the cool counterpoint — Ekadashi, moon dots */
+  --color-sea-soft: #9bb3b0;
+  --color-period: #a8364a;
+  --color-alert: #a8402a;         /* errors and refusals */
 
   /* ── cycle phases ────────────────────────────────────────────────────── */
-  /* Solid, and each one legible as text on the cream ground — the dark theme's versions were
-     tuned against near-black and several of them washed out here. */
-  --color-phase-inhale: #b07d1f;
-  --color-phase-bloom: #b9527a;
-  --color-phase-radiate: #c4572a;
-  --color-phase-exhale: #5f7596;
+  /* Muted into the Pearl world so the not-yet-rebuilt calendar doesn't look like a different
+     app. These are on their way out: the redesign replaces four phases with two day types
+     (Exhale and Nourish), and this block goes with them. */
+  --color-phase-inhale: #886829;
+  --color-phase-bloom: #944e67;
+  --color-phase-radiate: #a0552f;
+  --color-phase-exhale: #4a6a73;
 
   /* ── aliases, kept only while screens migrate ────────────────────────── */
   --color-obsidian: var(--color-ground);
   --color-ivory: var(--color-ink);
   --color-silver: var(--color-ink-muted);
-  --color-coral: var(--color-sun);
-  --color-gold: var(--color-sun);
-  --color-yellow: var(--color-sun-soft);
+  --color-coral: var(--color-alert);
+  --color-sun: var(--color-gold);
+  --color-sun-soft: var(--color-gold-soft);
+  --color-sky: var(--color-sea);
+  --color-sky-soft: var(--color-sea-soft);
+  --color-yellow: var(--color-gold-soft);
 }
 
 @theme inline {
@@ -64,26 +81,36 @@
   --color-ink-muted: var(--color-ink-muted);
   --color-ink-faint: var(--color-ink-faint);
 
+  --color-action: var(--color-action);
+  --color-action-ink: var(--color-action-ink);
+
+  --color-gold: var(--color-gold);
+  --color-gold-soft: var(--color-gold-soft);
+  --color-sea: var(--color-sea);
+  --color-sea-soft: var(--color-sea-soft);
+  --color-period: var(--color-period);
+  --color-alert: var(--color-alert);
+
+  /* kept so `bg-sun` / `text-sky` keep resolving on screens not yet migrated */
   --color-sun: var(--color-sun);
   --color-sun-soft: var(--color-sun-soft);
   --color-sky: var(--color-sky);
   --color-sky-soft: var(--color-sky-soft);
-  --color-period: var(--color-period);
-  --color-alert: var(--color-alert);
 
   --color-phase-inhale: var(--color-phase-inhale);
   --color-phase-bloom: var(--color-phase-bloom);
   --color-phase-radiate: var(--color-phase-radiate);
   --color-phase-exhale: var(--color-phase-exhale);
 
-  /* aliases — remove with the last screen that uses them */
+  /* aliases — remove with the last screen that uses them. `gold` is no longer among them: it
+     became a role token of its own above, since the moon and the air-fast marker are gold in
+     this theme by intent rather than by inheritance. */
   --color-obsidian: var(--color-obsidian);
   --color-ivory: var(--color-ivory);
   --color-coral: var(--color-coral);
-  --color-gold: var(--color-gold);
   --color-silver: var(--color-silver);
 
-  --font-heading: var(--font-cinzel);
+  --font-heading: var(--font-heading-serif);
   --font-body: var(--font-inter);
   --font-accent: var(--font-dm-sans);
 }
