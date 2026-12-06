@@ -6,6 +6,7 @@ import { PHASE_LABELS } from "@/components/calendar/MonthCalendar";
 import type { PhaseBlockName } from "@/lib/calendar";
 import type { FastPlan } from "@/lib/calendar/fast-plans";
 import { useActiveFast, type ActiveFast } from "@/lib/calendar/use-active-fast";
+import { haloButtonClass, haloButtonStyle } from "./haloButton";
 
 export interface TodayScreenProps {
   userId: string;
@@ -87,20 +88,20 @@ function Ring({ children, progress }: { children: React.ReactNode; progress: num
         className="absolute -inset-6 rounded-full"
         style={{
           background:
-            "radial-gradient(circle at 50% 30%, #ffffff 0%, rgba(255,236,190,.9) 26%, rgba(250,200,110,.45) 46%, rgba(170,210,240,.2) 60%, rgba(170,210,240,0) 72%)",
+            "radial-gradient(circle at 50% 30%, var(--color-halo-core) 0%, color-mix(in srgb, var(--color-halo-glow) 90%, transparent) 26%, color-mix(in srgb, var(--color-halo-mid) 45%, transparent) 46%, color-mix(in srgb, var(--color-halo-rim) 20%, transparent) 60%, transparent 72%)",
         }}
       />
       <svg viewBox="0 0 184 184" className="relative h-full w-full" aria-hidden="true">
         <defs>
           <linearGradient id="airRing" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#fff3d0" />
-            <stop offset="0.35" stopColor="#f5cb75" />
-            <stop offset="0.7" stopColor="#e8a64c" />
-            <stop offset="1" stopColor="#9ccae8" />
+            <stop offset="0" stopColor="var(--color-halo-glow)" />
+            <stop offset="0.35" stopColor="var(--color-halo-mid)" />
+            <stop offset="0.7" stopColor="var(--color-halo-deep)" />
+            <stop offset="1" stopColor="var(--color-sea)" />
           </linearGradient>
           <radialGradient id="airCore" cx="0.5" cy="0.45" r="0.55">
-            <stop offset="0" stopColor="#ffffff" />
-            <stop offset="1" stopColor="#fff4de" />
+            <stop offset="0" stopColor="var(--color-halo-core)" />
+            <stop offset="1" stopColor="var(--color-halo-glow)" />
           </radialGradient>
         </defs>
         <circle cx="92" cy="92" r={r} fill="url(#airCore)" stroke="url(#airRing)" strokeWidth="10" strokeOpacity={progress == null ? 0.55 : 0.25} />
@@ -127,10 +128,10 @@ function Ring({ children, progress }: { children: React.ReactNode; progress: num
 }
 
 const RITUALS = [
-  { key: "water", name: "Water", unit: "glasses", target: 8, colour: "#6ea5d7" },
-  { key: "sunlight", name: "Sunlight", unit: "minutes", target: 20, colour: "#e2a03c" },
-  { key: "movement", name: "Move", unit: "done", target: 1, colour: "#c4572a" },
-  { key: "breath", name: "Breath", unit: "done", target: 1, colour: "#5f7596" },
+  { key: "water", name: "Water", unit: "glasses", target: 8, colour: "var(--color-ritual-water)" },
+  { key: "sunlight", name: "Sunlight", unit: "minutes", target: 20, colour: "var(--color-ritual-sunlight)" },
+  { key: "movement", name: "Move", unit: "done", target: 1, colour: "var(--color-ritual-move)" },
+  { key: "breath", name: "Breath", unit: "done", target: 1, colour: "var(--color-ritual-breath)" },
 ] as const;
 
 /**
@@ -173,7 +174,7 @@ function Rituals() {
                 className="flex min-h-[94px] w-full flex-col items-center gap-1.5 rounded-[22px] border border-line bg-surface px-1 py-3 transition-transform active:scale-95"
               >
                 <svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">
-                  <circle cx="26" cy="26" r="22" fill="#fffdf8" stroke="#f3e7d2" strokeWidth="5" />
+                  <circle cx="26" cy="26" r="22" fill="var(--color-halo-core)" stroke="var(--color-halo-track)" strokeWidth="5" />
                   <circle
                     cx="26"
                     cy="26"
@@ -237,7 +238,7 @@ export function TodayScreen({
 
       <section
         className="flex flex-col items-center gap-3.5 rounded-[30px] border border-line bg-surface px-5 py-6"
-        style={{ boxShadow: "0 16px 40px rgba(214,160,70,0.16)" }}
+        style={{ boxShadow: "0 16px 40px color-mix(in srgb, var(--color-halo-deep) 16%, transparent)" }}
       >
         <Ring progress={progress}>
           {activeFast ? (
@@ -269,12 +270,8 @@ export function TodayScreen({
 
         <Link
           href={activeFast ? "/fast" : "/calendar"}
-          className="flex min-h-[56px] w-full items-center justify-center rounded-full border border-white/95 font-accent text-[17px] font-semibold text-ink"
-          style={{
-            background:
-              "linear-gradient(110deg, #fff6dd 0%, #f9dc98 30%, #f2be66 62%, #fbe3b0 88%, #d9ecf7 100%)",
-            boxShadow: "0 12px 28px rgba(226,160,60,0.38), inset 0 1px 0 rgba(255,255,255,0.9)",
-          }}
+          className={haloButtonClass}
+          style={haloButtonStyle}
         >
           {activeFast ? "Enter the fast" : nextPlan ? "Go to your plan" : "Plan a fast"}
         </Link>

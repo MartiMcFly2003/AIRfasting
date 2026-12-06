@@ -7,7 +7,7 @@
  */
 export function OnboardingShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="w-full max-w-sm rounded-2xl border border-ivory/10 bg-obsidian p-6 shadow-[0_0_40px_rgba(0,0,0,0.5)]">
+    <div className="w-full max-w-sm rounded-2xl border border-line bg-surface p-6 shadow-[0_8px_30px_rgba(120,84,28,0.10)]">
       {children}
     </div>
   );

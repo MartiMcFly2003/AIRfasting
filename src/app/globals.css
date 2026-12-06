@@ -47,6 +47,28 @@
   --color-period: #a8364a;
   --color-alert: #a8402a;         /* errors and refusals */
 
+  /* ── the halo ────────────────────────────────────────────────────────── */
+  /* The sun on Today and the ring on Fast are the one place the app paints with light rather
+     than with flat colour, so the halo needs a gradient's worth of tokens and not a single
+     value. Until now it was a run of amber literals left over from the dark theme — the only
+     pixels in the app that could not follow the palette, which is why those two screens stayed
+     warm while everything else turned pearl. It runs gold at the core to sea at the rim, the
+     same pairing as an air fast and a water fast. */
+  --color-halo-core: #fffdf8;
+  --color-halo-glow: #f3dfb4;
+  --color-halo-mid: #d9b87c;
+  --color-halo-deep: #b08641;
+  --color-halo-rim: #9bb3b0;
+  --color-halo-track: #eadfc9;
+
+  /* ── the four daily rituals ──────────────────────────────────────────── */
+  /* Water, Sunlight, Move and Breath, from the redesign. Ring strokes rather than type, so
+     they are held to 3:1 against the card they sit on. */
+  --color-ritual-water: #4a7f93;
+  --color-ritual-sunlight: #a8803a;
+  --color-ritual-move: #a0552f;
+  --color-ritual-breath: #5a7470;
+
   /* ── cycle phases ────────────────────────────────────────────────────── */
   /* Muted into the Pearl world so the not-yet-rebuilt calendar doesn't look like a different
      app. These are on their way out: the redesign replaces four phases with two day types

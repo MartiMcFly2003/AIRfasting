@@ -93,7 +93,7 @@ export function CookieConsentBanner() {
 
   return (
     <div ref={bannerRef} className="fixed inset-x-0 bottom-0 z-50 flex justify-center px-4 pb-3">
-      <div className="w-full max-w-2xl rounded-2xl border border-ivory/10 bg-obsidian p-4 shadow-[0_0_40px_rgba(0,0,0,0.5)]">
+      <div className="w-full max-w-2xl rounded-2xl border border-line bg-surface p-4 shadow-[0_8px_30px_rgba(120,84,28,0.10)]">
         {status === "banner" && (
           <>
             <p className="font-body text-xs leading-relaxed text-silver">

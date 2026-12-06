@@ -94,7 +94,7 @@ export function TabBar() {
                 <Link
                   href={tab.href}
                   aria-current={active ? "page" : undefined}
-                  className={`${shared} ${active ? "text-sun" : "text-ink-faint hover:text-ink-muted"}`}
+                  className={`${shared} ${active ? "text-gold" : "text-ink-faint hover:text-ink-muted"}`}
                 >
                   {body}
                 </Link>

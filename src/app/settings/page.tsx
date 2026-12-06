@@ -23,7 +23,7 @@ export default async function SettingsPage() {
 
   return (
     <main className="flex flex-1 flex-col items-center px-6 py-16">
-      <div className="w-full max-w-sm rounded-2xl border border-ivory/10 bg-obsidian p-6 shadow-[0_0_40px_rgba(0,0,0,0.5)]">
+      <div className="w-full max-w-sm rounded-2xl border border-line bg-surface p-6 shadow-[0_8px_30px_rgba(120,84,28,0.10)]">
         <h1 className="font-heading text-2xl tracking-wide text-ivory">Account settings</h1>
         {profile && (
           <div className="mt-6">

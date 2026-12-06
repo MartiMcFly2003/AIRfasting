@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { FastLog } from "@/lib/calendar/fast-plans";
 import { insertFastLog } from "@/lib/calendar/persistence/fast-logs";
 import { useActiveFast, type ActiveFast } from "@/lib/calendar/use-active-fast";
+import { haloButtonClass, haloButtonStyle } from "./haloButton";
 
 export interface FastScreenProps {
   userId: string;
@@ -188,12 +189,8 @@ export function FastScreen({ userId, initialActiveFast, serverNow }: FastScreenP
         <button
           type="button"
           onClick={() => router.push("/today")}
-          className="flex min-h-[56px] w-full items-center justify-center rounded-full border border-white/95 font-accent text-[17px] font-semibold text-ink"
-          style={{
-            background:
-              "linear-gradient(110deg, #fff6dd 0%, #f9dc98 30%, #f2be66 62%, #fbe3b0 88%, #d9ecf7 100%)",
-            boxShadow: "0 12px 28px rgba(226,160,60,0.38), inset 0 1px 0 rgba(255,255,255,0.9)",
-          }}
+          className={haloButtonClass}
+          style={haloButtonStyle}
         >
           Save and close
         </button>
@@ -223,12 +220,8 @@ export function FastScreen({ userId, initialActiveFast, serverNow }: FastScreenP
           <button
             type="button"
             onClick={() => setStep("running")}
-            className="flex min-h-[56px] w-full items-center justify-center rounded-full border border-white/95 font-accent text-[17px] font-semibold text-ink"
-            style={{
-              background:
-                "linear-gradient(110deg, #fff6dd 0%, #f9dc98 30%, #f2be66 62%, #fbe3b0 88%, #d9ecf7 100%)",
-              boxShadow: "0 12px 28px rgba(226,160,60,0.38), inset 0 1px 0 rgba(255,255,255,0.9)",
-            }}
+            className={haloButtonClass}
+            style={haloButtonStyle}
           >
             Keep going
           </button>
@@ -259,7 +252,7 @@ export function FastScreen({ userId, initialActiveFast, serverNow }: FastScreenP
             className="absolute -inset-6 rounded-full"
             style={{
               background:
-                "radial-gradient(circle at 50% 30%, #ffffff 0%, rgba(255,236,190,.9) 26%, rgba(250,200,110,.45) 46%, rgba(170,210,240,.2) 60%, rgba(170,210,240,0) 72%)",
+                "radial-gradient(circle at 50% 30%, var(--color-halo-core) 0%, color-mix(in srgb, var(--color-halo-glow) 90%, transparent) 26%, color-mix(in srgb, var(--color-halo-mid) 45%, transparent) 46%, color-mix(in srgb, var(--color-halo-rim) 20%, transparent) 60%, transparent 72%)",
             }}
           />
           <svg
@@ -270,17 +263,17 @@ export function FastScreen({ userId, initialActiveFast, serverNow }: FastScreenP
           >
             <defs>
               <linearGradient id="fastRing" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#fff3d0" />
-                <stop offset="0.35" stopColor="#f5cb75" />
-                <stop offset="0.7" stopColor="#e8a64c" />
-                <stop offset="1" stopColor="#9ccae8" />
+                <stop offset="0" stopColor="var(--color-halo-glow)" />
+                <stop offset="0.35" stopColor="var(--color-halo-mid)" />
+                <stop offset="0.7" stopColor="var(--color-halo-deep)" />
+                <stop offset="1" stopColor="var(--color-sea)" />
               </linearGradient>
               <radialGradient id="fastCore" cx="0.5" cy="0.45" r="0.55">
-                <stop offset="0" stopColor="#ffffff" />
-                <stop offset="1" stopColor="#fff4de" />
+                <stop offset="0" stopColor="var(--color-halo-core)" />
+                <stop offset="1" stopColor="var(--color-halo-glow)" />
               </radialGradient>
             </defs>
-            <circle cx="92" cy="92" r="80" fill="url(#fastCore)" stroke="#f3e7d2" strokeWidth="10" />
+            <circle cx="92" cy="92" r="80" fill="url(#fastCore)" stroke="var(--color-halo-track)" strokeWidth="10" />
             {progress != null && (
               <circle
                 cx="92"
@@ -346,11 +339,11 @@ export function FastScreen({ userId, initialActiveFast, serverNow }: FastScreenP
                   className="block h-1.5 rounded-full"
                   style={{
                     background: done
-                      ? "linear-gradient(90deg,#fff3d0,#f5cb75)"
+                      ? "linear-gradient(90deg,var(--color-halo-glow),var(--color-halo-mid))"
                       : now
-                        ? "linear-gradient(90deg,#f5cb75,#e8a64c,#f7ebd6)"
-                        : "#f3e7d2",
-                    boxShadow: now ? "0 0 10px rgba(242,190,102,0.9)" : undefined,
+                        ? "linear-gradient(90deg,var(--color-halo-mid),var(--color-halo-deep),var(--color-halo-glow))"
+                        : "var(--color-halo-track)",
+                    boxShadow: now ? "0 0 10px color-mix(in srgb, var(--color-halo-mid) 90%, transparent)" : undefined,
                   }}
                 />
                 <span
