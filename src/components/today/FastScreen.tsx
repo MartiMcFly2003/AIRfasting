@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { FastLog } from "@/lib/calendar/fast-plans";
 import { insertFastLog } from "@/lib/calendar/persistence/fast-logs";
 import { useActiveFast, type ActiveFast } from "@/lib/calendar/use-active-fast";
+import { MAX_PLANNABLE_FAST_HOURS } from "@/lib/calendar/refeed";
 import { haloButtonClass, haloButtonStyle } from "./haloButton";
 
 export interface FastScreenProps {
@@ -52,6 +53,33 @@ function human(ms: number): string {
   return h ? `${h}h ${m}m` : `${m}m`;
 }
 
+/** "12 Nov, 14:15" — a weekday alone cannot place a fast that began weeks back. */
+function dateAndTime(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
+  return d.toLocaleString("en-GB", {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+}
+
+/** A <input type="datetime-local"> wants local wall-clock, not an ISO instant. */
+function toLocalInputValue(d: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+/** "25 days" — the scale that makes a forgotten timer obvious at a glance. */
+function humanDays(ms: number): string {
+  const days = Math.floor(ms / 86_400_000);
+  const hours = Math.round((ms % 86_400_000) / 3_600_000);
+  if (days === 0) return human(ms);
+  return `${days} day${days === 1 ? "" : "s"}${hours ? ` and ${hours}h` : ""}`;
+}
+
 function timeOfDay(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "—";
@@ -67,6 +95,27 @@ export function FastScreen({ userId, initialActiveFast, serverNow }: FastScreenP
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [discarded, setDiscarded] = useState(false);
+  /** Set when they say they stopped earlier — the wall-clock they give us. */
+  const [correctedEnd, setCorrectedEnd] = useState<string | null>(null);
+
+  if (discarded) {
+    return (
+      <div className="mx-auto flex w-full max-w-xl flex-col items-center gap-4 px-5 pb-28 pt-16 text-center">
+        <h1 className="font-heading text-[26px] text-ink">Timer discarded</h1>
+        <p className="font-body text-base text-ink-muted">
+          Nothing was logged, so your calendar is untouched.
+        </p>
+        <button
+          type="button"
+          onClick={() => router.push("/today")}
+          className="mt-2 flex min-h-[54px] w-full items-center justify-center rounded-full border border-line bg-surface font-accent text-base font-semibold text-ink disabled:opacity-50"
+        >
+          Back to Today
+        </button>
+      </div>
+    );
+  }
 
   // Nothing running and nothing just finished: this screen has no subject.
   if (!activeFast && !ended) {
@@ -89,8 +138,16 @@ export function FastScreen({ userId, initialActiveFast, serverNow }: FastScreenP
   const goal = activeFast?.goalHours ?? null;
   const progress = goal ? Math.min(1, hours / goal) : null;
   const remainingMs = goal ? goal * 3_600_000 - elapsedMs : 0;
+  /** Past what anyone can plan, so more likely a timer nobody stopped than a fast anyone took. */
+  const runaway = elapsedMs > MAX_PLANNABLE_FAST_HOURS * 3_600_000;
 
-  async function handleEnd() {
+  /**
+   * @param endedAtOverride when they have told us the timer kept running after they stopped.
+   *        Everything downstream follows it — the log, the summary, and the refeed window the
+   *        calendar draws from that log — so a corrected fast is recorded as what happened
+   *        rather than as what the timer said.
+   */
+  async function handleEnd(endedAtOverride?: Date) {
     setError(null);
     setSaving(true);
     const stopped = await stop();
@@ -98,7 +155,7 @@ export function FastScreen({ userId, initialActiveFast, serverNow }: FastScreenP
       setSaving(false);
       return;
     }
-    const endedAt = new Date();
+    const endedAt = endedAtOverride ?? new Date();
     const startedMs = Date.parse(stopped.startedAt);
     const actualMinutes = Math.max(1, Math.round((endedAt.getTime() - startedMs) / 60000));
 
@@ -123,6 +180,21 @@ export function FastScreen({ userId, initialActiveFast, serverNow }: FastScreenP
     setEnded({ ms: endedAt.getTime() - startedMs, startedAt: stopped.startedAt });
     setSaving(false);
     setStep("summary");
+  }
+
+  /**
+   * Throw the timer away without writing a log.
+   *
+   * The right outcome for a fast nobody took: there is nothing to record, and recording it
+   * anyway is precisely what shut the calendar for a month and a half. Deliberately not the
+   * same as ending a fast — no log, no summary, and so no refeed window either.
+   */
+  async function handleDiscard() {
+    setError(null);
+    setSaving(true);
+    await stop();
+    setSaving(false);
+    setDiscarded(true);
   }
 
   // ── the close ──────────────────────────────────────────────────────────
@@ -198,6 +270,118 @@ export function FastScreen({ userId, initialActiveFast, serverNow }: FastScreenP
     );
   }
 
+  // ── the stop nobody made ───────────────────────────────────────────────
+  // A fast is only written to the log when it ends, so this is the one moment the damage can
+  // be caught: believe the timer here and the calendar carries a refeed window for weeks.
+  if (step === "confirming" && activeFast && runaway) {
+    const startedMs = Date.parse(activeFast.startedAt);
+    // Derived rather than read from the clock: the hook already ticks elapsedMs, and reading
+    // Date.now() during render makes the same render produce different answers.
+    const nowMs = startedMs + elapsedMs;
+    const parsed = correctedEnd ? new Date(correctedEnd) : null;
+    const validCorrection =
+      parsed !== null &&
+      !Number.isNaN(parsed.getTime()) &&
+      parsed.getTime() > startedMs &&
+      parsed.getTime() <= nowMs;
+
+    return (
+      <div className="mx-auto flex w-full max-w-xl flex-col gap-5 px-5 pb-28 pt-12">
+        <h1 className="font-heading text-[25px] leading-snug text-ink">
+          This timer has been running for {humanDays(elapsedMs)}
+        </h1>
+        <p className="font-body text-base leading-relaxed text-ink-muted">
+          That is longer than any fast you can plan, so it is more likely a timer that was never
+          stopped than a fast you took. If we record it as real, your calendar will treat the
+          weeks after it as recovery time and refuse to let you fast.
+        </p>
+
+        {error && <p className="font-body text-sm text-alert">{error}</p>}
+
+        {correctedEnd === null ? (
+          <div className="flex flex-col gap-2.5">
+            <button
+              type="button"
+              onClick={() =>
+                setCorrectedEnd(
+                  toLocalInputValue(
+                    new Date(Math.min(nowMs, startedMs + (goal ?? 24) * 3_600_000)),
+                  ),
+                )
+              }
+              className="flex min-h-[54px] w-full items-center justify-center rounded-full border border-line bg-surface font-accent text-base font-semibold text-ink disabled:opacity-50"
+            >
+              I stopped earlier — let me say when
+            </button>
+            <button
+              type="button"
+              onClick={handleDiscard}
+              disabled={saving}
+              className="flex min-h-[54px] w-full items-center justify-center rounded-full border border-line bg-surface font-accent text-base font-semibold text-ink disabled:opacity-50"
+            >
+              {saving ? "Discarding…" : "I forgot to stop it — throw it away"}
+            </button>
+            <button
+              type="button"
+              onClick={() => handleEnd()}
+              disabled={saving}
+              className="flex min-h-[54px] w-full items-center justify-center rounded-full border border-line bg-surface font-accent text-base font-semibold text-ink disabled:opacity-50"
+            >
+              It is real — I fasted this long
+            </button>
+            <button
+              type="button"
+              onClick={() => setStep("running")}
+              className={haloButtonClass}
+              style={haloButtonStyle}
+            >
+              I am still fasting
+            </button>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-3">
+            <label className="flex flex-col gap-1.5">
+              <span className="font-accent text-xs uppercase tracking-wider text-ink-faint">
+                When did you stop?
+              </span>
+              <input
+                type="datetime-local"
+                value={correctedEnd}
+                min={toLocalInputValue(new Date(startedMs))}
+                max={toLocalInputValue(new Date(nowMs))}
+                onChange={(e) => setCorrectedEnd(e.target.value)}
+                className="min-h-[54px] w-full rounded-2xl border border-line bg-surface-sunk px-4 font-body text-base text-ink"
+              />
+            </label>
+            <p className="font-body text-xs text-ink-muted">
+              Started {dateAndTime(activeFast.startedAt)}. Anything between then and now.
+            </p>
+            {!validCorrection && (
+              <p className="font-body text-sm text-alert">
+                Pick a moment after the fast started and no later than now.
+              </p>
+            )}
+            <button
+              type="button"
+              disabled={!validCorrection || saving}
+              onClick={() => validCorrection && handleEnd(new Date(correctedEnd))}
+              className="flex min-h-[54px] w-full items-center justify-center rounded-full border border-line bg-surface font-accent text-base font-semibold text-ink disabled:opacity-50"
+            >
+              {saving ? "Saving…" : "Save it as that"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setCorrectedEnd(null)}
+              className="font-accent text-sm text-ink-muted underline"
+            >
+              Back
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  }
+
   // ── the deliberate stop ────────────────────────────────────────────────
   if (step === "confirming" && activeFast) {
     return (
@@ -211,7 +395,7 @@ export function FastScreen({ userId, initialActiveFast, serverNow }: FastScreenP
         <div className="flex flex-col gap-2.5">
           <button
             type="button"
-            onClick={handleEnd}
+            onClick={() => handleEnd()}
             disabled={saving}
             className="flex min-h-[54px] w-full items-center justify-center rounded-full border border-line bg-surface font-accent text-base font-semibold text-ink disabled:opacity-50"
           >
