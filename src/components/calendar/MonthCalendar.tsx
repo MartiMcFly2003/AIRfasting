@@ -13,6 +13,7 @@ import {
 import type { FastLog, FastPlan, FastType } from "@/lib/calendar/fast-plans";
 import type { FastOccupiedInfo, RefeedDayInfo } from "@/lib/calendar/refeed";
 import { earliestNextStartOn, runsPastMorning } from "@/lib/calendar/refeed";
+import { MARKER_DOT_BASE, markerHitClass, stopCellPointer } from "./markerHit";
 import {
   DryFastIcon,
   PHASE_ICONS,
@@ -313,6 +314,16 @@ export function MonthCalendar({
           const isInteractiveCell = isPremiumPlannable || isLockedPlannable || !!planAfterFrom;
           const isPreviewCell = isPremiumPlannable && previewDates.has(day.date);
           const adHocLog = !existingPlan ? adHocLogByDate.get(day.date) : undefined;
+          // Both bottom corners can carry their own button on the same day — a forecasted
+          // period start under a refeed day, say. Where they do, each tap target takes half
+          // the cell rather than all of it, so neither one covers the other.
+          const periodLeftButton =
+            (isPeriodStart && ((isPaused && !!onUnpauseClick) || !!onAdjustPeriod)) ||
+            (isForecastedPeriodStart && isNextForecastedPeriodStart && !!onLogPeriod);
+          const planRightButton = existingPlan
+            ? existingPlan.id !== activeFastPlanId
+            : !adHocLog && (!!refeedInfo || !!occupiedInfo);
+          const splitBottom = periodLeftButton && planRightButton;
 
           return (
             <div
@@ -368,20 +379,36 @@ export function MonthCalendar({
                 (isPaused && onUnpauseClick ? (
                   <button
                     type="button"
-                    onClick={onUnpauseClick}
+                    onPointerDown={stopCellPointer}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onUnpauseClick();
+                    }}
                     aria-label="Fasting is paused — tap to unpause"
-                    className="absolute bottom-1.5 left-1.5 flex h-[18px] w-[18px] cursor-pointer items-center justify-center rounded-full bg-obsidian ring-1 ring-silver transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-silver"
+                    className={`group ${markerHitClass("left", splitBottom)}`}
                   >
-                    <PausedMarkerIcon className="h-2.5 w-2.5 text-silver" />
+                    <span
+                      className={`${MARKER_DOT_BASE} bg-obsidian ring-1 ring-silver group-focus-visible:ring-2 group-focus-visible:ring-silver`}
+                    >
+                      <PausedMarkerIcon className="h-2.5 w-2.5 text-silver" />
+                    </span>
                   </button>
                 ) : onAdjustPeriod ? (
                   <button
                     type="button"
-                    onClick={() => onAdjustPeriod(day.date)}
+                    onPointerDown={stopCellPointer}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onAdjustPeriod(day.date);
+                    }}
                     aria-label={`Adjust logged period start (currently ${day.date})`}
-                    className="absolute bottom-1.5 left-1.5 flex h-[18px] w-[18px] cursor-pointer items-center justify-center rounded-full bg-obsidian ring-1 ring-period transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-period"
+                    className={`group ${markerHitClass("left", splitBottom)}`}
                   >
-                    <PeriodStartIcon className="h-2.5 w-2.5 text-period" />
+                    <span
+                      className={`${MARKER_DOT_BASE} bg-obsidian ring-1 ring-period group-focus-visible:ring-2 group-focus-visible:ring-period`}
+                    >
+                      <PeriodStartIcon className="h-2.5 w-2.5 text-period" />
+                    </span>
                   </button>
                 ) : (
                   <span className="absolute bottom-1.5 left-1.5 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-obsidian ring-1 ring-period">
@@ -396,11 +423,19 @@ export function MonthCalendar({
               {isForecastedPeriodStart && isNextForecastedPeriodStart && onLogPeriod ? (
                 <button
                   type="button"
-                  onClick={() => onLogPeriod(day.date)}
+                  onPointerDown={stopCellPointer}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onLogPeriod(day.date);
+                  }}
                   aria-label={`Confirm period start on or before ${day.date}`}
-                  className="absolute bottom-1.5 left-1.5 flex h-[18px] w-[18px] cursor-pointer items-center justify-center rounded-full border border-dashed border-period bg-obsidian transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-period"
+                  className={`group ${markerHitClass("left", splitBottom)}`}
                 >
-                  <PeriodForecastIcon className="h-2.5 w-2.5 text-period" strokeWidth={2} />
+                  <span
+                    className={`${MARKER_DOT_BASE} border border-dashed border-period bg-obsidian group-focus-visible:ring-2 group-focus-visible:ring-period`}
+                  >
+                    <PeriodForecastIcon className="h-2.5 w-2.5 text-period" strokeWidth={2} />
+                  </span>
                 </button>
               ) : (
                 isForecastedPeriodStart && (
@@ -433,13 +468,20 @@ export function MonthCalendar({
                   return (
                     <button
                       type="button"
-                      onClick={() =>
-                        isPast ? onLogActualHours?.(existingPlan) : onEditPlan?.(existingPlan)
-                      }
+                      onPointerDown={stopCellPointer}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (isPast) onLogActualHours?.(existingPlan);
+                        else onEditPlan?.(existingPlan);
+                      }}
                       aria-label={`${isRealized ? "Logged" : "Planned"} ${existingPlan.fastType} fast on ${existingPlan.plannedDate}`}
-                      className={`absolute bottom-1.5 right-1.5 flex h-[18px] w-[18px] cursor-pointer items-center justify-center rounded-full bg-obsidian transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 ${ringClass}`}
+                      className={`group ${markerHitClass("right", splitBottom)}`}
                     >
-                      <FastIcon className={`h-2.5 w-2.5 ${markerStyle.text}`} />
+                      <span
+                        className={`${MARKER_DOT_BASE} bg-obsidian group-focus-visible:ring-2 ${ringClass}`}
+                      >
+                        <FastIcon className={`h-2.5 w-2.5 ${markerStyle.text}`} />
+                      </span>
                     </button>
                   );
                 })()}
@@ -459,11 +501,19 @@ export function MonthCalendar({
               {!existingPlan && !adHocLog && refeedInfo && (
                 <button
                   type="button"
-                  onClick={() => onRefeedDayClick?.(day.date)}
+                  onPointerDown={stopCellPointer}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onRefeedDayClick?.(day.date);
+                  }}
                   aria-label={`Refeed day, following a ${refeedInfo.sourceFastType} fast — tap to learn more`}
-                  className="absolute bottom-1.5 right-1.5 flex h-[18px] w-[18px] cursor-pointer items-center justify-center rounded-full bg-surface ring-1 ring-action/60 transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-action"
+                  className={`group ${markerHitClass("right", splitBottom)}`}
                 >
-                  <StopIcon className="h-2.5 w-2.5 text-coral/80" />
+                  <span
+                    className={`${MARKER_DOT_BASE} bg-surface ring-1 ring-action/60 group-focus-visible:ring-2 group-focus-visible:ring-action`}
+                  >
+                    <StopIcon className="h-2.5 w-2.5 text-coral/80" />
+                  </span>
                 </button>
               )}
               {!existingPlan &&
@@ -490,13 +540,17 @@ export function MonthCalendar({
                           ? `${occupiedInfo.fastType} fast continuing from ${occupiedInfo.startDate}, until ${occupiedInfo.endTime} — tap for details`
                           : `${occupiedInfo.fastType} fast already running until ${occupiedInfo.endTime} — tap to learn more`
                       }
-                      className={`absolute bottom-1.5 right-1.5 flex h-[18px] w-[18px] cursor-pointer items-center justify-center rounded-full bg-obsidian ring-1 ${style.ring} transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-ivory${continues ? " opacity-60" : ""}`}
+                      className={`group ${markerHitClass("right", true)}`}
                     >
-                      {continues ? (
-                        <ContinuingIcon className={`h-2.5 w-2.5 ${style.text}`} />
-                      ) : (
-                        <StopIcon className={`h-2.5 w-2.5 ${style.text}`} />
-                      )}
+                      <span
+                        className={`${MARKER_DOT_BASE} bg-obsidian ring-1 ${style.ring} group-focus-visible:ring-2 group-focus-visible:ring-ivory${continues ? " opacity-60" : ""}`}
+                      >
+                        {continues ? (
+                          <ContinuingIcon className={`h-2.5 w-2.5 ${style.text}`} />
+                        ) : (
+                          <StopIcon className={`h-2.5 w-2.5 ${style.text}`} />
+                        )}
+                      </span>
                     </button>
                   );
                 })()}
