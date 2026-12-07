@@ -10,6 +10,7 @@ import {
   REFEED_THRESHOLD_HOURS,
   type FastOccupiedInfo,
   type RefeedDayInfo,
+  MAX_PLANNABLE_FAST_HOURS,
 } from "@/lib/calendar/refeed";
 import { CancelLink, DialogBody, DialogShell, DialogTitle, PrimaryButton, SecondaryButton } from "./DialogPrimitives";
 import { DryFastIcon, FastClockIcon, WaterFastIcon } from "./PhaseIcons";
@@ -109,7 +110,15 @@ export function PlanFastDialog({
   const [startTime, setStartTime] = useState(existingPlan?.startTime ?? "");
 
   const parsedHours = hours.trim() === "" ? null : Number(hours);
-  const validHours = parsedHours !== null && Number.isFinite(parsedHours) && parsedHours > 0;
+  // Upper bound as well as lower. "> 0" was the whole check, so any number at all was a
+  // plannable fast, and the refeed window it implied scaled straight off it.
+  const validHours =
+    parsedHours !== null &&
+    Number.isFinite(parsedHours) &&
+    parsedHours > 0 &&
+    parsedHours <= MAX_PLANNABLE_FAST_HOURS;
+  const hoursTooLong =
+    parsedHours !== null && Number.isFinite(parsedHours) && parsedHours > MAX_PLANNABLE_FAST_HOURS;
   const isLongFast = validHours && parsedHours! >= REFEED_THRESHOLD_HOURS;
   // Saving several 20h+ fasts on consecutive days in one drag-range action would create
   // back-to-back long fasts with no refeed between them — exactly what refeed blocking exists
@@ -196,6 +205,12 @@ export function PlanFastDialog({
       {endPreview && (
         <p className="mt-2 font-accent text-xs text-silver">
           Ends {formatDateLabel(endPreview.endDate)} at {formatTimeLabel(endPreview.endTime)}
+        </p>
+      )}
+
+      {hoursTooLong && (
+        <p className="mt-2 font-accent text-xs text-coral">
+          {`The longest fast you can plan here is ${MAX_PLANNABLE_FAST_HOURS}h. For anything longer, plan it in stages and log what actually happens.`}
         </p>
       )}
 

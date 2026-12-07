@@ -12,6 +12,35 @@ export const DOUBLE_REFEED_THRESHOLD_HOURS = 72;
 /** Dry fasts at or above this length require the in-app health disclaimer before saving. */
 export const DRY_DISCLAIMER_THRESHOLD_HOURS = 24;
 
+/**
+ * The longest a single fast is treated as real.
+ *
+ * Nothing used to stop a fast from being any length at all. A timer left running is not a
+ * fast — it is a forgotten tab — but the app believed it, and because a refeed window is the
+ * fast's own length (doubled past 72 hours), one forgotten timer projected weeks of
+ * "no fasting" across the calendar and blocked the very thing the app is for. A fast long
+ * enough to be implausible should degrade into a wrong-but-bounded record rather than take
+ * the calendar with it.
+ *
+ * PLACEHOLDER: seven days is an engineering ceiling, not a clinical one. The real maximum is
+ * one of the numbers still owed by the coach; until it lands this exists to stop absurdity,
+ * not to express a limit anyone has endorsed.
+ */
+export const MAX_PLAUSIBLE_FAST_HOURS = 168;
+
+/**
+ * The longest fast the planner will accept.
+ *
+ * The hours input already carried max={72} and had done for months; nothing enforced it,
+ * because `max` on a number input constrains the spinner and not what you type, and the
+ * validation beside it only asked for a number above zero. The attribute and the rule now
+ * read from here so they cannot drift apart again.
+ *
+ * Distinct from MAX_PLAUSIBLE_FAST_HOURS above: this is what somebody may deliberately plan,
+ * that is how far a *recorded* fast is believed before it is treated as a forgotten timer.
+ */
+export const MAX_PLANNABLE_FAST_HOURS = 72;
+
 const MS_PER_HOUR = 3_600_000;
 
 function parseStartTime(time: string): number {
@@ -222,8 +251,11 @@ export function computeRefeedDays(plans: FastPlan[], logs: FastLog[]): Record<IS
     const durationHours = (window.endMs - window.startMs) / MS_PER_HOUR;
     if (durationHours < REFEED_THRESHOLD_HOURS) continue;
 
-    const refeedMultiplier = durationHours >= DOUBLE_REFEED_THRESHOLD_HOURS ? 2 : 1;
-    const refeedEndMs = window.endMs + durationHours * refeedMultiplier * MS_PER_HOUR;
+    // Clamped, so one bad record costs a fortnight of calendar at worst instead of months.
+    // The log itself is left alone: this decides what to project from it, not what happened.
+    const effectiveHours = Math.min(durationHours, MAX_PLAUSIBLE_FAST_HOURS);
+    const refeedMultiplier = effectiveHours >= DOUBLE_REFEED_THRESHOLD_HOURS ? 2 : 1;
+    const refeedEndMs = window.endMs + effectiveHours * refeedMultiplier * MS_PER_HOUR;
     const refeedUntil = fromUtcMs(refeedEndMs);
     for (const date of eachDate(fromUtcMs(window.endMs), refeedUntil)) {
       if (chosenEndMs[date] === undefined || refeedEndMs > chosenEndMs[date]) {
