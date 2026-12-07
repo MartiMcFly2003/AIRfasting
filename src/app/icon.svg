@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="AIRfasting">
+  <defs>
+    <radialGradient id="core" cx="50%" cy="43%" r="54%">
+      <stop offset="0%" stop-color="#fffdf8"/>
+      <stop offset="30%" stop-color="#f7e8c6"/>
+      <stop offset="66%" stop-color="#d9b87c"/>
+      <stop offset="100%" stop-color="#b08641"/>
+    </radialGradient>
+    <radialGradient id="bloom" cx="50%" cy="43%" r="50%">
+      <stop offset="40%" stop-color="#f3dfb4" stop-opacity="0.55"/>
+      <stop offset="68%" stop-color="#e8c98d" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#d9b87c" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="#244848"/>
+  <circle cx="256" cy="248" r="192" fill="url(#bloom)"/>
+  <circle cx="256" cy="248" r="158" fill="none" stroke="#e8c98d" stroke-opacity="0.60" stroke-width="10"/>
+  <circle cx="256" cy="248" r="116" fill="url(#core)"/>
+</svg>

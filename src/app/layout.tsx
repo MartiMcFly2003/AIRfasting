@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Playfair_Display, Inter, DM_Sans } from "next/font/google";
 import { CookieConsentBanner } from "@/components/legal/CookieConsentBanner";
 import { Footer } from "@/components/legal/Footer";
@@ -33,6 +33,23 @@ const dmSans = DM_Sans({
 export const metadata: Metadata = {
   title: "AIRfasting",
   description: "A cycle-aware fasting calendar.",
+  // iOS reads these rather than the web manifest: without them an icon added to the
+  // Home Screen still opens inside Safari, chrome and all. The title is what sits
+  // under the icon, so it has to be short enough not to be truncated.
+  appleWebApp: {
+    capable: true,
+    title: "AIR",
+    statusBarStyle: "default",
+  },
+};
+
+/**
+ * themeColor belongs on the viewport export, not on metadata — Next moved it, and
+ * setting it in the old place silently does nothing. The pearl ground, so the phone
+ * status bar carries on from the top of the app instead of cutting a band across it.
+ */
+export const viewport: Viewport = {
+  themeColor: "#f2efe7",
 };
 
 export default function RootLayout({
