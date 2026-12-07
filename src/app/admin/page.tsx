@@ -44,6 +44,24 @@ function day(value: string | null): string {
   return value ? String(value).slice(0, 10) : "—";
 }
 
+/** "3 days ago" next to the date. A date alone makes you count on your fingers. */
+function ago(value: string | null, now: Date): string {
+  if (!value) return "";
+  const days = Math.floor((now.getTime() - Date.parse(value)) / 86_400_000);
+  if (days <= 0) return "today";
+  if (days === 1) return "yesterday";
+  return `${days} days ago`;
+}
+
+/** Stripe's words are not the words you think in. */
+function statusLabel(status: string | null): string {
+  if (status === "active") return "paying";
+  if (status === "trialing") return "in trial";
+  if (status === "past_due") return "payment failing";
+  if (status === "canceled") return "cancelled";
+  return "no subscription";
+}
+
 function Stat({ label, value, tone }: { label: string; value: number; tone?: "warn" | "bad" }) {
   const colour = tone === "bad" ? "text-coral" : tone === "warn" ? "text-gold" : "text-ivory";
   return (
@@ -130,6 +148,13 @@ export default async function AdminPage() {
   const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 3600 * 1000).toISOString();
   const activeThisWeek = rows.filter((r) => r.last_seen_at && r.last_seen_at >= sevenDaysAgo);
 
+  // Everyone still with us, most recently seen first. The page could say how many were
+  // "seen this week" but not who, which answers the question you have about a cohort and
+  // never the one you have about a person.
+  const accounts = rows
+    .filter((r) => r.subscription_status !== "canceled")
+    .sort((a, b) => String(b.last_seen_at ?? "").localeCompare(String(a.last_seen_at ?? "")));
+
   const premium = rows.filter((r) => r.role === "premium");
   const paying = rows.filter((r) => r.subscription_status === "active");
   const trialing = rows.filter((r) => r.subscription_status === "trialing");
@@ -184,6 +209,66 @@ export default async function AdminPage() {
             ))}
           </ul>
         )}
+      </section>
+
+      <section>
+        <h2 className="font-heading text-lg tracking-wide text-ivory">
+          Accounts{" "}
+          <span className="font-accent text-xs text-silver">
+            — {accounts.length} open, most recently seen first
+          </span>
+        </h2>
+        <div className="mt-2 overflow-x-auto rounded-2xl border border-ivory/10">
+          <table className="w-full min-w-[42rem] border-collapse">
+            <thead className="bg-ivory/5">
+              <tr>
+                <th className={TH}>Who</th>
+                <th className={TH}>Access</th>
+                <th className={TH}>Status</th>
+                <th className={TH}>Joined</th>
+                <th className={TH}>Last seen</th>
+              </tr>
+            </thead>
+            <tbody>
+              {accounts.map((r) => (
+                <tr key={r.user_id} className="border-t border-ivory/10">
+                  <td className={TD}>{r.users?.email ?? r.user_id}</td>
+                  <td className={TD}>{r.role === "premium" ? "Premium" : "free"}</td>
+                  <td className={TD}>
+                    {r.subscription_status === "past_due" ? (
+                      <span className="text-coral">payment failing</span>
+                    ) : (
+                      statusLabel(r.subscription_status)
+                    )}
+                  </td>
+                  <td className={TD}>{day(r.users?.created_at ?? null)}</td>
+                  <td className={TD}>
+                    {r.last_seen_at ? (
+                      <>
+                        {day(r.last_seen_at)}{" "}
+                        <span className="text-silver">{ago(r.last_seen_at, now)}</span>
+                      </>
+                    ) : (
+                      <span className="text-silver">not since we started recording</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+              {accounts.length === 0 && (
+                <tr>
+                  <td className={TD} colSpan={5}>
+                    No open accounts.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-2 font-body text-xs text-silver">
+          Last seen is written when the calendar loads, at most once an hour, so it lags a
+          little and says nothing about anyone who has not opened the app since we started
+          recording it.
+        </p>
       </section>
 
       {dunning.length > 0 && (
