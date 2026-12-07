@@ -14,7 +14,7 @@ import { earliestNextStartOn, runsPastMorning } from "@/lib/calendar/refeed";
 import { FAST_MARKER_STYLE } from "./MonthCalendar";
 import { EkadashiSparkleIcon, FullMoonIcon, NewMoonIcon } from "./MoonIcons";
 import { StopIcon } from "./PhaseIcons";
-import { MARKER_DOT_BASE, markerHitClass } from "./markerHit";
+import { MARKER_DOT_INTERACTIVE, markerDotClass, markerHitClass } from "./markerHit";
 
 const MOON_HIGHLIGHT_ICONS: Record<MoonHighlightType, (props: React.SVGProps<SVGSVGElement>) => React.JSX.Element> = {
   new_moon: NewMoonIcon,
@@ -282,10 +282,10 @@ export function WeeklyRhythmCalendar({
                         else onEditPlan?.(existingPlan);
                       }}
                       aria-label={`${isRealized ? "Logged" : "Planned"} ${existingPlan.fastType} fast on ${existingPlan.plannedDate}`}
-                      className={`group ${markerHitClass("right", false)}`}
+                      className={`group ${markerHitClass("right", false, false)}`}
                     >
                       <span
-                        className={`${MARKER_DOT_BASE} bg-obsidian group-focus-visible:ring-2 ${ringClass}`}
+                        className={`${markerDotClass(false)} ${MARKER_DOT_INTERACTIVE} bg-obsidian group-focus-visible:ring-2 ${ringClass}`}
                       >
                         <FastIcon className={`h-2.5 w-2.5 ${markerStyle.text}`} />
                       </span>
@@ -315,10 +315,10 @@ export function WeeklyRhythmCalendar({
                     onRefeedDayClick?.(date);
                   }}
                   aria-label={`Refeed day, following a ${refeedDays[date].sourceFastType} fast — tap to learn more`}
-                  className={`group ${markerHitClass("right", false)}`}
+                  className={`group ${markerHitClass("right", false, false)}`}
                 >
                   <span
-                    className={`${MARKER_DOT_BASE} bg-surface ring-1 ring-action/60 group-focus-visible:ring-2 group-focus-visible:ring-action`}
+                    className={`${markerDotClass(false)} ${MARKER_DOT_INTERACTIVE} bg-surface ring-1 ring-action/60 group-focus-visible:ring-2 group-focus-visible:ring-action`}
                   >
                     <StopIcon className="h-2.5 w-2.5 text-coral/80" />
                   </span>
@@ -347,10 +347,10 @@ export function WeeklyRhythmCalendar({
                           ? `${occupied.fastType} fast continuing from ${occupied.startDate}, until ${occupied.endTime} — tap for details`
                           : `${occupied.fastType} fast already running until ${occupied.endTime} — tap to learn more`
                       }
-                      className={`group ${markerHitClass("right", true)}`}
+                      className={`group ${markerHitClass("right", true, false)}`}
                     >
                       <span
-                        className={`${MARKER_DOT_BASE} bg-obsidian ring-1 ${style.ring} group-focus-visible:ring-2 group-focus-visible:ring-ivory${continues ? " opacity-60" : ""}`}
+                        className={`${markerDotClass(false)} ${MARKER_DOT_INTERACTIVE} bg-obsidian ring-1 ${style.ring} group-focus-visible:ring-2 group-focus-visible:ring-ivory${continues ? " opacity-60" : ""}`}
                       >
                         {continues ? (
                           <ContinuingIcon className={`h-2.5 w-2.5 ${style.text}`} />

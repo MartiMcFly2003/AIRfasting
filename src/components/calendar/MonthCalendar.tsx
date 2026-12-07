@@ -13,7 +13,13 @@ import {
 import type { FastLog, FastPlan, FastType } from "@/lib/calendar/fast-plans";
 import type { FastOccupiedInfo, RefeedDayInfo } from "@/lib/calendar/refeed";
 import { earliestNextStartOn, runsPastMorning } from "@/lib/calendar/refeed";
-import { MARKER_DOT_BASE, markerHitClass, stopCellPointer } from "./markerHit";
+import {
+  MARKER_DOT_INTERACTIVE,
+  markerDotClass,
+  markerHitClass,
+  markerSpanClass,
+  stopCellPointer,
+} from "./markerHit";
 import {
   DryFastIcon,
   PHASE_ICONS,
@@ -324,6 +330,12 @@ export function MonthCalendar({
             ? existingPlan.id !== activeFastPlanId
             : !adHocLog && (!!refeedInfo || !!occupiedInfo);
           const splitBottom = periodLeftButton && planRightButton;
+          // Overlap is about what is drawn, so this counts decorative markers too — a
+          // plain period dot under a refeed dot collides just as badly as two buttons.
+          const hasLeftMarker =
+            isPeriodStart || !!additionalPeriodDates?.includes(day.date) || isForecastedPeriodStart;
+          const hasRightMarker = !!existingPlan || !!adHocLog || !!refeedInfo || !!occupiedInfo;
+          const crowdedBottom = hasLeftMarker && hasRightMarker;
 
           return (
             <div
@@ -385,10 +397,10 @@ export function MonthCalendar({
                       onUnpauseClick();
                     }}
                     aria-label="Fasting is paused — tap to unpause"
-                    className={`group ${markerHitClass("left", splitBottom)}`}
+                    className={`group ${markerHitClass("left", splitBottom, crowdedBottom)}`}
                   >
                     <span
-                      className={`${MARKER_DOT_BASE} bg-obsidian ring-1 ring-silver group-focus-visible:ring-2 group-focus-visible:ring-silver`}
+                      className={`${markerDotClass(crowdedBottom)} ${MARKER_DOT_INTERACTIVE} bg-obsidian ring-1 ring-silver group-focus-visible:ring-2 group-focus-visible:ring-silver`}
                     >
                       <PausedMarkerIcon className="h-2.5 w-2.5 text-silver" />
                     </span>
@@ -402,21 +414,21 @@ export function MonthCalendar({
                       onAdjustPeriod(day.date);
                     }}
                     aria-label={`Adjust logged period start (currently ${day.date})`}
-                    className={`group ${markerHitClass("left", splitBottom)}`}
+                    className={`group ${markerHitClass("left", splitBottom, crowdedBottom)}`}
                   >
                     <span
-                      className={`${MARKER_DOT_BASE} bg-obsidian ring-1 ring-period group-focus-visible:ring-2 group-focus-visible:ring-period`}
+                      className={`${markerDotClass(crowdedBottom)} ${MARKER_DOT_INTERACTIVE} bg-obsidian ring-1 ring-period group-focus-visible:ring-2 group-focus-visible:ring-period`}
                     >
                       <PeriodStartIcon className="h-2.5 w-2.5 text-period" />
                     </span>
                   </button>
                 ) : (
-                  <span className="absolute bottom-1.5 left-1.5 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-obsidian ring-1 ring-period">
+                  <span className={`${markerSpanClass("left", crowdedBottom)} ${markerDotClass(crowdedBottom)} bg-obsidian ring-1 ring-period`}>
                     <PeriodStartIcon className="h-2.5 w-2.5 text-period" />
                   </span>
                 ))}
               {!isPeriodStart && additionalPeriodDates?.includes(day.date) && (
-                <span className="absolute bottom-1.5 left-1.5 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-obsidian ring-1 ring-period/50">
+                <span className={`${markerSpanClass("left", crowdedBottom)} ${markerDotClass(crowdedBottom)} bg-obsidian ring-1 ring-period/50`}>
                   <PeriodStartIcon className="h-2.5 w-2.5 text-period/50" />
                 </span>
               )}
@@ -429,17 +441,17 @@ export function MonthCalendar({
                     onLogPeriod(day.date);
                   }}
                   aria-label={`Confirm period start on or before ${day.date}`}
-                  className={`group ${markerHitClass("left", splitBottom)}`}
+                  className={`group ${markerHitClass("left", splitBottom, crowdedBottom)}`}
                 >
                   <span
-                    className={`${MARKER_DOT_BASE} border border-dashed border-period bg-obsidian group-focus-visible:ring-2 group-focus-visible:ring-period`}
+                    className={`${markerDotClass(crowdedBottom)} ${MARKER_DOT_INTERACTIVE} border border-dashed border-period bg-obsidian group-focus-visible:ring-2 group-focus-visible:ring-period`}
                   >
                     <PeriodForecastIcon className="h-2.5 w-2.5 text-period" strokeWidth={2} />
                   </span>
                 </button>
               ) : (
                 isForecastedPeriodStart && (
-                  <span className="absolute bottom-1.5 left-1.5 flex h-[18px] w-[18px] items-center justify-center rounded-full border border-dashed border-period bg-obsidian">
+                  <span className={`${markerSpanClass("left", crowdedBottom)} ${markerDotClass(crowdedBottom)} border border-dashed border-period bg-obsidian`}>
                     <PeriodForecastIcon className="h-2.5 w-2.5 text-period" strokeWidth={2} />
                   </span>
                 )
@@ -459,7 +471,7 @@ export function MonthCalendar({
                     return (
                       <span
                         aria-label={`Fasting in progress — ${existingPlan.fastType} fast on ${existingPlan.plannedDate}`}
-                        className={`absolute bottom-1.5 right-1.5 flex h-[18px] w-[18px] animate-pulse items-center justify-center rounded-full bg-obsidian ${ringClass}`}
+                        className={`${markerSpanClass("right", crowdedBottom)} ${markerDotClass(crowdedBottom)} animate-pulse bg-obsidian ${ringClass}`}
                       >
                         <FastIcon className={`h-2.5 w-2.5 ${markerStyle.text}`} />
                       </span>
@@ -475,10 +487,10 @@ export function MonthCalendar({
                         else onEditPlan?.(existingPlan);
                       }}
                       aria-label={`${isRealized ? "Logged" : "Planned"} ${existingPlan.fastType} fast on ${existingPlan.plannedDate}`}
-                      className={`group ${markerHitClass("right", splitBottom)}`}
+                      className={`group ${markerHitClass("right", splitBottom, crowdedBottom)}`}
                     >
                       <span
-                        className={`${MARKER_DOT_BASE} bg-obsidian group-focus-visible:ring-2 ${ringClass}`}
+                        className={`${markerDotClass(crowdedBottom)} ${MARKER_DOT_INTERACTIVE} bg-obsidian group-focus-visible:ring-2 ${ringClass}`}
                       >
                         <FastIcon className={`h-2.5 w-2.5 ${markerStyle.text}`} />
                       </span>
@@ -492,7 +504,7 @@ export function MonthCalendar({
                   return (
                     <span
                       aria-label={`Logged ${adHocLog.fastType} fast on ${adHocLog.loggedDate}`}
-                      className={`absolute bottom-1.5 right-1.5 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-obsidian ring-1 ${markerStyle.ring}`}
+                      className={`${markerSpanClass("right", crowdedBottom)} ${markerDotClass(crowdedBottom)} bg-obsidian ring-1 ${markerStyle.ring}`}
                     >
                       <FastIcon className={`h-2.5 w-2.5 ${markerStyle.text}`} />
                     </span>
@@ -507,10 +519,10 @@ export function MonthCalendar({
                     onRefeedDayClick?.(day.date);
                   }}
                   aria-label={`Refeed day, following a ${refeedInfo.sourceFastType} fast — tap to learn more`}
-                  className={`group ${markerHitClass("right", splitBottom)}`}
+                  className={`group ${markerHitClass("right", splitBottom, crowdedBottom)}`}
                 >
                   <span
-                    className={`${MARKER_DOT_BASE} bg-surface ring-1 ring-action/60 group-focus-visible:ring-2 group-focus-visible:ring-action`}
+                    className={`${markerDotClass(crowdedBottom)} ${MARKER_DOT_INTERACTIVE} bg-surface ring-1 ring-action/60 group-focus-visible:ring-2 group-focus-visible:ring-action`}
                   >
                     <StopIcon className="h-2.5 w-2.5 text-coral/80" />
                   </span>
@@ -540,10 +552,10 @@ export function MonthCalendar({
                           ? `${occupiedInfo.fastType} fast continuing from ${occupiedInfo.startDate}, until ${occupiedInfo.endTime} — tap for details`
                           : `${occupiedInfo.fastType} fast already running until ${occupiedInfo.endTime} — tap to learn more`
                       }
-                      className={`group ${markerHitClass("right", true)}`}
+                      className={`group ${markerHitClass("right", true, crowdedBottom)}`}
                     >
                       <span
-                        className={`${MARKER_DOT_BASE} bg-obsidian ring-1 ${style.ring} group-focus-visible:ring-2 group-focus-visible:ring-ivory${continues ? " opacity-60" : ""}`}
+                        className={`${markerDotClass(crowdedBottom)} ${MARKER_DOT_INTERACTIVE} bg-obsidian ring-1 ${style.ring} group-focus-visible:ring-2 group-focus-visible:ring-ivory${continues ? " opacity-60" : ""}`}
                       >
                         {continues ? (
                           <ContinuingIcon className={`h-2.5 w-2.5 ${style.text}`} />
