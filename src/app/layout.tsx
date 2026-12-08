@@ -1,32 +1,45 @@
 import type { Metadata, Viewport } from "next";
-import { Playfair_Display, Inter, DM_Sans } from "next/font/google";
+import { Figtree, Instrument_Serif, Space_Grotesk } from "next/font/google";
 import { CookieConsentBanner } from "@/components/legal/CookieConsentBanner";
 import { Footer } from "@/components/legal/Footer";
 import "./globals.css";
 
 /**
- * Pearl Halo sets its headings in a high-contrast serif with true lowercase — "Good morning",
- * "Your rhythm", "16h". Cinzel, which this replaces, is a Roman capitals face: it has no real
- * lowercase, so it could not set those lines at all.
+ * The three faces of the design, all Google-hosted and open-licensed. They are named here by
+ * the job they do, not by the family doing it — the same reason the colours are tokens. A
+ * later change of mind is these three declarations and nothing else.
  *
- * Playfair Display is a stand-in chosen for shape rather than identity. If the mockups use a
- * licensed face, swapping it is this one declaration.
+ * Headings are a high-contrast serif with true lowercase, for "Good morning", "Your rhythm",
+ * "16h". Instrument Serif ships a single weight, which is all the headings ask for: none of
+ * them carries a weight utility.
+ *
+ * Body is running prose — the paragraphs that explain a phase or a fast. Figtree is humanist
+ * and stays readable at the small sizes those sit at.
+ *
+ * Accent is the interface itself: buttons, links, badges, and the tracked uppercase labels on
+ * the calendar. Space Grotesk has the squarer, more deliberate shapes that suits.
  */
-const headingSerif = Playfair_Display({
+const headingSerif = Instrument_Serif({
   variable: "--font-heading-serif",
-  weight: ["400", "500"],
+  weight: "400",
   subsets: ["latin"],
 });
 
-const inter = Inter({
-  variable: "--font-inter",
-  weight: "300",
+const bodySans = Figtree({
+  variable: "--font-body-sans",
+  // 300 is the running weight, as it was before; 600 is here because one line of body copy
+  // asks for semibold and was being faked by the browser.
+  weight: ["300", "600"],
   subsets: ["latin"],
 });
 
-const dmSans = DM_Sans({
-  variable: "--font-dm-sans",
-  weight: "500",
+const accentSans = Space_Grotesk({
+  variable: "--font-accent-sans",
+  // No 400 on purpose. DM Sans was loaded at 500 alone, so every unweighted button and
+  // label has been rendering at 500 all along; adding a 400 here would quietly lighten
+  // the whole interface. Leaving it out keeps the weight the design was approved at, and
+  // 600 and 700 are real now rather than synthesised — smeared rather than drawn.
+  weight: ["500", "600", "700"],
   subsets: ["latin"],
 });
 
@@ -60,7 +73,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${headingSerif.variable} ${inter.variable} ${dmSans.variable} h-full antialiased`}
+      className={`${headingSerif.variable} ${bodySans.variable} ${accentSans.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-obsidian text-ivory">
         {children}

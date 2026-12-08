@@ -133,8 +133,8 @@
   --color-silver: var(--color-silver);
 
   --font-heading: var(--font-heading-serif);
-  --font-body: var(--font-inter);
-  --font-accent: var(--font-dm-sans);
+  --font-body: var(--font-body-sans);
+  --font-accent: var(--font-accent-sans);
 }
 
 html {

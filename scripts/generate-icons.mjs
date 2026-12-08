@@ -12,10 +12,11 @@
  *   A wordmark at that size is not small type, it is grey mush — so the tab keeps
  *   the mark that still reads when the letters cannot.
  *
- * The wordmark is Playfair Display, the app's own heading face, at 600 rather than
- * the 500 used for headings: a high-contrast serif loses its hairlines first, and at
- * 60px — the size a phone actually draws this — the heavier cut survives where the
- * lighter one starts to break up.
+ * The wordmark is Instrument Serif, the app's own heading face, so the icon speaks in
+ * the same voice as every screen behind it. It ships one weight, and that weight was
+ * checked at 60px — the size a phone actually draws this — because a high-contrast
+ * serif loses its hairlines before anything else. It holds, and being narrower than
+ * what it replaced it sits in the square without crowding the halo.
  *
  * Run: node scripts/generate-icons.mjs
  * The font is fetched once into .fontcache/ (gitignored); the PNGs are committed, so
@@ -27,21 +28,21 @@ import sharp from "sharp";
 
 const GROUND = "#244848";
 const FONT_DIR = new URL("../.fontcache/", import.meta.url);
-const FONT_FILE = new URL("PlayfairDisplay-SemiBold.ttf", FONT_DIR);
+const FONT_FILE = new URL("InstrumentSerif-Regular.ttf", FONT_DIR);
 
 /** Google serves a different file per version, so resolve it rather than pinning one. */
 async function ensureFont() {
   if (existsSync(FONT_FILE)) return;
   await mkdir(FONT_DIR, { recursive: true });
   const css = await fetch(
-    "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600",
+    "https://fonts.googleapis.com/css2?family=Instrument+Serif:wght@400",
     { headers: { "User-Agent": "Mozilla/4.0 (compatible)" } },
   ).then((r) => r.text());
   const url = css.match(/https:\/\/[^)]*\.ttf/)?.[0];
   if (!url) throw new Error("Could not find a TTF url in the Google Fonts response");
   const ttf = await fetch(url).then((r) => r.arrayBuffer());
   await writeFile(FONT_FILE, Buffer.from(ttf));
-  console.log("fetched Playfair Display 600 into .fontcache/");
+  console.log("fetched Instrument Serif into .fontcache/");
 }
 
 /** The halo on its ground. `cy` lifts it to leave room for the wordmark. */
@@ -71,7 +72,7 @@ async function master() {
   const word = await sharp({
     text: {
       text: '<span foreground="#f7e8c6" letter_spacing="9000">AIR</span>',
-      font: "Playfair Display SemiBold 72",
+      font: "Instrument Serif 90",
       fontfile: new URL(FONT_FILE).pathname.replace(/^\//, ""),
       rgba: true,
       dpi: 144,
