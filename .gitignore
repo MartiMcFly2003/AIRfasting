@@ -44,3 +44,6 @@ supabase/.temp/
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Font fetched by scripts/generate-icons.mjs; the generated PNGs are committed instead.
+.fontcache/
