@@ -96,3 +96,29 @@ export async function getMoonHighlightsForMonth(
   const end = toISODate(yearMonth, daysInMonth(yearMonth));
   return getMoonHighlightsForRange(start, end, lat, lon);
 }
+
+/**
+ * Every real New Moon date in [rangeStart, rangeEnd], ascending.
+ *
+ * The moon-sync calendar needs these, not just the markers: its Day 1 *is* the New Moon, and
+ * until now it was guessed twice over — once by projecting a year-2000 reference forward on the
+ * average synodic month, and again by rounding the month to a whole 30 days, which walked Day 1
+ * about five days away from the moon over a year. This is the same sunrise-sampled, Vridhi/Kshaya
+ * resolved Amavasya the markers already use, so the band and the marker can no longer disagree
+ * about which day the New Moon was.
+ *
+ * Ask for a range padded well before the dates you need to colour — a date can only be placed in
+ * a lunation whose start is in the list, so the New Moon *before* the first day of the month has
+ * to be in it too.
+ */
+export async function getNewMoonDatesForRange(
+  rangeStart: ISODate,
+  rangeEnd: ISODate,
+  lat: number,
+  lon: number,
+): Promise<ISODate[]> {
+  const samples = await sampleTithiSequence(rangeStart, rangeEnd, lat, lon);
+  return resolveTithiDates(samples, NEW_MOON_TITHI)
+    .filter((date) => date >= rangeStart && date <= rangeEnd)
+    .sort();
+}

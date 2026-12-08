@@ -64,17 +64,13 @@ export function getMenstrualDayInfo(
   return { date, block, cycleDay, fastingPossible };
 }
 
-/** Coloured bands for the calendar view: consecutive same-block days merged into one entry. */
-export function getMenstrualPhaseBlocks(
-  rangeStart: ISODate,
-  rangeEnd: ISODate,
-  cycleStartDate: ISODate,
-  cycleLength = REFERENCE_CYCLE_LENGTH,
-): PhaseBlock[] {
-  const days = eachDate(rangeStart, rangeEnd).map((date) =>
-    getMenstrualDayInfo(date, cycleStartDate, cycleLength),
-  );
-
+/**
+ * Consecutive same-block days merged into one coloured band.
+ *
+ * Shared with Protocol 2, which cannot reach this through getMenstrualPhaseBlocks below: its
+ * days each come from their own lunation, so it has no single cycle start to pass in.
+ */
+export function mergeIntoPhaseBlocks(days: PhaseDayInfo[]): PhaseBlock[] {
   const blocks: PhaseBlock[] = [];
   for (const day of days) {
     const last = blocks[blocks.length - 1];
@@ -90,4 +86,18 @@ export function getMenstrualPhaseBlocks(
     }
   }
   return blocks;
+}
+
+/** Coloured bands for the calendar view. */
+export function getMenstrualPhaseBlocks(
+  rangeStart: ISODate,
+  rangeEnd: ISODate,
+  cycleStartDate: ISODate,
+  cycleLength = REFERENCE_CYCLE_LENGTH,
+): PhaseBlock[] {
+  return mergeIntoPhaseBlocks(
+    eachDate(rangeStart, rangeEnd).map((date) =>
+      getMenstrualDayInfo(date, cycleStartDate, cycleLength),
+    ),
+  );
 }

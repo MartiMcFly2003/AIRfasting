@@ -1,8 +1,11 @@
 import { redirect } from "next/navigation";
 import { TabBar } from "@/components/shell/TabBar";
 import { TodayScreen } from "@/components/today/TodayScreen";
-import { getPhaseDayInfo, type Track } from "@/lib/calendar";
+import { addDays, getPhaseDayInfo, type ISODate, type Track } from "@/lib/calendar";
 import type { FastPlan } from "@/lib/calendar/fast-plans";
+import { getNewMoonDatesForRange } from "@/lib/calendar/moon-highlights";
+import { FALLBACK_LOCATION, locationForTimeZone } from "@/lib/calendar/zone-location";
+import { effectiveTimeZone } from "@/lib/timezone-preference";
 import {
   ACTIVE_FAST_COLUMNS,
   rowToActiveFast,
@@ -39,7 +42,9 @@ export default async function TodayPage() {
 
   const { data: profile } = await supabase
     .from("user_profiles")
-    .select(`track, last_period_date, cycle_length, ${ACTIVE_FAST_COLUMNS}`)
+    .select(
+      `track, last_period_date, cycle_length, timezone, home_timezone, timezone_reverts_on, ${ACTIVE_FAST_COLUMNS}`,
+    )
     .eq("user_id", user.id)
     .single();
 
@@ -72,6 +77,25 @@ export default async function TodayPage() {
 
   const track = profile.track as Track;
   const banded = BANDED.includes(track);
+
+  // Only the moon-sync tracks need the ephemeris, and only for the one day being shown — so the
+  // window is just wide enough to be sure it contains the New Moon that began today's lunation.
+  // The location comes from their confirmed zone, the same way the calendar resolves it, so this
+  // screen and that one agree about which day the New Moon fell on.
+  let newMoonDates: ISODate[] | undefined;
+  if (banded && track !== "menstrual") {
+    const zone = effectiveTimeZone(
+      {
+        timezone: profile.timezone,
+        homeTimezone: profile.home_timezone,
+        revertsOn: profile.timezone_reverts_on,
+      },
+      new Date(),
+    );
+    const { lat, lon } = locationForTimeZone(zone) ?? FALLBACK_LOCATION;
+    newMoonDates = await getNewMoonDatesForRange(addDays(today, -45), today, lat, lon);
+  }
+
   const phaseInfo = banded
     ? getPhaseDayInfo(
         today,
@@ -82,6 +106,7 @@ export default async function TodayPage() {
               cycleLength: profile.cycle_length ?? 28,
             }
           : undefined,
+        newMoonDates,
       )
     : null;
 

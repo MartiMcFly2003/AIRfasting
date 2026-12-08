@@ -8,22 +8,23 @@ import { MonthNav } from "@/components/calendar/MonthNav";
 import { TimeZoneConfirmDialog } from "@/components/calendar/TimeZoneConfirmDialog";
 import { TimeZoneTravelDialog } from "@/components/calendar/TimeZoneTravelDialog";
 import type { PauseReason } from "@/components/calendar/PauseDialogs";
-import { TRACK_PROTOCOL, toISODate, type ISODate, type Track, type YearMonth } from "@/lib/calendar";
+import {
+  addDays,
+  daysInMonth,
+  TRACK_PROTOCOL,
+  toISODate,
+  type ISODate,
+  type Track,
+  type YearMonth,
+} from "@/lib/calendar";
 import type { FastLog, FastPlan } from "@/lib/calendar/fast-plans";
-import { getMoonHighlightsForMonth } from "@/lib/calendar/moon-highlights";
+import { getMoonHighlightsForMonth, getNewMoonDatesForRange } from "@/lib/calendar/moon-highlights";
 import { rowToActiveFast } from "@/lib/calendar/persistence/active-fast";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { graceDaysRemaining, type DunningState } from "@/lib/billing/dunning";
-import { locationForTimeZone } from "@/lib/calendar/zone-location";
+import { FALLBACK_LOCATION, locationForTimeZone } from "@/lib/calendar/zone-location";
 import { effectiveTimeZone } from "@/lib/timezone-preference";
-
-// Used only for accounts that have not told us a time zone yet, which is the one case where
-// there is nothing to derive a location from. Named for what it is: New Moon and Full Moon
-// barely move with location, but Ekadashi is resolved against sunrise, so this is a real guess
-// with real consequences — a reader in Kuala Lumpur given these coordinates gets roughly a
-// quarter of their observances on the wrong day. Everyone with a confirmed zone gets their own.
-const FALLBACK_LOCATION = { lat: 52.52, lon: 13.405 };
 
 const VALID_TRACKS = Object.keys(TRACK_PROTOCOL) as Track[];
 
@@ -188,7 +189,20 @@ export default async function CalendarPage({ searchParams }: CalendarPageProps) 
   // Derived from the zone they confirmed, so the sunrise these observances hang on is their
   // sunrise. Falls back only when we have no zone at all.
   const location = locationForTimeZone(currentZone) ?? FALLBACK_LOCATION;
-  const moonHighlights = await getMoonHighlightsForMonth(viewedMonth, location.lat, location.lon);
+
+  // Two things from the same ephemeris: the markers for this month, and the real New Moon dates
+  // the moon-sync track anchors Day 1 to. Padded back 45 days so the lunation the 1st of the
+  // month belongs to began inside the window — without that, the first days of the month have no
+  // New Moon to count from and silently fall back to the old approximation.
+  const [moonHighlights, newMoonDates] = await Promise.all([
+    getMoonHighlightsForMonth(viewedMonth, location.lat, location.lon),
+    getNewMoonDatesForRange(
+      addDays(toISODate(viewedMonth, 1), -45),
+      toISODate(viewedMonth, daysInMonth(viewedMonth)),
+      location.lat,
+      location.lon,
+    ),
+  ]);
   const todayISO = isCurrentMonth ? toISODate(viewedMonth, now.getUTCDate()) : undefined;
 
   return (
@@ -231,6 +245,7 @@ export default async function CalendarPage({ searchParams }: CalendarPageProps) 
         viewedMonth={viewedMonth}
         todayISO={todayISO}
         moonHighlights={moonHighlights}
+        newMoonDates={newMoonDates}
         monthLabel={monthLabel}
         content={content}
         initialPeriodDate={initialPeriodDate}

@@ -25,3 +25,17 @@ export function locationForTimeZone(timeZone: string | null): ZoneLocation | nul
 
   return { lat: coordinates[0], lon: coordinates[1] };
 }
+
+/**
+ * Where to put somebody who has not told us a time zone at all — the one case where there is
+ * nothing to derive a location from.
+ *
+ * Named for what it is: New Moon and Full Moon barely move with location, but Ekadashi is
+ * resolved against sunrise, so this is a real guess with real consequences — a reader in Kuala
+ * Lumpur given these coordinates gets roughly a quarter of their observances on the wrong day.
+ * Everyone with a confirmed zone gets their own.
+ *
+ * Lives here rather than beside one page because two now need it, and two copies of a guess is
+ * how they come to disagree.
+ */
+export const FALLBACK_LOCATION: ZoneLocation = { lat: 52.52, lon: 13.405 };

@@ -56,6 +56,7 @@ export function getPhaseDayInfo(
   date: ISODate,
   track: BandedTrack,
   menstrualCycle?: MenstrualCycleParams,
+  newMoonDates?: ISODate[],
 ): PhaseDayInfo {
   if (track === "menstrual") {
     if (!menstrualCycle) {
@@ -63,7 +64,7 @@ export function getPhaseDayInfo(
     }
     return getMenstrualDayInfo(date, menstrualCycle.cycleStartDate, menstrualCycle.cycleLength);
   }
-  return getMoonSyncDayInfo(date);
+  return getMoonSyncDayInfo(date, newMoonDates);
 }
 
 export function getPhaseBlocksForRange(
@@ -71,6 +72,7 @@ export function getPhaseBlocksForRange(
   rangeEnd: ISODate,
   track: BandedTrack,
   menstrualCycle?: MenstrualCycleParams,
+  newMoonDates?: ISODate[],
 ): PhaseBlock[] {
   if (track === "menstrual") {
     if (!menstrualCycle) {
@@ -83,5 +85,5 @@ export function getPhaseBlocksForRange(
       menstrualCycle.cycleLength,
     );
   }
-  return getMoonSyncPhaseBlocks(rangeStart, rangeEnd);
+  return getMoonSyncPhaseBlocks(rangeStart, rangeEnd, newMoonDates);
 }
