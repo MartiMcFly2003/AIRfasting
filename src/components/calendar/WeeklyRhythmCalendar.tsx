@@ -107,7 +107,7 @@ export interface WeeklyRhythmCalendarProps {
    *  (a support/rest day in a week that already has exactly one deep-fast day) defines that
    *  day as the week's second deep-fast day instead of its usual behaviour. */
   armedForSecondDeepFastDay?: boolean;
-  /** Days blocked for refeeding after a 20h+ fast (see src/lib/calendar/refeed.ts). */
+  /** Days blocked for refeeding after a long fast (see src/lib/calendar/refeed.ts). */
   refeedDays?: Record<ISODate, RefeedDayInfo>;
   onRefeedDayClick?: (date: ISODate) => void;
   /** Days still occupied by an earlier fast's tail — a date already in refeedDays (the source

@@ -2,14 +2,24 @@ import { eachDate, fromUtcMs, toUtcMs } from "./date-utils";
 import type { FastLog, FastPlan, FastType } from "./fast-plans";
 import type { ISODate } from "./types";
 
-/** Fasts at or above this length need a recovery/refeed period before another fast starts.
- *  Anything shorter (an overnight fast, say) is assumed to already coincide with normal sleep
- *  and clears on its own without a dedicated refeed window. */
-export const REFEED_THRESHOLD_HOURS = 20;
+/**
+ * Fasts at or above this length need a recovery/refeed period before another fast starts.
+ * Anything shorter (an overnight fast, say) is assumed to already coincide with normal sleep
+ * and clears on its own without a dedicated refeed window.
+ *
+ * Twenty-four hours, set by the coach. It was twenty, which meant a 20-, 22- or 23-hour fast
+ * blocked the days after it; those lengths are now ordinary fasts you can follow with another.
+ * The number is read everywhere rather than written out, including in the sentence the refeed
+ * dialog shows, so the two cannot disagree about where the line is.
+ */
+export const REFEED_THRESHOLD_HOURS = 24;
 /** Below this length, the refeed window is the same length as the fast itself. At or above it,
  *  the body needs proportionally longer to recover, so the window doubles. */
 export const DOUBLE_REFEED_THRESHOLD_HOURS = 72;
-/** Dry fasts at or above this length require the in-app health disclaimer before saving. */
+/** Dry fasts at or above this length require the in-app health disclaimer before saving.
+ *  The same 24 as REFEED_THRESHOLD_HOURS today, and deliberately a separate constant: one is
+ *  about what the body needs afterward, the other about what somebody should be warned of
+ *  beforehand, and either can move without the other. */
 export const DRY_DISCLAIMER_THRESHOLD_HOURS = 24;
 
 /**

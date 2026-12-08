@@ -8,7 +8,7 @@ export interface PrepRefeedBannerProps {
 
 /** Purely informational nudge shown the day before a planned fast, or the day after any fast
  *  (planned or logged) regardless of duration — distinct from RefeedInfoDialog, which only
- *  blocks new planning after a 20h+ fast. */
+ *  blocks new planning after a long fast. */
 export function PrepRefeedBanner({ kind, message, onDismiss }: PrepRefeedBannerProps) {
   // Refeed reuses the coral accent RefeedInfoDialog/FastContinuationDialog markers already use
   // for the same concept elsewhere; prep is a lighter, forward-looking gold nudge.

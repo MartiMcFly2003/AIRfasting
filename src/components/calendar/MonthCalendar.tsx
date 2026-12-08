@@ -147,7 +147,7 @@ export interface MonthCalendarProps {
   /** Called instead of planning, when a fasting-possible day is tapped directly but `onPlanFastRange`
    *  isn't wired (free tier) — shows a locked/upsell affordance rather than silently vanishing. */
   onLockedPlanClick?: (day: PhaseDayInfo) => void;
-  /** Days blocked for refeeding after a 20h+ fast (see src/lib/calendar/refeed.ts). These days
+  /** Days blocked for refeeding after a long fast (see src/lib/calendar/refeed.ts). These days
    *  are excluded from direct tap/drag planning entirely — the stop-icon marker rendered on
    *  them is the only entry point back into planning (via the dry→water exception dialog). */
   refeedDays?: Record<ISODate, RefeedDayInfo>;

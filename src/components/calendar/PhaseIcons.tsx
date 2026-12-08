@@ -130,7 +130,7 @@ export function DryFastIcon(props: IconProps) {
   );
 }
 
-/** Solid octagon — marks a refeed day following a 20h+ fast. Filled like PausedMarkerIcon
+/** Solid octagon — marks a refeed day following a long fast. Filled like PausedMarkerIcon
  *  (a state you can't act around) rather than outlined like WaterFastIcon/DryFastIcon (a
  *  choice you made), since a refeed day isn't something the user planned. */
 export function StopIcon(props: IconProps) {
