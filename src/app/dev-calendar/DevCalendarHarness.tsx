@@ -1,0 +1,118 @@
+"use client";
+
+import { useState } from "react";
+import { MonthCalendar } from "@/components/calendar/MonthCalendar";
+import { PlanFastDialog } from "@/components/calendar/FastPlanDialogs";
+import { PHASE_LABELS } from "@/components/calendar/MonthCalendar";
+import { WeeklyRhythmCalendar } from "@/components/calendar/WeeklyRhythmCalendar";
+import {
+  isSuggestedMoonFastDay,
+  MOON_SUGGESTION_NOTES,
+} from "@/lib/calendar/moon-suggestions";
+import { getMoonSyncDayInfo } from "@/lib/calendar/protocol2-moon-sync";
+import type { ISODate, MoonHighlightType } from "@/lib/calendar/types";
+
+/**
+ * December 2026, with the real New Moon dates for Berlin hardcoded — the ephemeris only runs
+ * on the server, and the point of this harness is to need nothing but the browser.
+ */
+const NEW_MOONS: ISODate[] = ["2026-11-09", "2026-12-08"] as ISODate[];
+
+/** The real highlights for December 2026, so the suggestion logic is exercised on true dates. */
+const MOON_HIGHLIGHTS: Partial<Record<ISODate, MoonHighlightType>> = {
+  "2026-12-08": "new_moon",
+  "2026-12-11": "ekadashi",
+  "2026-12-23": "full_moon",
+  "2026-12-26": "ekadashi",
+};
+
+const YEAR = 2026;
+const MONTH = 12;
+
+export function DevCalendarHarness() {
+  const [log, setLog] = useState<string[]>([]);
+  const [planning, setPlanning] = useState<{ dates: ISODate[]; blockLabel: string; moonNote?: string } | null>(
+    null,
+  );
+  const record = (line: string) => setLog((prev) => [line, ...prev].slice(0, 12));
+
+  const days = Array.from({ length: 31 }, (_, i) => {
+    const date = `2026-12-${String(i + 1).padStart(2, "0")}` as ISODate;
+    return getMoonSyncDayInfo(date, NEW_MOONS);
+  });
+  const previousBlock = getMoonSyncDayInfo("2026-11-30" as ISODate, NEW_MOONS).block;
+
+  return (
+    <main className="flex min-h-screen flex-col items-center gap-6 px-6 py-10">
+      <h1 className="font-accent text-sm uppercase tracking-[0.2em] text-silver">
+        Dev harness — December 2026
+      </h1>
+
+      <MonthCalendar
+        year={YEAR}
+        month={MONTH}
+        days={days}
+        previousBlock={previousBlock}
+        todayISO="2026-12-08"
+        moonHighlights={MOON_HIGHLIGHTS}
+        onMoonHighlightClick={(date, type) => record(`moonHighlightClick  ${date}  ${type}`)}
+        fastPlans={[]}
+        fastLogs={[]}
+        onPlanFastRange={(dates) => {
+          record(`planFastRange       ${dates.join(", ")}`);
+          const day = days.find((d) => d.date === dates[0]);
+          const highlight = dates.length === 1 ? MOON_HIGHLIGHTS[dates[0]] : undefined;
+          setPlanning({
+            dates,
+            blockLabel: day ? PHASE_LABELS[day.block] : "",
+            moonNote:
+              highlight && isSuggestedMoonFastDay(highlight, !!day?.fastingPossible, false)
+                ? MOON_SUGGESTION_NOTES[highlight]
+                : undefined,
+          });
+        }}
+        tier="premium"
+      />
+
+      <h2 className="font-accent text-sm uppercase tracking-[0.2em] text-silver">
+        Weekly rhythm — nothing planned
+      </h2>
+      <WeeklyRhythmCalendar
+        year={YEAR}
+        month={MONTH}
+        days={days.map((d) => d.date)}
+        todayISO="2026-12-08"
+        moonHighlights={MOON_HIGHLIGHTS}
+        onMoonHighlightClick={(date, type) => record(`moonHighlightClick  ${date}  ${type}`)}
+        fastPlans={[]}
+        fastLogs={[]}
+        onDefineDeepFastDay={(date) => record(`defineDeepFastDay   ${date}`)}
+        onPlanSupportFast={(date) => record(`planSupportFast     ${date}`)}
+        tier="premium"
+      />
+
+      <section className="w-full max-w-xl">
+        <h2 className="font-accent text-xs uppercase tracking-wider text-silver">
+          Callbacks fired (newest first)
+        </h2>
+        <ol className="mt-2 flex flex-col gap-1 font-mono text-xs text-ivory" id="callback-log">
+          {log.length === 0 ? (
+            <li className="text-silver">nothing yet</li>
+          ) : (
+            log.map((line, i) => <li key={`${line}-${i}`}>{line}</li>)
+          )}
+        </ol>
+      </section>
+
+      {planning && (
+        <PlanFastDialog
+          dates={planning.dates}
+          blockLabel={planning.blockLabel}
+          moonNote={planning.moonNote}
+          onConfirm={() => setPlanning(null)}
+          onCancel={() => setPlanning(null)}
+        />
+      )}
+    </main>
+  );
+}
