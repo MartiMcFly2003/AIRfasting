@@ -23,6 +23,10 @@ import {
 } from "@/lib/calendar/refeed";
 import { useFastPlanCrud } from "@/lib/calendar/use-fast-plan-crud";
 import { CycleInstructions } from "./CycleInstructions";
+import {
+  isSuggestedMoonFastDay,
+  MOON_SUGGESTION_NOTES,
+} from "@/lib/calendar/moon-suggestions";
 import { FastContinuationDialog, LogActualHoursDialog, PlanFastDialog, RefeedInfoDialog } from "./FastPlanDialogs";
 import { MarkerLegend } from "./CalendarLegend";
 import { MonthCalendar, PhaseLegend, PHASE_LABELS } from "./MonthCalendar";
@@ -74,6 +78,7 @@ type DialogState =
       initialFastType?: FastType;
       minStartTime?: string;
       bodyOverride?: string;
+      moonNote?: string;
     }
   | { step: "logActual"; plan: FastPlan; existingLog?: FastLog }
   | { step: "refeedInfo"; date: ISODate; info: RefeedDayInfo }
@@ -191,8 +196,21 @@ export function CalendarView({
   }
 
   function handlePlanFastRange(dates: ISODate[]) {
-    const block = days.find((d) => d.date === dates[0])?.block;
-    setDialog({ step: "planFast", dates, blockLabel: block ? PHASE_LABELS[block] : "" });
+    const day = days.find((d) => d.date === dates[0]);
+    // Only ever for a single day. A drag range is somebody choosing days for themselves, and
+    // the note explains an offer that was made to them.
+    const highlight = dates.length === 1 ? moonHighlights[dates[0]] : undefined;
+    // Not "already spoken for" by definition: this day is being planned right now.
+    const moonNote =
+      highlight && isSuggestedMoonFastDay(highlight, !!day?.fastingPossible, false)
+        ? MOON_SUGGESTION_NOTES[highlight]
+        : undefined;
+    setDialog({
+      step: "planFast",
+      dates,
+      blockLabel: day?.block ? PHASE_LABELS[day.block] : "",
+      moonNote,
+    });
   }
 
   function handleEditPlan(plan: FastPlan) {
@@ -433,6 +451,7 @@ export function CalendarView({
           initialFastType={dialog.initialFastType}
           minStartTime={dialog.minStartTime}
           bodyOverride={dialog.bodyOverride}
+          moonNote={dialog.moonNote}
           durationTip={content["education_duration"]}
           onConfirm={handleConfirmPlan}
           onRemove={dialog.existingPlan ? handleRemovePlan : undefined}

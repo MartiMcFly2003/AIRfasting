@@ -26,7 +26,8 @@ const CYCLE_COPY: string[] = [
   "Future months are forecasted from your average cycle length. When your next predicted period arrives, tap it to confirm the actual date — or pick an earlier one if it started sooner.",
   "If a period lands on a different day than predicted, you'll be asked whether to treat it as a one-off or update your average cycle length going forward.",
   "Want to fast on a Bloom or Rest day anyway? \"Plan a fast outside my rhythm\" below the calendar lets you pick any date and time.",
-  "Look out for the small moon marker on some days — new moon, full moon and Ekadashi are traditionally considered favourable for fasting; if they fall into a window which is not recommended for fasting you can also choose to eat light and avoid grains on these days.",
+  "Every AIR rhythm breathes with the moon. Your fast days are guided by Ekadashi, the full moon and the new moon. Your nourish days follow your body.",
+  "So when one of those moon days falls on a fasting-friendly day, its marker is drawn brighter and the day gets a thin gold ring — tap it to plan a fast there. On a nourish day the marker stays faint and the moon asks nothing of you; eat light and avoid grains if you would like to mark it.",
 ];
 
 /** Explains the period-predicted phase cycle, mirroring MoonSyncInstructions (Protocol 2) and

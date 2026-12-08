@@ -11,6 +11,7 @@ import {
   type Tier,
 } from "@/lib/calendar";
 import type { FastLog, FastPlan, FastType } from "@/lib/calendar/fast-plans";
+import { isSuggestedMoonFastDay } from "@/lib/calendar/moon-suggestions";
 import type { FastOccupiedInfo, RefeedDayInfo } from "@/lib/calendar/refeed";
 import { earliestNextStartOn, runsPastMorning } from "@/lib/calendar/refeed";
 import {
@@ -337,6 +338,33 @@ export function MonthCalendar({
           const hasRightMarker = !!existingPlan || !!adHocLog || !!refeedInfo || !!occupiedInfo;
           const crowdedBottom = hasLeftMarker && hasRightMarker;
 
+          // A moon date the coach wants offered as a fast day: it falls on a fast-friendly day
+          // and nothing already speaks for that day.
+          //
+          // Where it is suggested, the tap belongs to planning. The moon glyph is a 44px button
+          // over a 43.9px cell, so it covers the whole thing — a tap on such a day was firing
+          // onMoonHighlightClick *and* starting a plan drag, opening two dialogs on top of each
+          // other. Geometry cannot separate them in a cell this size, so intent does: on a day
+          // being offered as a fast day the glyph stops being a button and the cell plans, with
+          // the plan dialog naming the moon date; everywhere else the glyph keeps its info tap,
+          // because there is nothing else that day wants to do.
+          const suggestedMoonFast = isSuggestedMoonFastDay(
+            moonHighlight,
+            day.fastingPossible,
+            !!existingPlan || !!adHocLog || !!refeedInfo || !!occupiedInfo,
+          );
+          // Not simply "stop being a button": the glyph changes what its button does. Dropping
+          // it would have left a suggested day with nothing focusable on it at all, so the one
+          // tappable thing on the cell is the suggestion itself, reachable by keyboard and
+          // named for what it offers.
+          const planSuggestedMoonFast = !suggestedMoonFast
+            ? null
+            : isPremiumPlannable
+              ? () => onPlanFastRange?.([day.date])
+              : isLockedPlannable
+                ? () => onLockedPlanClick?.(day)
+                : null;
+
           return (
             <div
               key={day.date}
@@ -355,7 +383,7 @@ export function MonthCalendar({
               style={isInteractiveCell ? { touchAction: "none" } : undefined}
               className={`relative aspect-square rounded-xl border-t-2 ${isToday ? style.todayBg : style.bg} ${style.border} flex items-center justify-center transition-colors ${
                 isInteractiveCell ? "cursor-pointer select-none" : ""
-              } ${isPreviewCell ? "outline outline-2 outline-ivory/60" : ""}`}
+              } ${isPreviewCell ? "outline outline-2 outline-ivory/60" : ""} ${planSuggestedMoonFast && !isPreviewCell ? "ring-1 ring-inset ring-gold/50" : ""}`}
             >
               {/* Top left, where a western reader looks first: this marks the day a phase
                   begins, which is the one thing on the cell that explains the days after it.
@@ -369,7 +397,24 @@ export function MonthCalendar({
               )}
               {MoonIcon && moonHighlight && (
                 <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                  {onMoonHighlightClick ? (
+                  {planSuggestedMoonFast ? (
+                    <button
+                      type="button"
+                      onPointerDown={stopCellPointer}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        planSuggestedMoonFast();
+                      }}
+                      aria-label={`${MOON_HIGHLIGHT_LABELS[moonHighlight]} on ${day.date} — a suggested fast day. Plan a fast.`}
+                      className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                    >
+                      {/* Brighter where the day is being offered, so "the moon is here" and
+                          "the moon is here and today suits it" are not the same mark. */}
+                      <MoonIcon
+                        className={`text-gold opacity-80 ${moonHighlight === "ekadashi" ? "h-11 w-11" : "h-9 w-9"}`}
+                      />
+                    </button>
+                  ) : onMoonHighlightClick ? (
                     <button
                       type="button"
                       onClick={() => onMoonHighlightClick(day.date, moonHighlight)}
@@ -382,7 +427,7 @@ export function MonthCalendar({
                     </button>
                   ) : (
                     <MoonIcon
-                      className={`text-gold opacity-35 ${moonHighlight === "ekadashi" ? "h-11 w-11" : "h-9 w-9"}`}
+                      className={`text-gold ${suggestedMoonFast ? "opacity-80" : "opacity-35"} ${moonHighlight === "ekadashi" ? "h-11 w-11" : "h-9 w-9"}`}
                     />
                   )}
                 </span>

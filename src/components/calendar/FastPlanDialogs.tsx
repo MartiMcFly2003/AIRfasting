@@ -92,6 +92,9 @@ export interface PlanFastDialogProps {
   minStartTime?: string;
   /** Contextual copy on typical fast durations — informational only, shown to every tier. */
   durationTip?: string;
+  /** Set when this day is being planned because a moon date falls on it — names the moon date
+   *  and says why it is offered, which is the explanation the glyph's own tap used to give. */
+  moonNote?: string;
   /** Replaces the default "A {blockLabel} day — fasting is supportive here" body copy — used
    *  when planning a date that isn't a fasting-supportive day at all (the "outside my rhythm"
    *  flow), where that default sentence wouldn't be accurate. */
@@ -108,6 +111,7 @@ export function PlanFastDialog({
   initialFastType,
   minStartTime,
   durationTip,
+  moonNote,
   bodyOverride,
   onConfirm,
   onRemove,
@@ -178,8 +182,17 @@ export function PlanFastDialog({
           ? bodyOverride
           : dates.length > 1
             ? `Applies the same choice to all ${dates.length} selected ${blockLabel} days.`
-            : `A ${blockLabel} day — fasting is supportive here if you'd like to plan one.`}
+            : // "A Inhale day" — the phase rename turned Rise and Rest into Inhale and Exhale
+              // and left this article behind, so two of the four phases read wrong. Derived
+              // rather than written, since the names are still under discussion.
+              `${/^[AEIOU]/i.test(blockLabel) ? "An" : "A"} ${blockLabel} day — fasting is supportive here if you'd like to plan one.`}
       </DialogBody>
+
+      {moonNote && (
+        <p className="mt-3 rounded-lg border border-gold/30 bg-gold/5 px-3 py-2 font-body text-sm text-gold">
+          {moonNote}
+        </p>
+      )}
 
       <div className="mt-4 flex gap-2">
         <FastTypeButton type="water" selected={fastType === "water"} onSelect={() => setFastType("water")} />

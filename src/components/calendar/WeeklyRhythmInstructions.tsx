@@ -25,7 +25,9 @@ const RHYTHM_COPY: string[] = [
   "For any week you'd like to fast, tap any day to define that week's deep-fast day — set the type, start time and length.",
   "It's entirely your choice which weeks you follow this rhythm in — every week, or only the ones you pick.",
   "With more experience, you can add a 2nd deep-fast day to a week using the \"+ Add a 2nd deep-fast day\" button below the calendar — recommended only once you're comfortable with the rhythm.",
-  "Look out for the small moon marker on some days — new moon, full moon and Ekadashi are traditionally considered favourable for fasting; if one falls on a support or nourish day, you can also choose to eat light and avoid grains that day.",
+  "Every AIR rhythm breathes with the moon. Your fast days are guided by Ekadashi, the full moon and the new moon. Your nourish days follow your body.",
+  "So while a week has no deep fast yet, one day is marked Moon with a thin gold ring — the Ekadashi, full moon or new moon that week, or the day nearest to it. Tap it to make it your deep-fast day, or pick any other day you prefer.",
+  "If a moon day falls on a support or nourish day instead, you can choose to eat light and avoid grains that day.",
 ];
 
 /** Explains the weekly rhythm in plain terms — this protocol has no cycle to infer meaning

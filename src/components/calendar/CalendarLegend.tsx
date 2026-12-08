@@ -89,14 +89,35 @@ const GROUPS: MarkerGroup[] = [
   {
     heading: "The moon",
     markers: [
-      { Icon: NewMoonIcon, tone: "text-gold", badge: "", glyph: "h-[21px] w-[21px]", label: "New moon" },
-      { Icon: FullMoonIcon, tone: "text-gold", badge: "", glyph: "h-[21px] w-[21px]", label: "Full moon" },
+      // Drawn faint, exactly as an ordinary moon day is on the grid, so the brighter ringed
+      // badge below reads as the difference it actually is rather than as a different symbol.
+      {
+        Icon: NewMoonIcon,
+        tone: "text-gold opacity-35",
+        badge: "",
+        glyph: "h-[21px] w-[21px]",
+        label: "New moon",
+      },
+      {
+        Icon: FullMoonIcon,
+        tone: "text-gold opacity-35",
+        badge: "",
+        glyph: "h-[21px] w-[21px]",
+        label: "Full moon",
+      },
       {
         Icon: EkadashiSparkleIcon,
-        tone: "text-gold",
+        tone: "text-gold opacity-35",
         badge: "",
         glyph: "h-[25px] w-[25px]",
         label: "Ekadashi",
+      },
+      {
+        Icon: EkadashiSparkleIcon,
+        tone: "text-gold opacity-80",
+        badge: "ring-1 ring-gold/50",
+        glyph: "h-[25px] w-[25px]",
+        label: "Brighter, with a ring: a moon day your rhythm allows — tap to plan a fast",
       },
     ],
   },
