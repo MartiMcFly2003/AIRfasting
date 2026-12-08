@@ -358,7 +358,7 @@ export function FastingExperienceScreen({ answers, onChange }: ScreenProps) {
       <DialogTitle>Fasting experience</DialogTitle>
       <DialogBody>No wrong answers — this just helps us pace things.</DialogBody>
 
-      <p className={`mt-4 ${FIELD_LABEL}`}>Have you tried dry fasting before?</p>
+      <p className={`mt-4 ${FIELD_LABEL}`}>Have you tried air fasting (no food or water) before?</p>
       <div className="mt-2 flex flex-col gap-2">
         {DRY_FASTING_OPTIONS.map((opt) => (
           <ChoiceButton

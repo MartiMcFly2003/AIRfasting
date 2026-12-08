@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import type { FastLog } from "@/lib/calendar/fast-plans";
+import { fastTypeWord, type FastLog } from "@/lib/calendar/fast-plans";
 import { insertFastLog } from "@/lib/calendar/persistence/fast-logs";
 import { useActiveFast, type ActiveFast } from "@/lib/calendar/use-active-fast";
 import { MAX_PLANNABLE_FAST_HOURS } from "@/lib/calendar/refeed";
@@ -32,10 +32,6 @@ const STAGES = [
 ] as const;
 
 const MOODS = ["Light", "Clear", "Tired", "Hungry"] as const;
-
-function fastLabel(type: string): string {
-  return type === "dry" ? "Air" : "Water";
-}
 
 function clock(ms: number): string {
   const total = Math.max(0, Math.floor(ms / 1000));
@@ -425,7 +421,7 @@ export function FastScreen({ userId, initialActiveFast, serverNow }: FastScreenP
           Fasting portal
         </h1>
         <span className="flex min-h-[36px] items-center rounded-full border border-line bg-surface px-3.5 font-accent text-sm font-medium text-ink">
-          {fastLabel(activeFast.fastType)}
+          {fastTypeWord(activeFast.fastType)}
         </span>
       </header>
 

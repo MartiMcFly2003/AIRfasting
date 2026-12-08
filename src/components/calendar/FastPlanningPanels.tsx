@@ -46,7 +46,7 @@ export function FastPlanSummaryPanel({ plans, monthLabel }: FastPlanSummaryPanel
             </span>
           </div>
           <div className="flex justify-between">
-            <span>Dry fasts planned</span>
+            <span>Air fasts planned</span>
             <span className="text-silver">
               {summary.dryCount} · avg {summary.avgDryHours != null ? `${summary.avgDryHours}h` : "—"}
             </span>

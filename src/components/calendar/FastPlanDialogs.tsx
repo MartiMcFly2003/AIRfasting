@@ -2,7 +2,15 @@
 
 import { useState } from "react";
 import type { ISODate } from "@/lib/calendar";
-import type { FastLog, FastPlan, FastType } from "@/lib/calendar/fast-plans";
+import {
+  fastTypeArticle,
+  fastTypeLabel,
+  fastTypeLabelLower,
+  fastTypeLabelWithArticle,
+  type FastLog,
+  type FastPlan,
+  type FastType,
+} from "@/lib/calendar/fast-plans";
 import {
   computeFastEnd,
   runsPastMorning,
@@ -31,9 +39,10 @@ export function formatTimeLabel(time: string): string {
   return `${hour12}:${String(m).padStart(2, "0")} ${period}`;
 }
 
-const FAST_TYPE_STYLE: Record<FastType, { label: string; ring: string; solidBg: string; text: string }> = {
-  water: { label: "Water fast", ring: "ring-silver", solidBg: "bg-silver", text: "text-silver" },
-  dry: { label: "Dry fast", ring: "ring-gold", solidBg: "bg-gold", text: "text-gold" },
+/** Colour only. The words come from fastTypeLabel, so one file owns them. */
+const FAST_TYPE_STYLE: Record<FastType, { ring: string; solidBg: string; text: string }> = {
+  water: { ring: "ring-silver", solidBg: "bg-silver", text: "text-silver" },
+  dry: { ring: "ring-gold", solidBg: "bg-gold", text: "text-gold" },
 };
 
 function FastTypeButton({
@@ -57,7 +66,7 @@ function FastTypeButton({
       }`}
     >
       <Icon className={`h-5 w-5 ${selected ? "text-obsidian" : style.text}`} />
-      {style.label}
+      {fastTypeLabel(type)}
     </button>
   );
 }
@@ -120,7 +129,7 @@ export function PlanFastDialog({
   const hoursTooLong =
     parsedHours !== null && Number.isFinite(parsedHours) && parsedHours > MAX_PLANNABLE_FAST_HOURS;
   const isLongFast = validHours && parsedHours! >= REFEED_THRESHOLD_HOURS;
-  // Saving several 20h+ fasts on consecutive days in one drag-range action would create
+  // Saving several long fasts on consecutive days in one drag-range action would create
   // back-to-back long fasts with no refeed between them — exactly what refeed blocking exists
   // to prevent. A long fast can only be planned one day at a time.
   const multiDayLongFastBlocked = isLongFast && dates.length > 1;
@@ -145,9 +154,9 @@ export function PlanFastDialog({
   if (step === "disclaimer") {
     return (
       <DialogShell>
-        <DialogTitle>Extended dry fasting</DialogTitle>
+        <DialogTitle>Extended air fasting</DialogTitle>
         <DialogBody>
-          {`Dry fasts of ${DRY_DISCLAIMER_THRESHOLD_HOURS} hours or longer are for experienced fasters only. Make sure you've prepared properly beforehand, and follow proper refeeding guidelines afterward — your body needs both to handle a fast this long safely.`}
+          {`Air fasts — no food and no water — of ${DRY_DISCLAIMER_THRESHOLD_HOURS} hours or longer are for experienced fasters only. Make sure you've prepared properly beforehand, and follow proper refeeding guidelines afterward — your body needs both to handle a fast this long safely.`}
         </DialogBody>
         <div className="mt-5 flex flex-col gap-2">
           <PrimaryButton onClick={() => fastType && onConfirm(fastType, parsedHours!, startTime)}>
@@ -260,12 +269,12 @@ export function RefeedInfoDialog({ date, info, onPlanWaterFastException, onClose
       </div>
       <DialogBody>
         {isFastEndDate
-          ? `Your ${info.sourceFastType} fast was already defined to end at ${formatTimeLabel(info.sourceFastEndTime)} today. From then on, this day is set aside for refeeding — reintroducing food gradually rather than jumping straight back to normal meals. Start light (broth, soft fruit, small portions) and build back up over the next day or two. This block runs through ${formatDateLabel(info.refeedUntil)}.`
-          : `This day follows a ${info.sourceFastType} fast of ${REFEED_THRESHOLD_HOURS} hours or more, so it's set aside for refeeding — reintroducing food gradually rather than jumping straight back to normal meals. Start light (broth, soft fruit, small portions) and build back up over the next day or two. This block runs through ${formatDateLabel(info.refeedUntil)}.`}
+          ? `Your ${fastTypeLabelLower(info.sourceFastType)} was already defined to end at ${formatTimeLabel(info.sourceFastEndTime)} today. From then on, this day is set aside for refeeding — reintroducing food gradually rather than jumping straight back to normal meals. Start light (broth, soft fruit, small portions) and build back up over the next day or two. This block runs through ${formatDateLabel(info.refeedUntil)}.`
+          : `This day follows ${fastTypeLabelWithArticle(info.sourceFastType)} of ${REFEED_THRESHOLD_HOURS} hours or more, so it's set aside for refeeding — reintroducing food gradually rather than jumping straight back to normal meals. Start light (broth, soft fruit, small portions) and build back up over the next day or two. This block runs through ${formatDateLabel(info.refeedUntil)}.`}
         {allowException &&
           (isFastEndDate
-            ? ` Following a dry fast with a water fast is an exception to this block — you can plan one here, starting no earlier than ${formatTimeLabel(info.sourceFastEndTime)}.`
-            : " Following a dry fast with a water fast is an exception to this block, if you'd like to plan one here.")}
+            ? ` Following an air fast with a water fast is an exception to this block — you can plan one here, starting no earlier than ${formatTimeLabel(info.sourceFastEndTime)}.`
+            : " Following an air fast with a water fast is an exception to this block, if you'd like to plan one here.")}
       </DialogBody>
       <div className="mt-5 flex flex-col gap-2">
         {allowException && (
@@ -293,7 +302,7 @@ export interface FastContinuationDialogProps {
 
 /** Shown for a day that's still occupied by an earlier fast's tail (started the day before,
  *  or earlier, and runs into this one) but isn't itself a refeed day — e.g. a fast under the
- *  20h refeed threshold that simply crosses midnight. */
+ *  refeed threshold that simply crosses midnight. */
 export function FastContinuationDialog({
   date,
   info,
@@ -397,8 +406,15 @@ export function LogActualHoursDialog({
     <DialogShell>
       <DialogTitle>Log your fast — {plan.plannedDate}</DialogTitle>
       <DialogBody>
-        You planned a{plan.plannedHours ? ` ${plan.plannedHours}h` : ""}{" "}
-        <span className={style.text}>{style.label.toLowerCase()}</span>. How long did it actually run?
+        {/* The article has to agree with whichever word comes next, and "air" moved it: with
+            hours that word is the number ("a 24h air fast"), without them it is the type
+            itself ("an air fast", "a water fast"). */}
+        You planned{" "}
+        {plan.plannedHours
+          ? `a ${plan.plannedHours}h `
+          : `${fastTypeArticle(plan.fastType)} `}
+        <span className={style.text}>{fastTypeLabelLower(plan.fastType)}</span>. How long did it
+        actually run?
       </DialogBody>
 
       <div className="mt-4 flex items-center gap-2">

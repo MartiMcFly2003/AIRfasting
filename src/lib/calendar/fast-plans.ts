@@ -105,3 +105,44 @@ export function summarizeRealizedVsPlanned(plans: FastPlan[], logs: FastLog[]): 
 
   return rows.sort((a, b) => b.month.year * 12 + b.month.month - (a.month.year * 12 + a.month.month));
 }
+
+/**
+ * What a fast type is called on screen.
+ *
+ * "Air" is AIRfasting's word for a dry fast — no food and no water. The stored value stays
+ * "dry": it is in every row of fast_plans and fast_logs, and renaming a column to change a
+ * noun would be a migration in exchange for nothing.
+ *
+ * This exists because the word was being written out at the point of use, and three different
+ * screens had drifted — the timer said "Air", the legend said "Air fast", and the planner still
+ * said "Dry fast" about the very same thing. One function means the next change to the word is
+ * one line, and a type that is added later cannot quietly go unlabelled.
+ */
+const FAST_TYPE_WORD: Record<FastType, string> = { dry: "Air", water: "Water" };
+
+/** "Air" / "Water" — for a button, a chip, anywhere the word stands alone. */
+export function fastTypeWord(type: FastType): string {
+  return FAST_TYPE_WORD[type];
+}
+
+/** "Air fast" / "Water fast" — title case, for a label or a heading. */
+export function fastTypeLabel(type: FastType): string {
+  return `${FAST_TYPE_WORD[type]} fast`;
+}
+
+/** "air fast" / "water fast" — for the middle of a sentence. */
+export function fastTypeLabelLower(type: FastType): string {
+  return fastTypeLabel(type).toLowerCase();
+}
+
+/** "an" / "a" — the article the label needs. Exported for the one sentence that has to put
+ *  something between the article and the label ("a 24h air fast"). */
+export function fastTypeArticle(type: FastType): string {
+  return /^[aeiou]/.test(fastTypeLabelLower(type)) ? "an" : "a";
+}
+
+/** "an air fast" / "a water fast". The article belongs here, not at the call site: it is a
+ *  fact about the word, and a sentence should not have to know which word it is getting. */
+export function fastTypeLabelWithArticle(type: FastType): string {
+  return `${fastTypeArticle(type)} ${fastTypeLabelLower(type)}`;
+}

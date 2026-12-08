@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { PHASE_LABELS } from "@/components/calendar/MonthCalendar";
 import type { PhaseBlockName } from "@/lib/calendar";
-import type { FastPlan } from "@/lib/calendar/fast-plans";
+import { fastTypeLabelLower, fastTypeWord, type FastPlan } from "@/lib/calendar/fast-plans";
 import { useActiveFast, type ActiveFast } from "@/lib/calendar/use-active-fast";
 import { haloButtonClass, haloButtonStyle } from "./haloButton";
 
@@ -61,11 +61,6 @@ function formatDay(isoDate: string): string {
     month: "short",
     timeZone: "UTC",
   });
-}
-
-function fastLabel(type: string): string {
-  // "Air" is AIRfasting's word for a dry fast. The database still stores "dry".
-  return type === "dry" ? "air" : "water";
 }
 
 function elapsedParts(ms: number) {
@@ -250,7 +245,7 @@ export function TodayScreen({
                 {String(h).padStart(2, "0")}:{String(m).padStart(2, "0")}:{String(s).padStart(2, "0")}
               </span>
               <span className="font-body text-sm text-ink-muted">
-                {fastLabel(activeFast.fastType)} fast
+                {fastTypeLabelLower(activeFast.fastType)}
               </span>
             </>
           ) : (
@@ -262,7 +257,7 @@ export function TodayScreen({
                 {nextPlan?.plannedHours ? `${Number(nextPlan.plannedHours)}h` : "—"}
               </span>
               <span className="font-body text-sm text-ink-muted">
-                {nextPlan ? `${fastLabel(nextPlan.fastType)} fast` : "plan one when you're ready"}
+                {nextPlan ? fastTypeLabelLower(nextPlan.fastType) : "plan one when you're ready"}
               </span>
             </>
           )}
@@ -281,7 +276,7 @@ export function TodayScreen({
             Next planned:{" "}
             <span className="font-medium text-ink">
               {formatDay(nextPlan.plannedDate)}
-              {nextPlan.plannedHours ? ` · ${Number(nextPlan.plannedHours)}h ${fastLabel(nextPlan.fastType)}` : ""}
+              {nextPlan.plannedHours ? ` · ${Number(nextPlan.plannedHours)}h ${fastTypeWord(nextPlan.fastType)}` : ""}
             </span>
           </p>
         )}
