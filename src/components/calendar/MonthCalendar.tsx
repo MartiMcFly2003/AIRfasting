@@ -48,7 +48,7 @@ const WEEKDAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 const BLOCK_STYLES: Record<
   PhaseBlockName,
-  { bg: string; todayBg: string; border: string; text: string; solidBg: string; glow: string; label: string }
+  { bg: string; todayBg: string; border: string; text: string; solidBg: string; glow: string }
 > = {
   inhale: {
     bg: "bg-phase-inhale/15",
@@ -57,7 +57,6 @@ const BLOCK_STYLES: Record<
     text: "text-phase-inhale",
     solidBg: "bg-phase-inhale",
     glow: "shadow-[0_0_10px_var(--color-phase-inhale)]",
-    label: "Rise",
   },
   bloom: {
     bg: "bg-phase-bloom/15",
@@ -66,7 +65,6 @@ const BLOCK_STYLES: Record<
     text: "text-phase-bloom",
     solidBg: "bg-phase-bloom",
     glow: "shadow-[0_0_10px_var(--color-phase-bloom)]",
-    label: "Bloom",
   },
   radiate: {
     bg: "bg-phase-radiate/15",
@@ -75,7 +73,6 @@ const BLOCK_STYLES: Record<
     text: "text-phase-radiate",
     solidBg: "bg-phase-radiate",
     glow: "shadow-[0_0_10px_var(--color-phase-radiate)]",
-    label: "Radiate",
   },
   exhale: {
     bg: "bg-phase-exhale/15",
@@ -84,19 +81,20 @@ const BLOCK_STYLES: Record<
     text: "text-phase-exhale",
     solidBg: "bg-phase-exhale",
     glow: "shadow-[0_0_10px_var(--color-phase-exhale)]",
-    label: "Rest",
   },
 };
 
-/** User-facing phase labels, shared with the fast-planner dialogs so "Rise"/"Radiate" copy has one source of truth. */
-/** The locked framework: Inhale, Bloom, Radiate, Exhale. These were shown as "Rise" and "Rest"
- *  for inhale and exhale, which left the interface and the method using different words for the
- *  same four phases. */
+/** The four phase names users see: Rise, Bloom, Radiate, Rest — the wording Divya uses in the
+ *  protocol and in anything written for clients. The PhaseBlockName keys stay `inhale`/`exhale`
+ *  because those are also content keys in the database (`food_inhale`), so only the display name
+ *  differs. This is the ONLY place these four words are defined; anything needing them imports
+ *  from here rather than keeping a copy — three separate copies are how the calendar and the
+ *  instructions ended up naming the same phases differently. */
 export const PHASE_LABELS: Record<PhaseBlockName, string> = {
-  inhale: "Inhale",
+  inhale: "Rise",
   bloom: "Bloom",
   radiate: "Radiate",
-  exhale: "Exhale",
+  exhale: "Rest",
 };
 
 export const FAST_MARKER_STYLE: Record<
@@ -634,9 +632,6 @@ export function PhaseLegend() {
     <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
       {entries.map(({ block, fastingPossible }) => {
         const style = BLOCK_STYLES[block];
-        // PHASE_LABELS, not style.label: BLOCK_STYLES still carries the old "Rise"/"Rest"
-        // wording, so the legend was naming two of the four phases differently from every
-        // other screen — the one place on the calendar whose whole job is to explain them.
         const descriptor = fastingPossible ? "fast-friendly" : "nourish";
         return (
           <div key={block} className="flex items-center gap-2">

@@ -2,7 +2,7 @@ import { addDays, daysBetween, eachDate } from "./date-utils";
 import type { ISODate, PhaseBlock, PhaseBlockName, PhaseDayInfo } from "./types";
 
 const REFERENCE_CYCLE_LENGTH = 28;
-/** End-of-block cutoffs (inclusive) on the 28-day reference cycle. Exhale runs to cycleLength. */
+/** End-of-block cutoffs (inclusive) on the 28-day reference cycle. Rest runs to cycleLength. */
 const REFERENCE_BOUNDARIES = { inhaleEnd: 10, bloomEnd: 15, radiateEnd: 19 };
 
 interface BlockBoundaries {

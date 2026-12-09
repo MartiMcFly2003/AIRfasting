@@ -25,8 +25,11 @@ import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
-/** Protocol 3 has no colour bands, so it has no phase to show. Those tracks get Inhale's
- *  neutral framing until the weekly-rhythm equivalent is designed. */
+/** Protocol 3 has no colour bands, so it has no phase to show. Those tracks fall back to
+ *  Rise, which was assumed to be neutral framing — it is not. The Rise food tip is explicitly
+ *  oestrogen-supportive, so a man on the weekly rhythm is currently shown hormone guidance
+ *  aimed at a cycle. Needs the weekly rhythm's own three tips (deep-fast / support / nourish)
+ *  before this fallback can be anything but wrong. */
 const BANDED: Track[] = ["menstrual", "moon_sync", "moon_sync_bridging"];
 
 export default async function TodayPage() {

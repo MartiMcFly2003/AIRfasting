@@ -79,7 +79,7 @@ function dateRangeLabel(dates: ISODate[]): string {
 export interface PlanFastDialogProps {
   /** 1+ contiguous dates from a single click or a committed drag range. */
   dates: ISODate[];
-  /** "Inhale" or "Radiate" — for title/body copy. */
+  /** "Rise" or "Radiate" — for title/body copy. */
   blockLabel: string;
   /** Set when editing a single already-planned day. */
   existingPlan?: FastPlan;
@@ -182,9 +182,9 @@ export function PlanFastDialog({
           ? bodyOverride
           : dates.length > 1
             ? `Applies the same choice to all ${dates.length} selected ${blockLabel} days.`
-            : // "A Inhale day" — the phase rename turned Rise and Rest into Inhale and Exhale
-              // and left this article behind, so two of the four phases read wrong. Derived
-              // rather than written, since the names are still under discussion.
+            : // Derived, not written: the four phase names have been renamed once already
+              // ("A Inhale day" was live for a while), and a hardcoded article silently reads
+              // wrong the moment a phase name starts with a vowel.
               `${/^[AEIOU]/i.test(blockLabel) ? "An" : "A"} ${blockLabel} day — fasting is supportive here if you'd like to plan one.`}
       </DialogBody>
 

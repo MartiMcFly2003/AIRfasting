@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { PhaseBlockName } from "@/lib/calendar";
 import { DialogShell } from "./DialogPrimitives";
+import { PHASE_LABELS } from "./MonthCalendar";
 import {
   DryFastIcon,
   PeriodStartIcon,
@@ -31,11 +32,13 @@ interface Slide {
   figure: React.ReactNode;
 }
 
-const PHASE_SWATCHES: { block: PhaseBlockName; label: string; descriptor: string }[] = [
-  { block: "inhale", label: "Inhale", descriptor: "fast-friendly" },
-  { block: "bloom", label: "Bloom", descriptor: "nourish" },
-  { block: "radiate", label: "Radiate", descriptor: "fast-friendly" },
-  { block: "exhale", label: "Exhale", descriptor: "nourish" },
+// Names come from PHASE_LABELS, never a local copy: this figure is the first time anybody sees
+// the four phases, so it is the last place that should be able to call them something else.
+const PHASE_SWATCHES: { block: PhaseBlockName; descriptor: string }[] = [
+  { block: "inhale", descriptor: "fast-friendly" },
+  { block: "bloom", descriptor: "nourish" },
+  { block: "radiate", descriptor: "fast-friendly" },
+  { block: "exhale", descriptor: "nourish" },
 ];
 
 const PHASE_SWATCH_BG: Record<PhaseBlockName, string> = {
@@ -48,11 +51,11 @@ const PHASE_SWATCH_BG: Record<PhaseBlockName, string> = {
 function PhasesFigure() {
   return (
     <div className="grid grid-cols-2 gap-x-4 gap-y-2.5">
-      {PHASE_SWATCHES.map(({ block, label, descriptor }) => (
+      {PHASE_SWATCHES.map(({ block, descriptor }) => (
         <div key={block} className="flex items-center gap-2.5">
           <span className={`h-7 w-7 shrink-0 rounded-lg ${PHASE_SWATCH_BG[block]}`} />
           <span className="min-w-0 font-body text-[13px] leading-tight text-ink">
-            {label}
+            {PHASE_LABELS[block]}
             <span className="block text-ink-muted">{descriptor}</span>
           </span>
         </div>

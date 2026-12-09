@@ -12,7 +12,7 @@ const base: IconProps = {
   strokeLinejoin: "round",
 };
 
-/** Rising sun over the horizon — Inhale: gathering energy. */
+/** Rising sun over the horizon — Rise: gathering energy. */
 function InhaleIcon(props: IconProps) {
   return (
     <svg {...base} {...props}>
@@ -56,7 +56,7 @@ function RadiateIcon(props: IconProps) {
   );
 }
 
-/** Crescent moon — Exhale: rest, cool down. */
+/** Crescent moon — Rest: cool down. */
 function ExhaleIcon(props: IconProps) {
   return (
     <svg {...base} {...props}>

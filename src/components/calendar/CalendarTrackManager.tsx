@@ -56,7 +56,7 @@ import { WeeklyRhythmCalendarView } from "./WeeklyRhythmCalendarView";
 const MOCK_PERIOD_HISTORY: ISODate[] = ["2026-07-01"];
 const MOCK_CYCLE_LENGTH = 28;
 
-// One already-past plan (with a matching log) seeded in the Inhale block, so the analysis panel
+// One already-past plan (with a matching log) seeded in the Rise block, so the analysis panel
 // has real data on first load. The Radiate block is left unplanned so the arm-and-plan flow is
 // testable fresh.
 const MOCK_FAST_PLANS: FastPlan[] = [
