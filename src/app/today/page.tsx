@@ -4,7 +4,7 @@ import { TodayScreen } from "@/components/today/TodayScreen";
 import {
   addDays,
   getPhaseDayInfo,
-  type ISODate,
+  TRACK_PROTOCOL,
   type MoonAnchors,
   type Track,
 } from "@/lib/calendar";
@@ -31,12 +31,15 @@ import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
-/** Protocol 3 has no colour bands, so it has no phase to show. Those tracks fall back to
- *  Rise, which was assumed to be neutral framing — it is not. The Rise food tip is explicitly
- *  oestrogen-supportive, so a man on the weekly rhythm is currently shown hormone guidance
- *  aimed at a cycle. Needs the weekly rhythm's own three tips (deep-fast / support / nourish)
- *  before this fallback can be anything but wrong. */
-const BANDED: Track[] = ["menstrual", "moon_sync", "moon_sync_bridging"];
+/**
+ * Protocol 3 — the weekly-rhythm tracks — has no colour bands, so no phase to show.
+ *
+ * Read from TRACK_PROTOCOL rather than from a list kept here. The list this replaces left out
+ * gentle_starter, which is a Protocol 2 track: it drew moon bands on the calendar while this
+ * screen showed it a phase it had made up. The phase a track has is a property of the track,
+ * and only one place should get to say what it is.
+ */
+const hasPhases = (track: Track) => TRACK_PROTOCOL[track] !== "protocol3";
 
 export default async function TodayPage() {
   const supabase = await createClient();
@@ -85,7 +88,7 @@ export default async function TodayPage() {
     : null;
 
   const track = profile.track as Track;
-  const banded = BANDED.includes(track);
+  const banded = hasPhases(track);
 
   // Only the moon-sync tracks need the ephemeris, and only for the one day being shown — so the
   // window is just wide enough to be sure it holds today's whole lunation: back far enough to
@@ -123,7 +126,16 @@ export default async function TodayPage() {
   const content = Object.fromEntries(
     (contentResult.data ?? []).map((row) => [row.key, row.value ?? ""]),
   );
-  const phase = phaseInfo?.block ?? "inhale";
+  // Null, not a default phase: the tracks without one have nothing true to put here, and a
+  // stand-in is what showed oestrogen-supportive guidance to people with no cycle.
+  const cyclePhase = phaseInfo
+    ? {
+        block: phaseInfo.block,
+        cycleDay: phaseInfo.cycleDay,
+        fastingPossible: phaseInfo.fastingPossible,
+        foodGuidance: content[`food_${phaseInfo.block}`] ?? null,
+      }
+    : null;
 
   return (
     <>
@@ -131,11 +143,8 @@ export default async function TodayPage() {
         userId={user.id}
         initialActiveFast={rowToActiveFast(profile)}
         serverNow={serverNow}
-        phase={phase}
-        cycleDay={phaseInfo?.cycleDay ?? 1}
-        fastingPossible={phaseInfo?.fastingPossible ?? true}
+        cyclePhase={cyclePhase}
         nextPlan={nextPlan}
-        foodGuidance={content[`food_${phase}`] ?? null}
         hasFasted={(logsResult.count ?? 0) > 0}
       />
       <TabBar />

@@ -5,6 +5,7 @@ import { MonthCalendar } from "@/components/calendar/MonthCalendar";
 import { PlanFastDialog } from "@/components/calendar/FastPlanDialogs";
 import { PHASE_LABELS } from "@/components/calendar/MonthCalendar";
 import { WeeklyRhythmCalendar } from "@/components/calendar/WeeklyRhythmCalendar";
+import { TodayScreen } from "@/components/today/TodayScreen";
 import {
   isSuggestedMoonFastDay,
   MOON_SUGGESTION_NOTES,
@@ -37,6 +38,11 @@ const MOON_HIGHLIGHTS: Partial<Record<ISODate, MoonHighlightType>> = {
 
 const YEAR = 2026;
 const MONTH = 12;
+
+/** The real Rise food tip, so the men's pathway can be checked against the actual copy rather
+ *  than a stand-in that would hide the problem it is here to prove is gone. */
+const RISE_FOOD_TIP =
+  "Oestrogen-supportive foods. Seed cycling: flaxseed + pumpkin seed. Lighter eating around fasting days.";
 
 export function DevCalendarHarness() {
   const [log, setLog] = useState<string[]>([]);
@@ -111,6 +117,36 @@ export function DevCalendarHarness() {
             log.map((line, i) => <li key={`${line}-${i}`}>{line}</li>)
           )}
         </ol>
+      </section>
+
+      <section className="flex w-full max-w-xl flex-col gap-3">
+        <h2 className="font-accent text-xs uppercase tracking-wider text-silver">
+          Today — banded track (has a phase)
+        </h2>
+        <TodayScreen
+          userId="dev-harness"
+          initialActiveFast={null}
+          serverNow={Date.UTC(2026, 11, 9, 9, 0, 0)}
+          cyclePhase={{
+            block: "inhale",
+            cycleDay: 2,
+            fastingPossible: true,
+            foodGuidance: RISE_FOOD_TIP,
+          }}
+          nextPlan={null}
+          hasFasted={false}
+        />
+        <h2 className="mt-4 font-accent text-xs uppercase tracking-wider text-silver">
+          Today — weekly rhythm / men (no phase): no phase pill, no phase panel, no food tip
+        </h2>
+        <TodayScreen
+          userId="dev-harness"
+          initialActiveFast={null}
+          serverNow={Date.UTC(2026, 11, 9, 9, 0, 0)}
+          cyclePhase={null}
+          nextPlan={null}
+          hasFasted={false}
+        />
       </section>
 
       {planning && (

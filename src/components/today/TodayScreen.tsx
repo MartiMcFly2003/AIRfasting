@@ -14,13 +14,25 @@ export interface TodayScreenProps {
   initialActiveFast: ActiveFast | null;
   /** The clock the server rendered with — keeps the first client paint identical. */
   serverNow: number;
-  phase: PhaseBlockName;
-  cycleDay: number;
-  fastingPossible: boolean;
+  /**
+   * Where today sits in the cycle or moon calendar, or null on the weekly-rhythm tracks, which
+   * have no phases at all.
+   *
+   * One object rather than four loose props because they are only ever meaningful together.
+   * They used to be separate, with a "default to Rise" fallback for the trackless tracks, which
+   * meant a man on the weekly rhythm was shown a cycle phase, a cycle day, and Rise's
+   * oestrogen-supportive food guidance. Nothing to default to is the honest state, so it is now
+   * the representable one.
+   */
+  cyclePhase: {
+    block: PhaseBlockName;
+    cycleDay: number;
+    fastingPossible: boolean;
+    /** Seeded guidance for this phase — what to eat today. */
+    foodGuidance: string | null;
+  } | null;
   /** The next planned fast still ahead of today, if there is one. */
   nextPlan: FastPlan | null;
-  /** Seeded guidance for this phase — what to eat today. */
-  foodGuidance: string | null;
   /** True once they have completed at least one fast; stats stay hidden until then. */
   hasFasted: boolean;
 }
@@ -199,11 +211,8 @@ export function TodayScreen({
   userId,
   initialActiveFast,
   serverNow,
-  phase,
-  cycleDay,
-  fastingPossible,
+  cyclePhase,
   nextPlan,
-  foodGuidance,
   hasFasted,
 }: TodayScreenProps) {
   const { activeFast, elapsedMs } = useActiveFast(userId, initialActiveFast, serverNow);
@@ -222,11 +231,15 @@ export function TodayScreen({
         </div>
         <Link
           href="/calendar"
-          className={`flex min-h-[44px] items-center gap-2 rounded-full border border-line bg-surface px-3.5 ${PHASE_TEXT[phase]}`}
+          className={`flex min-h-[44px] items-center gap-2 rounded-full border border-line bg-surface px-3.5 ${
+            cyclePhase ? PHASE_TEXT[cyclePhase.block] : "text-ink-muted"
+          }`}
         >
-          <span className={`h-2.5 w-2.5 rounded-full ${PHASE_DOT[phase]}`} aria-hidden="true" />
+          {cyclePhase && (
+            <span className={`h-2.5 w-2.5 rounded-full ${PHASE_DOT[cyclePhase.block]}`} aria-hidden="true" />
+          )}
           <span className="font-accent text-sm font-medium">
-            {PHASE_LABELS[phase]} · Day {cycleDay}
+            {cyclePhase ? `${PHASE_LABELS[cyclePhase.block]} · Day ${cyclePhase.cycleDay}` : "Calendar"}
           </span>
         </Link>
       </header>
@@ -284,24 +297,36 @@ export function TodayScreen({
 
       <Rituals />
 
-      <section className="rounded-[22px] border border-line bg-surface p-4">
-        <h2 className={`font-accent text-xs font-semibold uppercase tracking-[0.2em] ${PHASE_TEXT[phase]}`}>
-          {PHASE_LABELS[phase]} · {fastingPossible ? "fasting supported" : "nourish day"}
-        </h2>
-        <p className="mt-2.5 font-body text-base leading-relaxed text-ink">{PHASE_INTENT[phase]}</p>
-        {foodGuidance && (
-          <p className="mt-2.5 font-body text-base leading-relaxed text-ink-muted">{foodGuidance}</p>
-        )}
-      </section>
+      {/* No phase, no panel. The weekly-rhythm tracks need their own three tips — deep-fast,
+          support and nourish — which Divya is writing; until they exist, showing nothing beats
+          showing a cycle's guidance to someone who hasn't got one. */}
+      {cyclePhase && (
+        <section className="rounded-[22px] border border-line bg-surface p-4">
+          <h2 className={`font-accent text-xs font-semibold uppercase tracking-[0.2em] ${PHASE_TEXT[cyclePhase.block]}`}>
+            {PHASE_LABELS[cyclePhase.block]} ·{" "}
+            {cyclePhase.fastingPossible ? "fasting supported" : "nourish day"}
+          </h2>
+          <p className="mt-2.5 font-body text-base leading-relaxed text-ink">
+            {PHASE_INTENT[cyclePhase.block]}
+          </p>
+          {cyclePhase.foodGuidance && (
+            <p className="mt-2.5 font-body text-base leading-relaxed text-ink-muted">
+              {cyclePhase.foodGuidance}
+            </p>
+          )}
+        </section>
+      )}
 
       <section className="rounded-[22px] border border-sun/35 bg-sun/10 p-4">
         <h2 className="font-accent text-xs font-semibold uppercase tracking-[0.2em] text-ink-faint">
           AIR Coach
         </h2>
         <p className="mt-2 font-heading text-[17px] leading-snug text-ink">
-          {fastingPossible
-            ? "Your body is in a fasting-friendly phase. Want help choosing a length?"
-            : "This is a nourish phase. Curious why fasting is not advised today?"}
+          {!cyclePhase
+            ? "Want help choosing a fast length?"
+            : cyclePhase.fastingPossible
+              ? "Your body is in a fasting-friendly phase. Want help choosing a length?"
+              : "This is a nourish phase. Curious why fasting is not advised today?"}
         </p>
         <p className="mt-2.5 font-accent text-sm font-semibold text-ink-faint">Coming soon</p>
       </section>
