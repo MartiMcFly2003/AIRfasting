@@ -1,6 +1,7 @@
 import * as SunCalc from "suncalc";
 import { addDays, daysInMonth, eachDate, toISODate, type YearMonth } from "./date-utils";
 import { getTithiNumberAt } from "./ephemeris";
+import type { MoonAnchors } from "./protocol2-moon-sync";
 import type { ISODate, MoonHighlightType } from "./types";
 
 const NEW_MOON_TITHI = 30; // Amavasya
@@ -98,27 +99,30 @@ export async function getMoonHighlightsForMonth(
 }
 
 /**
- * Every real New Moon date in [rangeStart, rangeEnd], ascending.
+ * The real New and Full Moon dates in [rangeStart, rangeEnd], ascending.
  *
- * The moon-sync calendar needs these, not just the markers: its Day 1 *is* the New Moon, and
- * until now it was guessed twice over — once by projecting a year-2000 reference forward on the
- * average synodic month, and again by rounding the month to a whole 30 days, which walked Day 1
- * about five days away from the moon over a year. This is the same sunrise-sampled, Vridhi/Kshaya
- * resolved Amavasya the markers already use, so the band and the marker can no longer disagree
- * about which day the New Moon was.
+ * The moon-sync calendar needs these, not just the markers. Its Day 1 *is* the New Moon, and
+ * until recently that was guessed twice over — once by projecting a year-2000 reference forward
+ * on the average synodic month, and again by rounding the month to a whole 30 days, which walked
+ * Day 1 about five days away from the moon over a year. The Full Moons matter for the same
+ * reason one step in: they are where the calendar turns from its waxing half to its waning one,
+ * so the day after one is reliably fast-friendly. These are the same sunrise-sampled,
+ * Vridhi/Kshaya resolved tithis the markers use, so a band and a marker can never disagree about
+ * which day a moon fell on.
  *
  * Ask for a range padded well before the dates you need to colour — a date can only be placed in
- * a lunation whose start is in the list, so the New Moon *before* the first day of the month has
- * to be in it too.
+ * a lunation whose New Moon is in the list, so the one *before* the first day of the month has to
+ * be in it too, and that lunation's Full Moon with it.
  */
-export async function getNewMoonDatesForRange(
+export async function getMoonAnchorsForRange(
   rangeStart: ISODate,
   rangeEnd: ISODate,
   lat: number,
   lon: number,
-): Promise<ISODate[]> {
+): Promise<MoonAnchors> {
   const samples = await sampleTithiSequence(rangeStart, rangeEnd, lat, lon);
-  return resolveTithiDates(samples, NEW_MOON_TITHI)
-    .filter((date) => date >= rangeStart && date <= rangeEnd)
-    .sort();
+  const inRange = (date: ISODate) => date >= rangeStart && date <= rangeEnd;
+  const resolve = (tithi: number) => resolveTithiDates(samples, tithi).filter(inRange).sort();
+
+  return { newMoons: resolve(NEW_MOON_TITHI), fullMoons: resolve(FULL_MOON_TITHI) };
 }

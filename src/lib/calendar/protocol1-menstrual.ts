@@ -1,11 +1,17 @@
 import { addDays, daysBetween, eachDate } from "./date-utils";
 import type { ISODate, PhaseBlock, PhaseBlockName, PhaseDayInfo } from "./types";
 
-const REFERENCE_CYCLE_LENGTH = 28;
-/** End-of-block cutoffs (inclusive) on the 28-day reference cycle. Rest runs to cycleLength. */
-const REFERENCE_BOUNDARIES = { inhaleEnd: 10, bloomEnd: 15, radiateEnd: 19 };
+export const REFERENCE_CYCLE_LENGTH = 28;
+/**
+ * End-of-block cutoffs (inclusive) on the 28-day reference cycle. Rest runs to cycleLength.
+ *
+ * Exported because Protocol 2 derives its own proportions from these rather than restating
+ * them: the moon calendar splits each half of the lunation in the same ratio this cycle does,
+ * so moving a boundary here moves both calendars together instead of silently separating them.
+ */
+export const REFERENCE_BOUNDARIES = { inhaleEnd: 10, bloomEnd: 15, radiateEnd: 19 };
 
-interface BlockBoundaries {
+export interface BlockBoundaries {
   inhaleEnd: number;
   bloomEnd: number;
   radiateEnd: number;

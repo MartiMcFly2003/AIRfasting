@@ -1,9 +1,15 @@
 import { redirect } from "next/navigation";
 import { TabBar } from "@/components/shell/TabBar";
 import { TodayScreen } from "@/components/today/TodayScreen";
-import { addDays, getPhaseDayInfo, type ISODate, type Track } from "@/lib/calendar";
+import {
+  addDays,
+  getPhaseDayInfo,
+  type ISODate,
+  type MoonAnchors,
+  type Track,
+} from "@/lib/calendar";
 import type { FastPlan } from "@/lib/calendar/fast-plans";
-import { getNewMoonDatesForRange } from "@/lib/calendar/moon-highlights";
+import { getMoonAnchorsForRange } from "@/lib/calendar/moon-highlights";
 import { FALLBACK_LOCATION, locationForTimeZone } from "@/lib/calendar/zone-location";
 import { effectiveTimeZone } from "@/lib/timezone-preference";
 import {
@@ -82,10 +88,11 @@ export default async function TodayPage() {
   const banded = BANDED.includes(track);
 
   // Only the moon-sync tracks need the ephemeris, and only for the one day being shown — so the
-  // window is just wide enough to be sure it contains the New Moon that began today's lunation.
-  // The location comes from their confirmed zone, the same way the calendar resolves it, so this
-  // screen and that one agree about which day the New Moon fell on.
-  let newMoonDates: ISODate[] | undefined;
+  // window is just wide enough to be sure it holds today's whole lunation: back far enough to
+  // contain the New Moon that began it, forward far enough to contain the Full Moon that turns
+  // it. The location comes from their confirmed zone, the same way the calendar resolves it, so
+  // this screen and that one agree about which day a moon fell on.
+  let moonAnchors: MoonAnchors | undefined;
   if (banded && track !== "menstrual") {
     const zone = effectiveTimeZone(
       {
@@ -96,7 +103,7 @@ export default async function TodayPage() {
       new Date(),
     );
     const { lat, lon } = locationForTimeZone(zone) ?? FALLBACK_LOCATION;
-    newMoonDates = await getNewMoonDatesForRange(addDays(today, -45), today, lat, lon);
+    moonAnchors = await getMoonAnchorsForRange(addDays(today, -45), addDays(today, 45), lat, lon);
   }
 
   const phaseInfo = banded
@@ -109,7 +116,7 @@ export default async function TodayPage() {
               cycleLength: profile.cycle_length ?? 28,
             }
           : undefined,
-        newMoonDates,
+        moonAnchors,
       )
     : null;
 

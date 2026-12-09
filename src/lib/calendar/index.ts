@@ -19,11 +19,13 @@ export {
   getCycleDay,
 } from "./protocol1-menstrual";
 export { getMoonSyncDayInfo, getMoonSyncPhaseBlocks } from "./protocol2-moon-sync";
+export type { MoonAnchors } from "./protocol2-moon-sync";
 export { getMostRecentNewMoon, SYNODIC_MONTH_DAYS } from "./moon";
 export { getWeeklyDayLabel, deepFastingWeekdaysInWeek } from "./protocol3-weekly-rhythm";
 
 import { getMenstrualDayInfo, getMenstrualPhaseBlocks } from "./protocol1-menstrual";
 import { getMoonSyncDayInfo, getMoonSyncPhaseBlocks } from "./protocol2-moon-sync";
+import type { MoonAnchors } from "./protocol2-moon-sync";
 import type { ISODate, PhaseBlock, PhaseDayInfo, Track } from "./types";
 
 /**
@@ -56,7 +58,7 @@ export function getPhaseDayInfo(
   date: ISODate,
   track: BandedTrack,
   menstrualCycle?: MenstrualCycleParams,
-  newMoonDates?: ISODate[],
+  moonAnchors?: MoonAnchors,
 ): PhaseDayInfo {
   if (track === "menstrual") {
     if (!menstrualCycle) {
@@ -64,7 +66,7 @@ export function getPhaseDayInfo(
     }
     return getMenstrualDayInfo(date, menstrualCycle.cycleStartDate, menstrualCycle.cycleLength);
   }
-  return getMoonSyncDayInfo(date, newMoonDates);
+  return getMoonSyncDayInfo(date, moonAnchors);
 }
 
 export function getPhaseBlocksForRange(
@@ -72,7 +74,7 @@ export function getPhaseBlocksForRange(
   rangeEnd: ISODate,
   track: BandedTrack,
   menstrualCycle?: MenstrualCycleParams,
-  newMoonDates?: ISODate[],
+  moonAnchors?: MoonAnchors,
 ): PhaseBlock[] {
   if (track === "menstrual") {
     if (!menstrualCycle) {
@@ -85,5 +87,5 @@ export function getPhaseBlocksForRange(
       menstrualCycle.cycleLength,
     );
   }
-  return getMoonSyncPhaseBlocks(rangeStart, rangeEnd, newMoonDates);
+  return getMoonSyncPhaseBlocks(rangeStart, rangeEnd, moonAnchors);
 }

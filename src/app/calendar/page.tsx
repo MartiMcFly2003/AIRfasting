@@ -18,7 +18,7 @@ import {
   type YearMonth,
 } from "@/lib/calendar";
 import type { FastLog, FastPlan } from "@/lib/calendar/fast-plans";
-import { getMoonHighlightsForMonth, getNewMoonDatesForRange } from "@/lib/calendar/moon-highlights";
+import { getMoonHighlightsForMonth, getMoonAnchorsForRange } from "@/lib/calendar/moon-highlights";
 import { rowToActiveFast } from "@/lib/calendar/persistence/active-fast";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
@@ -190,15 +190,16 @@ export default async function CalendarPage({ searchParams }: CalendarPageProps) 
   // sunrise. Falls back only when we have no zone at all.
   const location = locationForTimeZone(currentZone) ?? FALLBACK_LOCATION;
 
-  // Two things from the same ephemeris: the markers for this month, and the real New Moon dates
-  // the moon-sync track anchors Day 1 to. Padded back 45 days so the lunation the 1st of the
-  // month belongs to began inside the window — without that, the first days of the month have no
-  // New Moon to count from and silently fall back to the old approximation.
-  const [moonHighlights, newMoonDates] = await Promise.all([
+  // Two things from the same ephemeris: the markers for this month, and the real moon dates the
+  // moon-sync track anchors its blocks to. Padded 45 days each way so that every lunation the
+  // month touches is covered whole — back, so the lunation the 1st belongs to has already begun
+  // inside the window, and forward, so the one the last day belongs to has its Full Moon in it.
+  // A lunation missing either end silently falls back to the old proportional approximation.
+  const [moonHighlights, moonAnchors] = await Promise.all([
     getMoonHighlightsForMonth(viewedMonth, location.lat, location.lon),
-    getNewMoonDatesForRange(
+    getMoonAnchorsForRange(
       addDays(toISODate(viewedMonth, 1), -45),
-      toISODate(viewedMonth, daysInMonth(viewedMonth)),
+      addDays(toISODate(viewedMonth, daysInMonth(viewedMonth)), 45),
       location.lat,
       location.lon,
     ),
@@ -245,7 +246,7 @@ export default async function CalendarPage({ searchParams }: CalendarPageProps) 
         viewedMonth={viewedMonth}
         todayISO={todayISO}
         moonHighlights={moonHighlights}
-        newMoonDates={newMoonDates}
+        moonAnchors={moonAnchors}
         monthLabel={monthLabel}
         content={content}
         initialPeriodDate={initialPeriodDate}

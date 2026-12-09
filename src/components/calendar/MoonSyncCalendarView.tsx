@@ -7,6 +7,7 @@ import {
   getPhaseDayInfo,
   toISODate,
   type ISODate,
+  type MoonAnchors,
   type MoonHighlightType,
   type Tier,
   type YearMonth,
@@ -37,9 +38,10 @@ export interface MoonSyncCalendarViewProps {
   viewedMonth: YearMonth;
   todayISO?: ISODate;
   moonHighlights: Partial<Record<ISODate, MoonHighlightType>>;
-  /** Real New Moon dates from the ephemeris, padded back before the month. Day 1 of the
-   *  moon cycle is one of these; see getMoonSyncDayInfo for what happens without them. */
-  newMoonDates: ISODate[];
+  /** Real New and Full Moon dates from the ephemeris, padded back before the month. Day 1 of
+   *  the moon cycle is a New Moon and the halves turn on a Full Moon; see getMoonSyncDayInfo
+   *  for what happens without them. */
+  moonAnchors: MoonAnchors;
   /** Owned by CalendarTrackManager so it survives a track switch and feeds regularity detection. */
   periodHistory: ISODate[];
   onPeriodHistoryChange: (history: ISODate[]) => void;
@@ -94,7 +96,7 @@ export function MoonSyncCalendarView({
   viewedMonth,
   todayISO,
   moonHighlights,
-  newMoonDates,
+  moonAnchors,
   periodHistory,
   onPeriodHistoryChange,
   isPaused,
@@ -124,11 +126,11 @@ export function MoonSyncCalendarView({
   const additionalPeriodDates = periodHistory.slice(0, -1);
 
   const days = Array.from({ length: daysInMonth(viewedMonth) }, (_, i) =>
-    getPhaseDayInfo(toISODate(viewedMonth, i + 1), "moon_sync", undefined, newMoonDates),
+    getPhaseDayInfo(toISODate(viewedMonth, i + 1), "moon_sync", undefined, moonAnchors),
   );
 
   const dayBeforeMonth = addDays(toISODate(viewedMonth, 1), -1);
-  const previousBlock = getPhaseDayInfo(dayBeforeMonth, "moon_sync", undefined, newMoonDates).block;
+  const previousBlock = getPhaseDayInfo(dayBeforeMonth, "moon_sync", undefined, moonAnchors).block;
 
   const refeedDays = useMemo(() => computeRefeedDays(fastPlans, fastLogs), [fastPlans, fastLogs]);
   const occupiedDays = useMemo(() => computeFastOccupiedDays(fastPlans, fastLogs), [fastPlans, fastLogs]);

@@ -6,6 +6,7 @@ import {
   TRACK_PROTOCOL,
   addDays,
   type ISODate,
+  type MoonAnchors,
   type MoonHighlightType,
   type Tier,
   type Track,
@@ -89,9 +90,10 @@ export interface CalendarTrackManagerProps {
   viewedMonth: YearMonth;
   todayISO?: ISODate;
   moonHighlights: Partial<Record<ISODate, MoonHighlightType>>;
-  /** Real New Moon dates, padded back before the month — the moon-sync track anchors Day 1
-   *  to one of these. Computed on the server, which is the only side the ephemeris runs on. */
-  newMoonDates: ISODate[];
+  /** Real New and Full Moon dates, padded back before the month — the moon-sync track anchors
+   *  Day 1 to a New Moon and turns its halves on a Full Moon. Computed on the server, which is
+   *  the only side the ephemeris runs on. */
+  moonAnchors: MoonAnchors;
   monthLabel: string;
   /** Admin-editable guidance copy keyed by content-table row (education_duration, prep_day_before,
    *  refeed_day_after, food_inhale/bloom/radiate/exhale). Missing keys degrade to no tip shown. */
@@ -122,7 +124,7 @@ export function CalendarTrackManager({
   viewedMonth,
   todayISO,
   moonHighlights,
-  newMoonDates,
+  moonAnchors,
   monthLabel,
   content,
   initialPeriodDate,
@@ -452,7 +454,7 @@ export function CalendarTrackManager({
           viewedMonth={viewedMonth}
           todayISO={todayISO}
           moonHighlights={moonHighlights}
-          newMoonDates={newMoonDates}
+          moonAnchors={moonAnchors}
           periodHistory={periodHistory}
           onPeriodHistoryChange={handlePeriodHistoryChange}
           isPaused={pause !== null}

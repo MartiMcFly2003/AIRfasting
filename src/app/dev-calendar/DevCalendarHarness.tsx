@@ -9,14 +9,23 @@ import {
   isSuggestedMoonFastDay,
   MOON_SUGGESTION_NOTES,
 } from "@/lib/calendar/moon-suggestions";
-import { getMoonSyncDayInfo } from "@/lib/calendar/protocol2-moon-sync";
+import {
+  getMoonSyncDayInfo,
+  type MoonAnchors,
+} from "@/lib/calendar/protocol2-moon-sync";
 import type { ISODate, MoonHighlightType } from "@/lib/calendar/types";
 
 /**
- * December 2026, with the real New Moon dates for Berlin hardcoded — the ephemeris only runs
- * on the server, and the point of this harness is to need nothing but the browser.
+ * December 2026, with the real moon dates for Berlin hardcoded — the ephemeris only runs on
+ * the server, and the point of this harness is to need nothing but the browser.
+ *
+ * January's New Moon is here so December's lunation has a measurable length rather than the
+ * fallback, and the Full Moons are here because the blocks now turn on them.
  */
-const NEW_MOONS: ISODate[] = ["2026-11-09", "2026-12-08"] as ISODate[];
+const MOON_ANCHORS: MoonAnchors = {
+  newMoons: ["2026-11-09", "2026-12-08", "2027-01-07"] as ISODate[],
+  fullMoons: ["2026-11-24", "2026-12-23"] as ISODate[],
+};
 
 /** The real highlights for December 2026, so the suggestion logic is exercised on true dates. */
 const MOON_HIGHLIGHTS: Partial<Record<ISODate, MoonHighlightType>> = {
@@ -38,9 +47,9 @@ export function DevCalendarHarness() {
 
   const days = Array.from({ length: 31 }, (_, i) => {
     const date = `2026-12-${String(i + 1).padStart(2, "0")}` as ISODate;
-    return getMoonSyncDayInfo(date, NEW_MOONS);
+    return getMoonSyncDayInfo(date, MOON_ANCHORS);
   });
-  const previousBlock = getMoonSyncDayInfo("2026-11-30" as ISODate, NEW_MOONS).block;
+  const previousBlock = getMoonSyncDayInfo("2026-11-30" as ISODate, MOON_ANCHORS).block;
 
   return (
     <main className="flex min-h-screen flex-col items-center gap-6 px-6 py-10">
