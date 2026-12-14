@@ -62,7 +62,7 @@ export async function GET(request: Request) {
       // kept, which cannot be known from the logs alone.
       const { data: plansData } = await supabase
         .from("fast_plans")
-        .select("id, planned_date, fast_type, planned_hours, start_time")
+        .select("id, planned_date, fast_type, planned_hours, start_time, is_deep_fast")
         .eq("user_id", row.user_id);
 
       const plans: FastPlan[] = (plansData ?? []).map((r) => ({
@@ -71,6 +71,7 @@ export async function GET(request: Request) {
         fastType: r.fast_type,
         plannedHours: r.planned_hours,
         startTime: r.start_time,
+        isDeepFast: r.is_deep_fast,
       }));
 
       const today = now.toISOString().slice(0, 10) as FastPlan["plannedDate"];

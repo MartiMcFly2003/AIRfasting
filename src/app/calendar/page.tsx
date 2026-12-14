@@ -88,7 +88,7 @@ export default async function CalendarPage({ searchParams }: CalendarPageProps) 
       .order("month_date", { ascending: true }),
     supabase
       .from("fast_plans")
-      .select("id, planned_date, fast_type, planned_hours, start_time")
+      .select("id, planned_date, fast_type, planned_hours, start_time, is_deep_fast")
       .eq("user_id", user.id)
       .order("planned_date", { ascending: true }),
     supabase
@@ -116,6 +116,7 @@ export default async function CalendarPage({ searchParams }: CalendarPageProps) 
     fastType: row.fast_type as FastPlan["fastType"],
     plannedHours: row.planned_hours,
     startTime: row.start_time,
+    isDeepFast: row.is_deep_fast,
   }));
   const initialFastLogs: FastLog[] = (fastLogsResult.data ?? []).map((row) => ({
     id: row.id,

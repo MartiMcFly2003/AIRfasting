@@ -6,6 +6,7 @@ import { PlanFastDialog } from "@/components/calendar/FastPlanDialogs";
 import { PHASE_LABELS } from "@/components/calendar/MonthCalendar";
 import { WeeklyRhythmCalendar } from "@/components/calendar/WeeklyRhythmCalendar";
 import { TodayScreen } from "@/components/today/TodayScreen";
+import type { FastPlan } from "@/lib/calendar/fast-plans";
 import {
   moonCalendarMoonRule,
   moonFastSuggestionFor,
@@ -28,6 +29,28 @@ import type { ISODate, MoonHighlightType } from "@/lib/calendar/types";
  *  offered on 9 and 24 December (the days after the New and Full Moons) and Ekadashi is not
  *  offered at all. */
 const MOON_RULE = moonCalendarMoonRule(false);
+
+/** A deep fast on Thursday 17 December with a support fast on the Tuesday — so the week shows
+ *  prep (Wed 16), deep (Thu 17), nourish (Fri 18) and support days, and the support fast on
+ *  Tue 15 does not promote itself to a second deep-fast day. */
+const WEEKLY_PLANS: FastPlan[] = [
+  {
+    id: "deep-1",
+    plannedDate: "2026-12-17" as ISODate,
+    fastType: "water",
+    plannedHours: 24,
+    startTime: "18:00",
+    isDeepFast: true,
+  },
+  {
+    id: "support-1",
+    plannedDate: "2026-12-15" as ISODate,
+    fastType: "water",
+    plannedHours: 16,
+    startTime: "20:00",
+    isDeepFast: false,
+  },
+];
 
 const MOON_ANCHORS: MoonAnchors = {
   newMoons: ["2026-11-09", "2026-12-08", "2027-01-07"] as ISODate[],
@@ -107,6 +130,23 @@ export function DevCalendarHarness() {
         moonHighlights={MOON_HIGHLIGHTS}
         onMoonHighlightClick={(date, type) => record(`moonHighlightClick  ${date}  ${type}`)}
         fastPlans={[]}
+        fastLogs={[]}
+        onDefineDeepFastDay={(date) => record(`defineDeepFastDay   ${date}`)}
+        onPlanSupportFast={(date) => record(`planSupportFast     ${date}`)}
+        tier="premium"
+      />
+
+      <h2 className="font-accent text-sm uppercase tracking-[0.2em] text-silver">
+        Weekly rhythm — deep fast Thu 17, support fast Tue 15
+      </h2>
+      <WeeklyRhythmCalendar
+        year={YEAR}
+        month={MONTH}
+        days={days.map((d) => d.date)}
+        todayISO="2026-12-08"
+        moonHighlights={MOON_HIGHLIGHTS}
+        onMoonHighlightClick={(date, type) => record(`moonHighlightClick  ${date}  ${type}`)}
+        fastPlans={WEEKLY_PLANS}
         fastLogs={[]}
         onDefineDeepFastDay={(date) => record(`defineDeepFastDay   ${date}`)}
         onPlanSupportFast={(date) => record(`planSupportFast     ${date}`)}

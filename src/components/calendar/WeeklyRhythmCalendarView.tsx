@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import {
   daysInMonth,
+  deepFastingWeekdaysInWeek,
   eachDate,
   getWeeklyDayLabel,
   toISODate,
@@ -50,6 +51,11 @@ type DialogState =
       step: "planFast";
       dates: ISODate[];
       blockLabel: string;
+      /** Whether confirming makes this the week’s deep fast or a support fast hung off it.
+       *  Carried rather than recomputed at confirm time because “add a 2nd deep-fast day”
+       *  deliberately adds one to a week that already has one, which no rule read off the week
+       *  could tell apart from planning a support fast there. */
+      isDeepFast?: boolean;
       existingPlan?: FastPlan;
       initialFastType?: FastType;
       minStartTime?: string;
@@ -100,10 +106,19 @@ export function WeeklyRhythmCalendarView({
   const refeedDays = useMemo(() => computeRefeedDays(fastPlans, fastLogs), [fastPlans, fastLogs]);
   const occupiedDays = useMemo(() => computeFastOccupiedDays(fastPlans, fastLogs), [fastPlans, fastLogs]);
 
+  /** A fast planned into a week with no deep fast yet becomes that week’s deep fast — the same
+   *  rule the grid uses to decide which action a tap performs. The two side doors into the plan
+   *  dialog (a water-fast exception inside a refeed window, and planning after a fast that runs
+   *  into the day) bypass that decision, so they ask it here. */
+  function isFirstDeepFastOfWeek(date: ISODate): boolean {
+    return deepFastingWeekdaysInWeek(date, fastPlans).length === 0;
+  }
+
   function blockLabelFor(date: ISODate): string {
     const label = getWeeklyDayLabel(date, fastPlans);
     if (label === "deep_fasting") return "deep-fast";
     if (label === "rest") return "nourish";
+    if (label === "prep") return "prep";
     if (label === "fasting") return "support";
     return "";
   }
@@ -118,11 +133,11 @@ export function WeeklyRhythmCalendarView({
 
   function handleDefineDeepFastDay(date: ISODate) {
     setArmed2ndDay(false);
-    setDialog({ step: "planFast", dates: [date], blockLabel: "deep-fast" });
+    setDialog({ step: "planFast", dates: [date], blockLabel: "deep-fast", isDeepFast: true });
   }
 
   function handlePlanSupportFast(date: ISODate) {
-    setDialog({ step: "planFast", dates: [date], blockLabel: "support" });
+    setDialog({ step: "planFast", dates: [date], blockLabel: "support", isDeepFast: false });
   }
 
   function handleEditPlan(plan: FastPlan) {
@@ -151,6 +166,7 @@ export function WeeklyRhythmCalendarView({
       step: "planFast",
       dates: [date],
       blockLabel: blockLabelFor(date),
+      isDeepFast: isFirstDeepFastOfWeek(date),
       initialFastType: "water",
       minStartTime: info && info.sourceFastEndDate === date ? info.sourceFastEndTime : undefined,
     });
@@ -170,6 +186,7 @@ export function WeeklyRhythmCalendarView({
       step: "planFast",
       dates: [date],
       blockLabel: blockLabelFor(date),
+      isDeepFast: isFirstDeepFastOfWeek(date),
       minStartTime: earliest,
     });
   }
@@ -181,7 +198,14 @@ export function WeeklyRhythmCalendarView({
 
   function handleConfirmPlan(fastType: FastType, plannedHours: number, startTime: string) {
     if (dialog.step !== "planFast") return;
-    confirmPlan({ dates: dialog.dates, existingPlan: dialog.existingPlan, fastType, plannedHours, startTime });
+    confirmPlan({
+      dates: dialog.dates,
+      existingPlan: dialog.existingPlan,
+      fastType,
+      plannedHours,
+      startTime,
+      isDeepFast: dialog.isDeepFast ?? true,
+    });
     setDialog({ step: "none" });
   }
 

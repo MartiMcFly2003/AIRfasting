@@ -49,6 +49,19 @@ const DAY_STYLES: Record<
     glow: "shadow-[0_0_10px_var(--color-gold-soft)]",
     label: "Support",
   },
+  // The prep day belongs to the deep fast rather than standing on its own, so it is the deep
+  // fast’s own colour at a fraction of the weight — the same family, quieter. Separating it by
+  // hue instead would have meant a fifth colour in a four-colour palette, and the two days that
+  // would then look least alike are the two that belong together.
+  prep: {
+    bg: "bg-sea-soft/12",
+    todayBg: "bg-sea-soft/22",
+    border: "border-sea-soft",
+    text: "text-ink-muted",
+    solidBg: "bg-sea-soft",
+    glow: "shadow-[0_0_10px_var(--color-sea-soft)]",
+    label: "Prep",
+  },
   deep_fasting: {
     bg: "bg-sea-soft/25",
     todayBg: "bg-sea-soft/40",
@@ -422,6 +435,7 @@ export function WeeklyRhythmCalendar({
 
 export function WeeklyRhythmLegend() {
   const entries: { label: WeeklyDayLabel; descriptor: string }[] = [
+    { label: "prep", descriptor: "eat light, the day before" },
     { label: "deep_fasting", descriptor: "your chosen deep-fast day" },
     { label: "rest", descriptor: "nourish, no fasting" },
     { label: "fasting", descriptor: "gentle support days" },

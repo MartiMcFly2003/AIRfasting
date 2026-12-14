@@ -13,6 +13,7 @@ export async function insertFastPlans(userId: string, plans: FastPlan[]): Promis
       fast_type: plan.fastType,
       planned_hours: plan.plannedHours,
       start_time: plan.startTime,
+      is_deep_fast: plan.isDeepFast,
     })),
   );
   if (error) throw error;
@@ -22,7 +23,12 @@ export async function updateFastPlan(userId: string, plan: FastPlan): Promise<vo
   const supabase = createClient();
   const { error } = await supabase
     .from("fast_plans")
-    .update({ fast_type: plan.fastType, planned_hours: plan.plannedHours, start_time: plan.startTime })
+    .update({
+      fast_type: plan.fastType,
+      planned_hours: plan.plannedHours,
+      start_time: plan.startTime,
+      is_deep_fast: plan.isDeepFast,
+    })
     .eq("id", plan.id)
     .eq("user_id", userId);
   if (error) throw error;

@@ -21,6 +21,8 @@ export interface UseFastPlanCrudResult {
     fastType: FastType;
     plannedHours: number | null;
     startTime: string | null;
+    /** Defaults to true — see FastPlan.isDeepFast. Only the weekly rhythm passes it. */
+    isDeepFast?: boolean;
   }) => void;
   removePlan: (planId: string) => void;
   confirmLog: (args: { plan: FastPlan; existingLog?: FastLog; actualMinutes: number }) => void;
@@ -49,12 +51,17 @@ export function useFastPlanCrud({
     fastType,
     plannedHours,
     startTime,
+    isDeepFast = true,
   }: {
     dates: ISODate[];
     existingPlan?: FastPlan;
     fastType: FastType;
     plannedHours: number | null;
     startTime: string | null;
+    /** Only the weekly rhythm passes this. Everywhere else a planned fast is a fast in its
+     *  own right, which is what true means — see FastPlan.isDeepFast. An edit keeps whatever
+     *  the plan already was: changing a support fast’s length does not promote it. */
+    isDeepFast?: boolean;
   }) {
     if (existingPlan) {
       const planId = existingPlan.id;
@@ -68,6 +75,7 @@ export function useFastPlanCrud({
         fastType,
         plannedHours,
         startTime,
+        isDeepFast,
       }));
       onFastPlansChange([...fastPlans, ...newPlans]);
       if (userId) void insertFastPlans(userId, newPlans).catch(reportError);

@@ -21,7 +21,7 @@ function ChevronDown(props: SVGProps<SVGSVGElement>) {
 
 const RHYTHM_COPY: string[] = [
   "There's no menstrual or lunar cycle behind this rhythm — you set it yourself, one week at a time.",
-  "Each week, choose one day as your deep-fast day. The day right after it becomes your nourish day, and the remaining days gently support it.",
+  "Each week, choose one day as your deep-fast day. The day right before it becomes your prep day — eat light and hydrate well, so the fast starts from a settled place. The day right after it is your nourish day. The remaining days gently support it.",
   "For any week you'd like to fast, tap any day to define that week's deep-fast day — set the type, start time and length.",
   "It's entirely your choice which weeks you follow this rhythm in — every week, or only the ones you pick.",
   "With more experience, you can add a 2nd deep-fast day to a week using the \"+ Add a 2nd deep-fast day\" button below the calendar — recommended only once you're comfortable with the rhythm.",

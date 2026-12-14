@@ -61,7 +61,14 @@ const MOCK_CYCLE_LENGTH = 28;
 // has real data on first load. The Radiate block is left unplanned so the arm-and-plan flow is
 // testable fresh.
 const MOCK_FAST_PLANS: FastPlan[] = [
-  { id: "mock-plan-1", plannedDate: "2026-07-03", fastType: "water", plannedHours: 16, startTime: "18:00" },
+  {
+    id: "mock-plan-1",
+    plannedDate: "2026-07-03",
+    fastType: "water",
+    plannedHours: 16,
+    startTime: "18:00",
+    isDeepFast: true,
+  },
 ];
 const MOCK_FAST_LOGS: FastLog[] = [
   {

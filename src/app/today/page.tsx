@@ -67,7 +67,7 @@ export default async function TodayPage() {
   const [plansResult, logsResult, contentResult] = await Promise.all([
     supabase
       .from("fast_plans")
-      .select("id, planned_date, fast_type, planned_hours, start_time")
+      .select("id, planned_date, fast_type, planned_hours, start_time, is_deep_fast")
       .eq("user_id", user.id)
       .gte("planned_date", today)
       .order("planned_date")
@@ -84,6 +84,7 @@ export default async function TodayPage() {
         fastType: nextRow.fast_type as FastPlan["fastType"],
         plannedHours: nextRow.planned_hours,
         startTime: nextRow.start_time,
+        isDeepFast: nextRow.is_deep_fast,
       }
     : null;
 

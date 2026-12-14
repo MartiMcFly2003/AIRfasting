@@ -9,6 +9,12 @@ export interface FastPlan {
   fastType: FastType;
   /** null = no duration target set. */
   plannedHours: number | null;
+  /** Whether this is a fast in its own right, or a lighter support fast hung off the week’s
+   *  deep fast. Only the weekly rhythm has the distinction — protocols 1 and 2 hang their
+   *  fasts off the cycle rather than off each other, so every plan there is true and nothing
+   *  reads it. True for every plan made before support fasts existed, which is what they were.
+   *  See 20261214120000_fast_plan_deep_flag.sql. */
+  isDeepFast: boolean;
   /** "HH:MM", 24h. Required by PlanFastDialog for any new/edited plan going forward — null
    *  only marks a plan created before this field existed ("legacy"), which the end-time
    *  display and refeed-window computation (src/lib/calendar/refeed.ts) simply skip rather

@@ -29,7 +29,7 @@ export interface PhaseBlock {
 }
 
 /** Protocol 3 (weekly rhythm) day types. Distinct from PhaseBlockName — no colour bands, per-day only. */
-export type WeeklyDayLabel = "fasting" | "deep_fasting" | "rest" | "unplanned";
+export type WeeklyDayLabel = "fasting" | "prep" | "deep_fasting" | "rest" | "unplanned";
 
 /** ISO weekday numbering: 1 = Monday ... 7 = Sunday. */
 export type IsoWeekday = 1 | 2 | 3 | 4 | 5 | 6 | 7;
