@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { ISODate } from "@/lib/calendar";
+import { AIR_FAST_LADDER, DEEP_FAST_HOURS, nextAirFastStep } from "@/lib/calendar/air-fast-ladder";
 import {
   fastTypeArticle,
   fastTypeLabel,
@@ -99,6 +100,15 @@ export interface PlanFastDialogProps {
    *  when planning a date that isn't a fasting-supportive day at all (the "outside my rhythm"
    *  flow), where that default sentence wouldn't be accurate. */
   bodyOverride?: string;
+  /** Everything logged so far, for the Air-fast ladder: the next step is earned by having
+   *  actually completed the one below it. Absent means no ladder — the dev harness and any
+   *  caller with no history to hand. */
+  fastLogs?: FastLog[];
+  /** Onboarding’s “have you tried dry fasting?” answer. True takes the ladder away. */
+  dryFastingExperience?: boolean | null;
+  /** Called when she says so here instead. Absent hides the offer — there is no point showing
+   *  a claim nothing can record. */
+  onConfirmExperienced?: () => void;
   onConfirm: (fastType: FastType, plannedHours: number, startTime: string) => void;
   onRemove?: () => void;
   onCancel: () => void;
@@ -113,6 +123,9 @@ export function PlanFastDialog({
   durationTip,
   moonNote,
   bodyOverride,
+  fastLogs,
+  dryFastingExperience,
+  onConfirmExperienced,
   onConfirm,
   onRemove,
   onCancel,
@@ -132,6 +145,16 @@ export function PlanFastDialog({
     parsedHours <= MAX_PLANNABLE_FAST_HOURS;
   const hoursTooLong =
     parsedHours !== null && Number.isFinite(parsedHours) && parsedHours > MAX_PLANNABLE_FAST_HOURS;
+  // The ladder governs Air fasts only. A water fast of any length was never gated and still
+  // is not — it is the dry fast the coach asks people to grow into.
+  const airStep = nextAirFastStep(fastLogs ?? [], dryFastingExperience);
+  const onLadder = fastType === "dry" && airStep !== null;
+  const offeredHours: readonly number[] = onLadder ? [airStep!] : DEEP_FAST_HOURS;
+  // Checked against what was typed, not only what was tapped: a step nothing enforced would be
+  // a suggestion, and the hours field is still free text.
+  const aboveAirStep =
+    onLadder && parsedHours !== null && Number.isFinite(parsedHours) && parsedHours > airStep!;
+
   const isLongFast = validHours && parsedHours! >= REFEED_THRESHOLD_HOURS;
   // Saving several long fasts on consecutive days in one drag-range action would create
   // back-to-back long fasts with no refeed between them — exactly what refeed blocking exists
@@ -139,7 +162,12 @@ export function PlanFastDialog({
   const multiDayLongFastBlocked = isLongFast && dates.length > 1;
   const startsBeforeMinTime = !!minStartTime && startTime.trim() !== "" && startTime < minStartTime;
   const canSave =
-    !!fastType && startTime.trim() !== "" && validHours && !multiDayLongFastBlocked && !startsBeforeMinTime;
+    !!fastType &&
+    startTime.trim() !== "" &&
+    validHours &&
+    !multiDayLongFastBlocked &&
+    !startsBeforeMinTime &&
+    !aboveAirStep;
 
   const endPreview =
     dates.length === 1 && fastType && startTime.trim() !== "" && validHours
@@ -209,6 +237,30 @@ export function PlanFastDialog({
         />
       </label>
 
+      {/* The coach's four lengths, and while climbing the Air ladder just the next step. The
+          free field below stays either way: these are what to reach for first, not the whole
+          range of what a body can be asked for. */}
+      <div className="mt-2 flex gap-2">
+        {offeredHours.map((option) => {
+          const selected = parsedHours === option;
+          return (
+            <button
+              key={option}
+              type="button"
+              onClick={() => setHours(String(option))}
+              aria-pressed={selected}
+              className={`flex-1 rounded-lg border px-3 py-2 font-accent text-sm transition-colors ${
+                selected
+                  ? "border-transparent bg-action text-action-ink"
+                  : "border-ivory/20 text-ivory hover:bg-ivory/10"
+              }`}
+            >
+              {option}h
+            </button>
+          );
+        })}
+      </div>
+
       <label className="mt-2 flex items-center gap-2 rounded-lg border border-ivory/20 px-3 py-2">
         <FastClockIcon className="h-4 w-4 shrink-0 text-silver" />
         <input
@@ -222,6 +274,23 @@ export function PlanFastDialog({
         />
       </label>
 
+      {onLadder && (
+        <div className="mt-2">
+          <p className="font-body text-xs text-silver">
+            {`Air fasts are built up to in steps — ${AIR_FAST_LADDER.join("h, then ")}h. ${airStep}h is your next one, and the longer lengths open once you have logged it.`}
+          </p>
+          {onConfirmExperienced && (
+            <button
+              type="button"
+              onClick={onConfirmExperienced}
+              className="mt-1 font-accent text-xs text-gold underline underline-offset-2 hover:text-ivory"
+            >
+              I have air fasted before — let me choose
+            </button>
+          )}
+        </div>
+      )}
+
       {durationTip && <p className="mt-2 font-body text-xs text-silver">{durationTip}</p>}
 
       {endPreview && (
@@ -233,6 +302,12 @@ export function PlanFastDialog({
       {hoursTooLong && (
         <p className="mt-2 font-accent text-xs text-coral">
           {`The longest fast you can plan here is ${MAX_PLANNABLE_FAST_HOURS}h. For anything longer, plan it in stages and log what actually happens.`}
+        </p>
+      )}
+
+      {aboveAirStep && (
+        <p className="mt-2 font-accent text-xs text-coral">
+          {`${airStep}h is your next step up. Log one first and the longer lengths open — or say you have air fasted before.`}
         </p>
       )}
 

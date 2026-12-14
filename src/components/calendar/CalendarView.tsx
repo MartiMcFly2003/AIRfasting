@@ -62,6 +62,10 @@ export interface CalendarViewProps {
   activeFastPlanId: string | null;
   userId: string | null;
   onSyncError: (message: string) => void;
+  /** Onboarding's "have you tried dry fasting?" answer, and the way to record it here instead.
+   *  Together they are the Air-fast ladder's escape hatch — see nextAirFastStep. */
+  dryFastingExperience?: boolean | null;
+  onConfirmDryFastingExperience?: () => void;
   /** Admin-editable guidance copy — see CalendarTrackManagerProps for the full key list. */
   content: Record<string, string>;
 }
@@ -106,6 +110,8 @@ export function CalendarView({
   userId,
   onSyncError,
   content,
+  dryFastingExperience,
+  onConfirmDryFastingExperience,
 }: CalendarViewProps) {
   const periodStartDate = periodHistory[periodHistory.length - 1];
   const { confirmPlan, removePlan, confirmLog, removeLog } = useFastPlanCrud({
@@ -454,6 +460,9 @@ export function CalendarView({
           bodyOverride={dialog.bodyOverride}
           moonNote={dialog.moonNote}
           durationTip={content["education_duration"]}
+          fastLogs={fastLogs}
+          dryFastingExperience={dryFastingExperience}
+          onConfirmExperienced={onConfirmDryFastingExperience}
           onConfirm={handleConfirmPlan}
           onRemove={dialog.existingPlan ? handleRemovePlan : undefined}
           onCancel={() => setDialog({ step: "none" })}

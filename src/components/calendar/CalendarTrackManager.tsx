@@ -28,6 +28,7 @@ import { syncPeriodHistory } from "@/lib/calendar/persistence/period-logs";
 import {
   markCalendarIntroSeen,
   saveCycleLength,
+  saveDryFastingExperience,
   savePauseState,
   saveTrack,
 } from "@/lib/calendar/persistence/profile-fields";
@@ -121,6 +122,9 @@ export interface CalendarTrackManagerProps {
   initialFastLogs?: FastLog[];
   initialCycleLength?: number;
   initialPause?: PauseState | null;
+  /** Onboarding's "have you tried dry fasting?" answer. Seeds the Air-fast ladder's escape
+   *  hatch, which the planner can also set — see nextAirFastStep. */
+  initialDryFastingExperience?: boolean | null;
   /** True once she has been through (or skipped) the first-run walkthrough. */
   introSeen?: boolean;
 }
@@ -144,6 +148,7 @@ export function CalendarTrackManager({
   initialFastLogs,
   initialCycleLength,
   initialPause,
+  initialDryFastingExperience,
   introSeen,
 }: CalendarTrackManagerProps) {
   const router = useRouter();
@@ -162,6 +167,11 @@ export function CalendarTrackManager({
   const [noPeriodMonths, setNoPeriodMonths] = useState<ISODate[]>(initialNoPeriodMonths ?? []);
   const [cycleLength, setCycleLength] = useState(initialCycleLength ?? MOCK_CYCLE_LENGTH);
   const [pause, setPause] = useState<PauseState | null>(initialPause ?? null);
+  // Held in state as well as persisted, so claiming it in the planner opens the longer lengths
+  // in that same dialog rather than on the next page load.
+  const [dryFastingExperience, setDryFastingExperience] = useState<boolean | null>(
+    initialDryFastingExperience ?? null,
+  );
   const [fastPlans, setFastPlans] = useState<FastPlan[]>(initialFastPlans ?? MOCK_FAST_PLANS);
   const [fastLogs, setFastLogs] = useState<FastLog[]>(initialFastLogs ?? MOCK_FAST_LOGS);
   const [regularBannerDismissed, setRegularBannerDismissed] = useState(false);
@@ -340,6 +350,13 @@ export function CalendarTrackManager({
     if (userId) void insertFastLog(userId, newLog).catch(reportSyncError);
   }
 
+  /** She has said she is an experienced air faster, which takes the ladder away. Recorded on
+   *  the same profile field onboarding fills in, so the two cannot disagree. */
+  function handleConfirmDryFastingExperience() {
+    setDryFastingExperience(true);
+    if (userId) void saveDryFastingExperience(userId).catch(reportSyncError);
+  }
+
   function handleAcceptRegular() {
     changeTrack("menstrual");
     setRegularBannerDismissed(true);
@@ -454,6 +471,8 @@ export function CalendarTrackManager({
           userId={userId}
           onSyncError={reportSyncError}
           content={content}
+          dryFastingExperience={dryFastingExperience}
+          onConfirmDryFastingExperience={handleConfirmDryFastingExperience}
         />
       )}
       {protocol === "protocol2" && (
@@ -475,6 +494,8 @@ export function CalendarTrackManager({
           userId={userId}
           onSyncError={reportSyncError}
           content={content}
+          dryFastingExperience={dryFastingExperience}
+          onConfirmDryFastingExperience={handleConfirmDryFastingExperience}
         />
       )}
       {protocol === "protocol3" && (
@@ -491,6 +512,8 @@ export function CalendarTrackManager({
           userId={userId}
           onSyncError={reportSyncError}
           content={content}
+          dryFastingExperience={dryFastingExperience}
+          onConfirmDryFastingExperience={handleConfirmDryFastingExperience}
         />
       )}
 

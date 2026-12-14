@@ -39,6 +39,10 @@ export interface WeeklyRhythmCalendarViewProps {
   activeFastPlanId: string | null;
   userId: string | null;
   onSyncError: (message: string) => void;
+  /** Onboarding's "have you tried dry fasting?" answer, and the way to record it here instead.
+   *  Together they are the Air-fast ladder's escape hatch — see nextAirFastStep. */
+  dryFastingExperience?: boolean | null;
+  onConfirmDryFastingExperience?: () => void;
   /** Admin-editable guidance copy — see CalendarTrackManagerProps for the full key list. Only
    *  the duration-education tip applies here — the per-phase food tip Protocols 1/2 show is
    *  skipped, since this track has no hormonal phase for that copy to describe. */
@@ -88,6 +92,8 @@ export function WeeklyRhythmCalendarView({
   userId,
   onSyncError,
   content,
+  dryFastingExperience,
+  onConfirmDryFastingExperience,
 }: WeeklyRhythmCalendarViewProps) {
   const [moonInfo, setMoonInfo] = useState<{ date: ISODate; type: MoonHighlightType } | null>(null);
   const [dialog, setDialog] = useState<DialogState>({ step: "none" });
@@ -293,6 +299,9 @@ export function WeeklyRhythmCalendarView({
           initialFastType={dialog.initialFastType}
           minStartTime={dialog.minStartTime}
           durationTip={content["education_duration"]}
+          fastLogs={fastLogs}
+          dryFastingExperience={dryFastingExperience}
+          onConfirmExperienced={onConfirmDryFastingExperience}
           onConfirm={handleConfirmPlan}
           onRemove={dialog.existingPlan ? handleRemovePlan : undefined}
           onCancel={() => setDialog({ step: "none" })}

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { MonthCalendar } from "@/components/calendar/MonthCalendar";
+import { ChangeRhythmDialog } from "@/components/calendar/ChangeRhythmDialog";
 import { PlanFastDialog } from "@/components/calendar/FastPlanDialogs";
 import { PHASE_LABELS } from "@/components/calendar/MonthCalendar";
 import { WeeklyRhythmCalendar } from "@/components/calendar/WeeklyRhythmCalendar";
@@ -75,6 +76,10 @@ const RISE_FOOD_TIP =
 
 export function DevCalendarHarness() {
   const [log, setLog] = useState<string[]>([]);
+  // No logs at all, so the Air ladder starts at its first step — tap Air in the plan dialog
+  // to see it, and the link to step off it.
+  const [experienced, setExperienced] = useState(false);
+  const [showChangeRhythm, setShowChangeRhythm] = useState(false);
   const [planning, setPlanning] = useState<{ dates: ISODate[]; blockLabel: string; moonNote?: string } | null>(
     null,
   );
@@ -196,11 +201,33 @@ export function DevCalendarHarness() {
         />
       </section>
 
+      <button
+        type="button"
+        onClick={() => setShowChangeRhythm(true)}
+        className="rounded-lg border border-ivory/20 px-4 py-2 font-accent text-sm text-ivory"
+      >
+        Open “Change fasting rhythm”
+      </button>
+
+      {showChangeRhythm && (
+        <ChangeRhythmDialog
+          currentTrack="moon_sync"
+          onChoose={(track) => {
+            record(`chooseRhythm        ${track}`);
+            setShowChangeRhythm(false);
+          }}
+          onCancel={() => setShowChangeRhythm(false)}
+        />
+      )}
+
       {planning && (
         <PlanFastDialog
           dates={planning.dates}
           blockLabel={planning.blockLabel}
           moonNote={planning.moonNote}
+          fastLogs={[]}
+          dryFastingExperience={experienced}
+          onConfirmExperienced={() => setExperienced(true)}
           onConfirm={() => setPlanning(null)}
           onCancel={() => setPlanning(null)}
         />

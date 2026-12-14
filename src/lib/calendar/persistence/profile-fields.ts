@@ -46,3 +46,23 @@ export async function markCalendarIntroSeen(userId: string): Promise<void> {
     .eq("user_id", userId);
   if (error) throw error;
 }
+
+/**
+ * Records that she has air fasted before, which takes the step ladder away.
+ *
+ * The same column onboarding writes from its "have you tried dry fasting?" question — one fact
+ * with one home, rather than a second flag that could disagree with the first. It was write-only
+ * until the ladder needed it; nothing read it for five months.
+ *
+ * Only ever set to true here. Saying "I have done this before" is a claim somebody makes about
+ * their own history, and there is no moment in the planner where the honest answer becomes no
+ * again.
+ */
+export async function saveDryFastingExperience(userId: string): Promise<void> {
+  const supabase = createClient();
+  const { error } = await supabase
+    .from("user_profiles")
+    .update({ dry_fasting_experience: true })
+    .eq("user_id", userId);
+  if (error) throw error;
+}

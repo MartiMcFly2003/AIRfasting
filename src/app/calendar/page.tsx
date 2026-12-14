@@ -62,7 +62,7 @@ export default async function CalendarPage({ searchParams }: CalendarPageProps) 
   const { data: profile } = await supabase
     .from("user_profiles")
     .select(
-      "track, last_period_date, cycle_length, paused_reason, role, notifications_prompt_answered_at, timezone, home_timezone, timezone_reverts_on, timezone_confirmed_at, timezone_travel_declined, subscription_status, past_due_since, dunning_frozen_at, last_seen_at, active_fast_started_at, active_fast_type, active_fast_plan_id, active_fast_goal_hours, calendar_intro_seen_at",
+      "track, last_period_date, cycle_length, paused_reason, role, notifications_prompt_answered_at, timezone, home_timezone, timezone_reverts_on, timezone_confirmed_at, timezone_travel_declined, subscription_status, past_due_since, dunning_frozen_at, last_seen_at, active_fast_started_at, active_fast_type, active_fast_plan_id, active_fast_goal_hours, calendar_intro_seen_at, dry_fasting_experience",
     )
     .eq("user_id", user.id)
     .single();
@@ -258,6 +258,7 @@ export default async function CalendarPage({ searchParams }: CalendarPageProps) 
         initialFastLogs={initialFastLogs}
         initialCycleLength={initialCycleLength}
         initialPause={initialPause}
+        initialDryFastingExperience={profile.dry_fasting_experience}
         introSeen={profile.calendar_intro_seen_at !== null}
       />
 
