@@ -228,7 +228,13 @@ export function DevCalendarHarness() {
           fastLogs={[]}
           dryFastingExperience={experienced}
           onConfirmExperienced={() => setExperienced(true)}
-          onConfirm={() => setPlanning(null)}
+          // Forced on, so the weekend-clear offer can be seen here at all. In the app it is
+          // the weekly rhythm that sets it, where a deep fast really does cost three days.
+          offerWeekendClearMove
+          onConfirm={(fastType, hours, startTime, dates) => {
+            record(`confirmPlan         ${dates.join(", ")}  ${fastType}  ${hours}h  ${startTime}`);
+            setPlanning(null);
+          }}
           onCancel={() => setPlanning(null)}
         />
       )}

@@ -321,9 +321,11 @@ export function CalendarView({
     });
   }
 
-  function handleConfirmPlan(fastType: FastType, plannedHours: number, startTime: string) {
+  /** `dates` comes back from the dialog rather than being taken from `dialog.dates`, because
+   *  the dialog can move the fast to another day before it is saved. */
+  function handleConfirmPlan(fastType: FastType, plannedHours: number, startTime: string, dates: ISODate[]) {
     if (dialog.step !== "planFast") return;
-    confirmPlan({ dates: dialog.dates, existingPlan: dialog.existingPlan, fastType, plannedHours, startTime });
+    confirmPlan({ dates, existingPlan: dialog.existingPlan, fastType, plannedHours, startTime });
     setDialog({ step: "none" });
   }
 

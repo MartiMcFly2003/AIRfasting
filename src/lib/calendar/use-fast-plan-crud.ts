@@ -65,7 +65,12 @@ export function useFastPlanCrud({
   }) {
     if (existingPlan) {
       const planId = existingPlan.id;
-      const updated: FastPlan = { ...existingPlan, fastType, plannedHours, startTime };
+      // dates[0] rather than the plan's own date, so an edit that names a different day moves
+      // the fast there. Changing the day used to mean deleting the plan and making another,
+      // which loses the log attached to it — and "move this to Wednesday" is the one edit the
+      // weekly rhythm asks for most, since a fast, its prep day and its nourish day are three
+      // days somebody may need to slide off a weekend.
+      const updated: FastPlan = { ...existingPlan, plannedDate: dates[0], fastType, plannedHours, startTime };
       onFastPlansChange(fastPlans.map((p) => (p.id === planId ? updated : p)));
       if (userId) void updateFastPlan(userId, updated).catch(reportError);
     } else {

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { ISODate } from "@/lib/calendar";
 import { AIR_FAST_LADDER, DEEP_FAST_HOURS, nextAirFastStep } from "@/lib/calendar/air-fast-ladder";
+import { weekendClearDeepFastDays } from "@/lib/calendar/protocol3-weekly-rhythm";
 import {
   fastTypeArticle,
   fastTypeLabel,
@@ -23,6 +24,11 @@ import {
 } from "@/lib/calendar/refeed";
 import { CancelLink, DialogBody, DialogShell, DialogTitle, PrimaryButton, SecondaryButton } from "./DialogPrimitives";
 import { DryFastIcon, FastClockIcon, WaterFastIcon } from "./PhaseIcons";
+
+/** "Wednesday" — for naming a day you are being offered rather than one you have chosen. */
+function weekdayName(date: ISODate): string {
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" });
+}
 
 function formatDateLabel(date: ISODate): string {
   return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", {
@@ -109,7 +115,12 @@ export interface PlanFastDialogProps {
   /** Called when she says so here instead. Absent hides the offer — there is no point showing
    *  a claim nothing can record. */
   onConfirmExperienced?: () => void;
-  onConfirm: (fastType: FastType, plannedHours: number, startTime: string) => void;
+  /** Offer to move this fast off the weekend — the weekly rhythm's deep fast, where the prep
+   *  day, the fast and the nourish day are three days that can swallow a family Saturday. Only
+   *  ever for a single date; a drag range is somebody choosing days for themselves. */
+  offerWeekendClearMove?: boolean;
+  /** The dates carry the chosen day back, because the dialog can now move it. */
+  onConfirm: (fastType: FastType, plannedHours: number, startTime: string, dates: ISODate[]) => void;
   onRemove?: () => void;
   onCancel: () => void;
 }
@@ -126,11 +137,16 @@ export function PlanFastDialog({
   fastLogs,
   dryFastingExperience,
   onConfirmExperienced,
+  offerWeekendClearMove,
   onConfirm,
   onRemove,
   onCancel,
 }: PlanFastDialogProps) {
   const [step, setStep] = useState<"form" | "disclaimer">("form");
+  // Owned here rather than by the caller, because moving the fast is one of the things this
+  // dialog can now do and re-opening it on another date would lose everything typed so far.
+  const [plannedDates, setPlannedDates] = useState<ISODate[]>(dates);
+  const moved = plannedDates[0] !== dates[0];
   const [fastType, setFastType] = useState<FastType | null>(existingPlan?.fastType ?? initialFastType ?? null);
   const [hours, setHours] = useState(existingPlan?.plannedHours != null ? String(existingPlan.plannedHours) : "");
   const [startTime, setStartTime] = useState(existingPlan?.startTime ?? "");
@@ -170,9 +186,16 @@ export function PlanFastDialog({
     !aboveAirStep;
 
   const endPreview =
-    dates.length === 1 && fastType && startTime.trim() !== "" && validHours
-      ? computeFastEnd(dates[0], startTime, parsedHours!)
+    plannedDates.length === 1 && fastType && startTime.trim() !== "" && validHours
+      ? computeFastEnd(plannedDates[0], startTime, parsedHours!)
       : null;
+
+  // Only worth offering while the day is still the caller's own suggestion. Once she has moved
+  // it the question has been answered, whichever way she answered it.
+  const weekendClearDays =
+    offerWeekendClearMove && plannedDates.length === 1 && !moved
+      ? weekendClearDeepFastDays(plannedDates[0])
+      : [];
 
   function handleSaveClick() {
     if (!canSave || !fastType) return;
@@ -180,7 +203,7 @@ export function PlanFastDialog({
       setStep("disclaimer");
       return;
     }
-    onConfirm(fastType, parsedHours!, startTime);
+    onConfirm(fastType, parsedHours!, startTime, plannedDates);
   }
 
   if (step === "disclaimer") {
@@ -191,7 +214,7 @@ export function PlanFastDialog({
           {`Air fasts — no food and no water — of ${DRY_DISCLAIMER_THRESHOLD_HOURS} hours or longer are for experienced fasters only. Make sure you've prepared properly beforehand, and follow proper refeeding guidelines afterward — your body needs both to handle a fast this long safely.`}
         </DialogBody>
         <div className="mt-5 flex flex-col gap-2">
-          <PrimaryButton onClick={() => fastType && onConfirm(fastType, parsedHours!, startTime)}>
+          <PrimaryButton onClick={() => fastType && onConfirm(fastType, parsedHours!, startTime, plannedDates)}>
             I understand, save plan
           </PrimaryButton>
           <CancelLink onClick={() => setStep("form")}>Back</CancelLink>
@@ -203,7 +226,7 @@ export function PlanFastDialog({
   return (
     <DialogShell>
       <DialogTitle>
-        {existingPlan ? "Edit your planned fast" : `Plan a fast — ${dateRangeLabel(dates)}`}
+        {existingPlan ? "Edit your planned fast" : `Plan a fast — ${dateRangeLabel(plannedDates)}`}
       </DialogTitle>
       <DialogBody>
         {bodyOverride
@@ -216,10 +239,37 @@ export function PlanFastDialog({
               `${/^[AEIOU]/i.test(blockLabel) ? "An" : "A"} ${blockLabel} day — fasting is supportive here if you'd like to plan one.`}
       </DialogBody>
 
-      {moonNote && (
+      {moonNote && !moved && (
         <p className="mt-3 rounded-lg border border-gold/30 bg-gold/5 px-3 py-2 font-body text-sm text-gold">
           {moonNote}
         </p>
+      )}
+
+      {weekendClearDays.length > 0 && (
+        <div className="mt-3 rounded-lg border border-ivory/20 bg-ivory/5 px-3 py-2">
+          <p className="font-body text-sm text-silver">
+            {`Your prep day, this fast and the nourish day after it cover part of the weekend. ${weekendClearDays
+              .map(weekdayName)
+              .join(", ")
+              .replace(/, ([^,]*)$/, " or $1")} would keep it clear.`}
+          </p>
+          <div className="mt-2 flex gap-2">
+            {weekendClearDays.map((day) => (
+              <button
+                key={day}
+                type="button"
+                onClick={() => setPlannedDates([day])}
+                className="flex-1 rounded-lg border border-ivory/20 px-2 py-1.5 font-accent text-xs text-ivory hover:bg-ivory/10"
+              >
+                {weekdayName(day)}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {moved && (
+        <p className="mt-3 font-accent text-xs text-silver">{`Moved to ${formatDateLabel(plannedDates[0])}.`}</p>
       )}
 
       <div className="mt-4 flex gap-2">

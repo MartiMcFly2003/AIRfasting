@@ -24,6 +24,7 @@ export async function updateFastPlan(userId: string, plan: FastPlan): Promise<vo
   const { error } = await supabase
     .from("fast_plans")
     .update({
+      planned_date: plan.plannedDate,
       fast_type: plan.fastType,
       planned_hours: plan.plannedHours,
       start_time: plan.startTime,

@@ -79,3 +79,44 @@ export function getWeeklyDayLabel(date: ISODate, fastPlans: FastPlan[]): WeeklyD
 
   return deepFastingWeekdaysInWeek(date, fastPlans).length === 0 ? "unplanned" : "fasting";
 }
+
+/** Saturday and Sunday. */
+const WEEKEND: IsoWeekday[] = [6, 7];
+
+/**
+ * The three days a deep fast actually occupies: its prep day, the fast, and the nourish day
+ * after it.
+ *
+ * Adding the prep day is what made this worth naming. One fast used to cost two days, and a
+ * fast on Friday left the Saturday to recover in; now it costs three, and the same fast reaches
+ * Thursday as well. A rhythm that quietly eats most of a weekend is one people drop.
+ */
+export function deepFastSpan(date: ISODate): ISODate[] {
+  return [addDays(date, -1), date, addDays(date, 1)];
+}
+
+/** Whether a deep fast on this day would reach into a Saturday or Sunday. */
+export function deepFastCoversWeekend(date: ISODate): boolean {
+  return deepFastSpan(date).some((day) => WEEKEND.includes(isoWeekday(day)));
+}
+
+/**
+ * The other days in this day's own week where a deep fast would leave the weekend alone.
+ *
+ * Always Tuesday, Wednesday and Thursday, since a three-day span clears Saturday and Sunday
+ * only from the middle of the week — but derived rather than written out, because the span is
+ * what decides it and the span has already changed once.
+ *
+ * Empty when `date` is already one of them: there is nothing to offer somebody whose weekend is
+ * clear.
+ */
+export function weekendClearDeepFastDays(date: ISODate): ISODate[] {
+  if (!deepFastCoversWeekend(date)) return [];
+  const monday = mondayOf(date);
+  const days: ISODate[] = [];
+  for (let i = 0; i < 7; i++) {
+    const day = addDays(monday, i);
+    if (day !== date && !deepFastCoversWeekend(day)) days.push(day);
+  }
+  return days;
+}
