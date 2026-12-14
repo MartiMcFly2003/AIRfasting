@@ -43,9 +43,37 @@ const accentSans = Space_Grotesk({
   subsets: ["latin"],
 });
 
+/**
+ * Shared links had no picture and no words beyond the title, so AIRfasting arrived in a
+ * WhatsApp thread as a bare grey rectangle. People will be sharing it from launch.
+ *
+ * metadataBase is required, not decorative: a relative openGraph image with no base is a
+ * build error, and the absolute URL it composes is what the scrapers fetch. Same env var and
+ * same localhost fallback as the cron routes, so there is one answer to "where does this app
+ * live" rather than two that can drift.
+ */
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: "AIRfasting",
   description: "A cycle-aware fasting calendar.",
+  openGraph: {
+    type: "website",
+    siteName: "AIRfasting",
+    title: "AIRfasting",
+    description:
+      "Plan and track fasting days around your own body’s rhythm, whatever stage of life you’re in.",
+    url: "/",
+    images: [{ url: "/share-card.jpg", width: 1600, height: 900, alt: "AIRfasting" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "AIRfasting",
+    description:
+      "Plan and track fasting days around your own body’s rhythm, whatever stage of life you’re in.",
+    images: ["/share-card.jpg"],
+  },
   // iOS reads these rather than the web manifest: without them an icon added to the
   // Home Screen still opens inside Safari, chrome and all. The title is what sits
   // under the icon, so it has to be short enough not to be truncated.

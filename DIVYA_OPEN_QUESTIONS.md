@@ -43,18 +43,18 @@ silence right there, or does it need its own wording?
 
 ### 3. Images
 
-**Already hers — just send the files:**
+**Arrived 14 Dec 2026 — nothing more needed:**
 
-- The Pearl Halo mockups, and the homepage image if they're the same thing. The app's colours
-  were sampled from these but nobody here has ever had the files.
+- The Pearl Halo scene, in four crops. The tall one and the 1920×1080 are now the homepage
+  backdrop; the 1600×900 is the link-preview card. The 1200×900 is unused — kept in case a
+  4:3 slot turns up, not worth asking her about.
 
 **Still to be made:**
 
 - **Four** phase images, square, 1200px+. Four, not the two mentioned before — we took her
   second option, the four names, so it's one per phase. They should agree with the calendar
   icons: Rise = sun rising, Bloom = four-petal blossom, Radiate = full sun, Rest = crescent moon.
-- One link-preview image, 1200×630, for when the app is shared in WhatsApp or Instagram.
-  Nothing exists there today.
+  She has said these are still being decided, so this is the only part of the images left.
 
 **A decision inside that:** three of the four marks are the sky moving through a day. **Bloom
 is the odd one out** — a flower rather than something in the sky. Should it stay a flower, or
