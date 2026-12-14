@@ -11,7 +11,12 @@ import {
   type Tier,
 } from "@/lib/calendar";
 import type { FastLog, FastPlan, FastType } from "@/lib/calendar/fast-plans";
-import { isSuggestedMoonFastDay } from "@/lib/calendar/moon-suggestions";
+import {
+  moonFastSuggestionFor,
+  moonSuggestionName,
+  PERIOD_CALENDAR_MOON_RULE,
+  type MoonSuggestionRule,
+} from "@/lib/calendar/moon-suggestions";
 import type { FastOccupiedInfo, RefeedDayInfo } from "@/lib/calendar/refeed";
 import { earliestNextStartOn, runsPastMorning } from "@/lib/calendar/refeed";
 import {
@@ -129,6 +134,10 @@ export interface MonthCalendarProps {
   moonHighlights?: Partial<Record<ISODate, MoonHighlightType>>;
   /** Called when a moon-highlight icon is clicked, to show educational info about that day. */
   onMoonHighlightClick?: (date: ISODate, type: MoonHighlightType) => void;
+  /** Which moon days this calendar offers as fast days, and whether the offer lands on the moon
+   *  date or the day after it. The period calendar’s rule is the default because it is the one
+   *  that has not changed; the moon calendar passes its own. */
+  moonSuggestionRule?: MoonSuggestionRule;
   /** True while fasting is paused — swaps the confirmed-period marker's click target/visual to the unpause flow instead of the normal adjust flow. */
   isPaused?: boolean;
   onUnpauseClick?: () => void;
@@ -182,6 +191,7 @@ export function MonthCalendar({
   onAdjustPeriod,
   moonHighlights,
   onMoonHighlightClick,
+  moonSuggestionRule = PERIOD_CALENDAR_MOON_RULE,
   isPaused,
   onUnpauseClick,
   additionalPeriodDates,
@@ -336,8 +346,10 @@ export function MonthCalendar({
           const hasRightMarker = !!existingPlan || !!adHocLog || !!refeedInfo || !!occupiedInfo;
           const crowdedBottom = hasLeftMarker && hasRightMarker;
 
-          // A moon date the coach wants offered as a fast day: it falls on a fast-friendly day
-          // and nothing already speaks for that day.
+          // A day the moon offers as a fast day: the rule says so, it falls on a fast-friendly
+          // day, and nothing already speaks for that day. Depending on the calendar’s rule the
+          // moon date behind it is this day or the one before it — the moon calendar puts the
+          // fast on the day *after* each moon, so a suggested cell there carries no glyph at all.
           //
           // Where it is suggested, the tap belongs to planning. The moon glyph is a 44px button
           // over a 43.9px cell, so it covers the whole thing — a tap on such a day was firing
@@ -346,8 +358,10 @@ export function MonthCalendar({
           // being offered as a fast day the glyph stops being a button and the cell plans, with
           // the plan dialog naming the moon date; everywhere else the glyph keeps its info tap,
           // because there is nothing else that day wants to do.
-          const suggestedMoonFast = isSuggestedMoonFastDay(
-            moonHighlight,
+          const suggestedMoonFast = moonFastSuggestionFor(
+            day.date,
+            moonHighlights,
+            moonSuggestionRule,
             day.fastingPossible,
             !!existingPlan || !!adHocLog || !!refeedInfo || !!occupiedInfo,
           );
@@ -403,7 +417,7 @@ export function MonthCalendar({
                         e.stopPropagation();
                         planSuggestedMoonFast();
                       }}
-                      aria-label={`${MOON_HIGHLIGHT_LABELS[moonHighlight]} on ${day.date} — a suggested fast day. Plan a fast.`}
+                      aria-label={`${moonSuggestionName(suggestedMoonFast!)} — a suggested fast day on ${day.date}. Plan a fast.`}
                       className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
                     >
                       {/* Brighter where the day is being offered, so "the moon is here" and
@@ -428,6 +442,30 @@ export function MonthCalendar({
                       className={`text-gold ${suggestedMoonFast ? "opacity-80" : "opacity-35"} ${moonHighlight === "ekadashi" ? "h-11 w-11" : "h-9 w-9"}`}
                     />
                   )}
+                </span>
+              )}
+              {/* The moon calendar offers the day *after* each moon, and that day has no glyph of
+                  its own to hang the offer on — the cell’s gold ring is the whole visual there. So
+                  the offer gets a focusable target of its own, for the same reason the glyph
+                  becomes one above: without it a suggested day would have nothing on it reachable
+                  by keyboard, and nothing naming what it is offering.
+
+                  A cell can never need both. Ekadashi falls on tithi 11 and 26, the day after the
+                  Full Moon on 16 and the day after the New Moon on 1 — a glyph day and a
+                  day-after day cannot coincide, so this and the glyph button never compete for
+                  the same 44px. */}
+              {planSuggestedMoonFast && !MoonIcon && (
+                <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                  <button
+                    type="button"
+                    onPointerDown={stopCellPointer}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      planSuggestedMoonFast();
+                    }}
+                    aria-label={`${moonSuggestionName(suggestedMoonFast!)} — a suggested fast day on ${day.date}. Plan a fast.`}
+                    className="pointer-events-auto h-11 w-11 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                  />
                 </span>
               )}
               {isPeriodStart &&

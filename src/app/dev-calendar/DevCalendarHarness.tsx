@@ -7,8 +7,9 @@ import { PHASE_LABELS } from "@/components/calendar/MonthCalendar";
 import { WeeklyRhythmCalendar } from "@/components/calendar/WeeklyRhythmCalendar";
 import { TodayScreen } from "@/components/today/TodayScreen";
 import {
-  isSuggestedMoonFastDay,
-  MOON_SUGGESTION_NOTES,
+  moonCalendarMoonRule,
+  moonFastSuggestionFor,
+  moonSuggestionNote,
 } from "@/lib/calendar/moon-suggestions";
 import {
   getMoonSyncDayInfo,
@@ -23,6 +24,11 @@ import type { ISODate, MoonHighlightType } from "@/lib/calendar/types";
  * January's New Moon is here so December's lunation has a measurable length rather than the
  * fallback, and the Full Moons are here because the blocks now turn on them.
  */
+/** The moon calendar’s own rule, with the three-month gate still closed — so the fast is
+ *  offered on 9 and 24 December (the days after the New and Full Moons) and Ekadashi is not
+ *  offered at all. */
+const MOON_RULE = moonCalendarMoonRule(false);
+
 const MOON_ANCHORS: MoonAnchors = {
   newMoons: ["2026-11-09", "2026-12-08", "2027-01-07"] as ISODate[],
   fullMoons: ["2026-11-24", "2026-12-23"] as ISODate[],
@@ -70,20 +76,21 @@ export function DevCalendarHarness() {
         previousBlock={previousBlock}
         todayISO="2026-12-08"
         moonHighlights={MOON_HIGHLIGHTS}
+        moonSuggestionRule={MOON_RULE}
         onMoonHighlightClick={(date, type) => record(`moonHighlightClick  ${date}  ${type}`)}
         fastPlans={[]}
         fastLogs={[]}
         onPlanFastRange={(dates) => {
           record(`planFastRange       ${dates.join(", ")}`);
           const day = days.find((d) => d.date === dates[0]);
-          const highlight = dates.length === 1 ? MOON_HIGHLIGHTS[dates[0]] : undefined;
+          const suggestion =
+            dates.length === 1
+              ? moonFastSuggestionFor(dates[0], MOON_HIGHLIGHTS, MOON_RULE, !!day?.fastingPossible, false)
+              : null;
           setPlanning({
             dates,
             blockLabel: day ? PHASE_LABELS[day.block] : "",
-            moonNote:
-              highlight && isSuggestedMoonFastDay(highlight, !!day?.fastingPossible, false)
-                ? MOON_SUGGESTION_NOTES[highlight]
-                : undefined,
+            moonNote: suggestion ? moonSuggestionNote(suggestion) : undefined,
           });
         }}
         tier="premium"

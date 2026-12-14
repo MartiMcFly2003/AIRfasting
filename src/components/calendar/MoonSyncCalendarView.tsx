@@ -22,8 +22,10 @@ import {
 } from "@/lib/calendar/refeed";
 import { useFastPlanCrud } from "@/lib/calendar/use-fast-plan-crud";
 import {
-  isSuggestedMoonFastDay,
-  MOON_SUGGESTION_NOTES,
+  hasSettledIntoMoonRhythm,
+  moonCalendarMoonRule,
+  moonFastSuggestionFor,
+  moonSuggestionNote,
 } from "@/lib/calendar/moon-suggestions";
 import { FastContinuationDialog, LogActualHoursDialog, PlanFastDialog, RefeedInfoDialog } from "./FastPlanDialogs";
 import { MarkerLegend } from "./CalendarLegend";
@@ -42,6 +44,10 @@ export interface MoonSyncCalendarViewProps {
    *  the moon cycle is a New Moon and the halves turn on a Full Moon; see getMoonSyncDayInfo
    *  for what happens without them. */
   moonAnchors: MoonAnchors;
+  /** The day this rhythm began, for the coach’s three-month settling gate: until it has
+   *  passed, Ekadashi is a light-eating day rather than a fast day. Null where we have no
+   *  record of it, which the gate reads as “not yet”. */
+  moonTrackStartedOn?: ISODate | null;
   /** Owned by CalendarTrackManager so it survives a track switch and feeds regularity detection. */
   periodHistory: ISODate[];
   onPeriodHistoryChange: (history: ISODate[]) => void;
@@ -95,6 +101,7 @@ type DialogState =
 export function MoonSyncCalendarView({
   viewedMonth,
   todayISO,
+  moonTrackStartedOn,
   moonHighlights,
   moonAnchors,
   periodHistory,
@@ -137,6 +144,14 @@ export function MoonSyncCalendarView({
 
   const todayBlock = todayISO ? days.find((d) => d.date === todayISO)?.block : undefined;
 
+  // This calendar puts the fast on the day *after* each moon, and keeps Ekadashi as a
+  // light-eating day until the body has settled into the rhythm. The period calendar is
+  // deliberately left alone; see MoonSuggestionRule.
+  const moonRule = useMemo(
+    () => moonCalendarMoonRule(hasSettledIntoMoonRhythm(moonTrackStartedOn, todayISO ?? todayAsISODate())),
+    [moonTrackStartedOn, todayISO],
+  );
+
   function handleConfirmLog(date: ISODate) {
     onPeriodHistoryChange([...periodHistory, date]);
     setDialog({ step: "none" });
@@ -151,12 +166,12 @@ export function MoonSyncCalendarView({
     const day = days.find((d) => d.date === dates[0]);
     // Only ever for a single day. A drag range is somebody choosing days for themselves, and
     // the note explains an offer that was made to them.
-    const highlight = dates.length === 1 ? moonHighlights[dates[0]] : undefined;
     // Not "already spoken for" by definition: this day is being planned right now.
-    const moonNote =
-      highlight && isSuggestedMoonFastDay(highlight, !!day?.fastingPossible, false)
-        ? MOON_SUGGESTION_NOTES[highlight]
-        : undefined;
+    const suggestion =
+      dates.length === 1
+        ? moonFastSuggestionFor(dates[0], moonHighlights, moonRule, !!day?.fastingPossible, false)
+        : null;
+    const moonNote = suggestion ? moonSuggestionNote(suggestion) : undefined;
     setDialog({
       step: "planFast",
       dates,
@@ -300,6 +315,7 @@ export function MoonSyncCalendarView({
         todayISO={todayISO}
         onAdjustPeriod={periodStartDate ? () => setDialog({ step: "adjust" }) : undefined}
         moonHighlights={moonHighlights}
+        moonSuggestionRule={moonRule}
         onMoonHighlightClick={(date, type) => setMoonInfo({ date, type })}
         isPaused={isPaused}
         onUnpauseClick={onUnpauseClick}
@@ -440,7 +456,12 @@ export function MoonSyncCalendarView({
       )}
 
       {moonInfo && (
-        <MoonHighlightDialog date={moonInfo.date} type={moonInfo.type} onClose={() => setMoonInfo(null)} />
+        <MoonHighlightDialog
+          date={moonInfo.date}
+          type={moonInfo.type}
+          moonSuggestionRule={moonRule}
+          onClose={() => setMoonInfo(null)}
+        />
       )}
 
       {dialog.step === "upsell" && (

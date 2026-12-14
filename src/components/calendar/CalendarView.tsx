@@ -24,8 +24,9 @@ import {
 import { useFastPlanCrud } from "@/lib/calendar/use-fast-plan-crud";
 import { CycleInstructions } from "./CycleInstructions";
 import {
-  isSuggestedMoonFastDay,
-  MOON_SUGGESTION_NOTES,
+  moonFastSuggestionFor,
+  moonSuggestionNote,
+  PERIOD_CALENDAR_MOON_RULE,
 } from "@/lib/calendar/moon-suggestions";
 import { FastContinuationDialog, LogActualHoursDialog, PlanFastDialog, RefeedInfoDialog } from "./FastPlanDialogs";
 import { MarkerLegend } from "./CalendarLegend";
@@ -199,12 +200,12 @@ export function CalendarView({
     const day = days.find((d) => d.date === dates[0]);
     // Only ever for a single day. A drag range is somebody choosing days for themselves, and
     // the note explains an offer that was made to them.
-    const highlight = dates.length === 1 ? moonHighlights[dates[0]] : undefined;
     // Not "already spoken for" by definition: this day is being planned right now.
-    const moonNote =
-      highlight && isSuggestedMoonFastDay(highlight, !!day?.fastingPossible, false)
-        ? MOON_SUGGESTION_NOTES[highlight]
-        : undefined;
+    const suggestion =
+      dates.length === 1
+        ? moonFastSuggestionFor(dates[0], moonHighlights, PERIOD_CALENDAR_MOON_RULE, !!day?.fastingPossible, false)
+        : null;
+    const moonNote = suggestion ? moonSuggestionNote(suggestion) : undefined;
     setDialog({
       step: "planFast",
       dates,

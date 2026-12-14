@@ -25,8 +25,9 @@ const MOON_SYNC_COPY: string[] = [
   "Tap any Rise (yellow) or Radiate (coral) day directly to plan a fast — set the type, start time and length.",
   "Use \"Log period start\" whenever your period actually begins — it doesn't move the phase colours, but keeps your cycle history accurate.",
   "Want to fast on a Bloom or Rest day anyway? \"Plan a fast outside my rhythm\" below the calendar lets you pick any date and time.",
-  "Every AIR rhythm breathes with the moon. Your fast days are guided by Ekadashi, the full moon and the new moon. Your nourish days follow your body.",
-  "So when one of those moon days falls on a fasting-friendly day, its marker is drawn brighter and the day gets a thin gold ring — tap it to plan a fast there. On a nourish day the marker stays faint and the moon asks nothing of you; eat light and avoid grains if you would like to mark it.",
+  "Every AIR rhythm breathes with the moon. On this one your fast day is the day after the full moon, and the day after the new moon too — the moon has turned, and your body turns with it rather than against it.",
+  "So the day after each moon gets a thin gold ring whenever your rhythm allows fasting there — tap it to plan a fast. The moon’s own day stays faint and asks nothing of you; eat light and avoid grains if you would like to mark it.",
+  "Ekadashi is a light-eating day on this rhythm rather than a fast day, while your body regulates and settles. After about three months, once this rhythm feels safe in your body, you can choose to fast on Ekadashi too.",
 ];
 
 /** Explains the moon-synced phase cycle, mirroring WeeklyRhythmInstructions for Protocol 3 —
