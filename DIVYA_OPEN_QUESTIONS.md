@@ -1,0 +1,134 @@
+# Open questions for Divya
+
+Running list. Add to it as things come up; strike things off when she answers, and move the
+answer down to **Answered** so it doesn't get asked twice.
+
+Last updated: 14 December 2026. Launch: 20 January.
+
+---
+
+## Waiting on her to write something
+
+### 1. The three weekly-rhythm food tips
+
+The weekly rhythm has three kinds of day and no food guidance for any of them. The cycle
+calendars each have a tip per phase; this calendar has nothing, because it was built after
+those and she has never written for it.
+
+Needed, one short paragraph each:
+
+- **Deep-fast day** — the day of the fast itself
+- **Support day** — the gentle days around it
+- **Nourish day** — the day after, breaking the fast
+
+There is now also a **prep day** (the day before the fast). It currently shows the generic
+prep copy she wrote months ago: *"Tomorrow is a fasting day you've planned. Keep meals lighter
+and easier to digest today. Hydrate well. Avoid heavy meals late at night."* If that's right
+for this rhythm too, nothing more is needed.
+
+### 2. The cycle food tips, marked up for men
+
+She asked to see the current four and said she'd mark what comes out for the men pathway. They
+are:
+
+- **Rise** — Oestrogen-supportive foods. Seed cycling: flaxseed + pumpkin seed. Lighter eating
+  around fasting days.
+- **Bloom** — Protein, minerals, high-fibre foods. Stable blood glucose. Gut support.
+- **Radiate** — Low-carb on fasting days. Medium carbs if energy drops.
+- **Rest** — Progesterone-supportive foods: root vegetables, seeds, complex carbs. No strict
+  restriction.
+
+Related: the no-cycle pathway currently shows **no** hormone or food guidance at all. Is
+silence right there, or does it need its own wording?
+
+### 3. Images
+
+**Already hers — just send the files:**
+
+- The Pearl Halo mockups, and the homepage image if they're the same thing. The app's colours
+  were sampled from these but nobody here has ever had the files.
+
+**Still to be made:**
+
+- **Four** phase images, square, 1200px+. Four, not the two mentioned before — we took her
+  second option, the four names, so it's one per phase. They should agree with the calendar
+  icons: Rise = sun rising, Bloom = four-petal blossom, Radiate = full sun, Rest = crescent moon.
+- One link-preview image, 1200×630, for when the app is shared in WhatsApp or Instagram.
+  Nothing exists there today.
+
+**A decision inside that:** three of the four marks are the sky moving through a day. **Bloom
+is the odd one out** — a flower rather than something in the sky. Should it stay a flower, or
+join the others? Her call, but the four need to agree with each other.
+
+---
+
+## Waiting on a number or a decision
+
+### 4. The longest fast to treat as real
+
+Never answered — this was question 8 in the earlier batch.
+
+The app has to decide when a running timer has stopped being a fast and become a forgotten tab.
+Without a ceiling, one timer left running projects weeks of "no fasting" across the calendar and
+blocks the very thing the app is for.
+
+**Seven days is in there now as an engineering guess, not a clinical one.** It exists to stop
+absurdity, and nobody has endorsed it. What's the real number?
+
+### 5. Ekadashi on the moon calendar, after the first three months
+
+She wrote: *"After 3 months: once her body feels safe, she can also choose to fast on Ekadashi."*
+
+The protocol also says the moon never overrules the body — a moon date is only offered as a fast
+day when it falls on a day the rhythm already allows fasting. Those two rules collide, because
+Ekadashi falls on the 11th and 26th days of the lunar fortnight, and on the moon calendar those
+land in Bloom and Rest — both nourish bands.
+
+**Checked against three years of real moon dates: Ekadashi lands on a fast-friendly day 3 times
+out of 75.** So as written, the offer she describes would appear about once a year.
+
+Which is it?
+
+- **The band wins** (what's built now) — Ekadashi is offered on the rare occasions it lands on a
+  fast-friendly day, and the three-month gate changes very little.
+- **Ekadashi overrides the band** once the body has settled — it becomes fastable on any
+  Ekadashi after three months.
+
+### 6. The 20-hour step isn't one of the choices
+
+Her ladder is **16h → 20h → 24h**. Her deep-fast choices are **16, 24, 36 or 48**. 20 is in one
+list and not the other.
+
+What's built: while climbing the ladder the app offers exactly one length — the next step, so 20h
+is pickable at that point and only then. Once she's logged a 24h Air fast (or says she's an
+experienced air faster), the four choices open and the ladder goes away.
+
+Is that right, or should the ladder be 16 → 24 to match the menu?
+
+### 7. How often should the app offer to move a deep fast?
+
+She asked the app to offer to move the deep fast so a weekend family day works. She didn't say
+when to offer.
+
+A deep fast now costs **three days** — the prep day, the fast, and the nourish day after it. That
+block only clears Saturday and Sunday if the fast is on a Tuesday, Wednesday or Thursday. So as
+built, the offer appears for **Monday, Friday, Saturday and Sunday — four days in seven**.
+
+That's the honest consequence of a three-day block, but it may be more prompting than she
+pictured. Should it be narrower — only when the fast itself is on a weekend, say?
+
+---
+
+## Answered — don't ask again
+
+| Question | Her answer |
+|---|---|
+| Phase names | Rise, Bloom, Radiate, Rest |
+| Moon calendar fast days | The day after the full moon, and the day after the new moon |
+| Ekadashi, first 3 months | A light-eating day, not a fast day |
+| Nourish day | 1 prep day and 1 refeed day |
+| Deep-fast lengths | 16, 24, 36 or 48 hours |
+| Manual switch to the weekly rhythm | Ask "Are you in menopause?" — no leads to the men pathway with a note |
+| Minimum eating gap | 4 hours, keep it |
+| Reminders | Before the fast starts and when it ends. No other nudges during a fast |
+| Weekly check-in pre-fill | After launch — weekly rhythm first if time is short before 20 Jan |

@@ -205,7 +205,8 @@ export function runsPastMorning(info: FastOccupiedInfo, date: ISODate): boolean 
  * pattern this exists to allow (twelve on, twelve off) and narrow enough not to forbid anything
  * a person would reasonably plan.
  *
- * PLACEHOLDER: the number is a guess at a clinical question and wants confirming with the coach.
+ * Confirmed by the coach rather than guessed: it was a placeholder for months and she kept it
+ * at four when asked.
  */
 export const MIN_EATING_WINDOW_HOURS = 4;
 
