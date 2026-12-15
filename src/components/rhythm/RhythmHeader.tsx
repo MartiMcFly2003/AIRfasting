@@ -33,6 +33,18 @@ export function RhythmHeader({ monthLabel, title, standfirst }: RhythmHeaderProp
         className="object-cover object-[center_30%]"
       />
 
+      {/* The photo stopped at a hard horizontal line, which made the header and the tabs below
+          it read as one pasted block rather than as a picture and then a choice. This fades its
+          bottom edge into the page.
+
+          From `ground/0` rather than from `transparent`: `transparent` is rgba(0,0,0,0), so a
+          gradient out of it interpolates through grey and leaves a dirty band across a pale
+          image. Starting from the destination colour at zero alpha fades straight to it. */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 bottom-0 h-20 bg-linear-to-b from-ground/0 to-ground"
+      />
+
       <div className="relative px-6 pt-6 pb-10">
         <div className="flex items-baseline justify-between">
           <span className="font-accent text-[11px] tracking-[0.3em] text-ink">AIR</span>
