@@ -51,41 +51,58 @@ const MOON_HIGHLIGHT_LABELS: Record<MoonHighlightType, string> = {
 
 const WEEKDAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
+/**
+ * How a day cell is painted, by phase.
+ *
+ * Two colour families rather than four hues. Rise and Radiate are the fast-friendly phases and
+ * take the warm pair; Bloom and Rest are the nourishing ones and take the cool pair. Within each
+ * family the lighter step is the earlier phase, so the lightness reads as the cycle building.
+ *
+ * The fills are purpose-made pale colours used at full strength, not a 15% tint of a saturated
+ * one. That tint was the real reason four phases could not be told apart: wash #886829, #944e67,
+ * #a0552f and #4a6a73 down to 15% and they all arrive at much the same beige.
+ *
+ * Today is `surface` — hollow rather than filled — which reads as a day waiting to be lived
+ * instead of one more colour to learn.
+ *
+ * `solidBg` does double duty: legend dots, which must differ per phase, and a day-number chip
+ * that carries text. Now that it is pale, that text is `ink`, not `obsidian`.
+ */
 const BLOCK_STYLES: Record<
   PhaseBlockName,
   { bg: string; todayBg: string; border: string; text: string; solidBg: string; glow: string }
 > = {
   inhale: {
-    bg: "bg-phase-inhale/15",
-    todayBg: "bg-phase-inhale/45",
-    border: "border-phase-inhale",
-    text: "text-phase-inhale",
-    solidBg: "bg-phase-inhale",
-    glow: "shadow-[0_0_10px_var(--color-phase-inhale)]",
+    bg: "bg-day-rise",
+    todayBg: "bg-surface",
+    border: "border-gold",
+    text: "text-gold",
+    solidBg: "bg-day-rise",
+    glow: "shadow-[0_0_10px_var(--color-gold)]",
   },
   bloom: {
-    bg: "bg-phase-bloom/15",
-    todayBg: "bg-phase-bloom/45",
-    border: "border-phase-bloom",
-    text: "text-phase-bloom",
-    solidBg: "bg-phase-bloom",
-    glow: "shadow-[0_0_10px_var(--color-phase-bloom)]",
+    bg: "bg-day-bloom",
+    todayBg: "bg-surface",
+    border: "border-sea",
+    text: "text-sea",
+    solidBg: "bg-day-bloom",
+    glow: "shadow-[0_0_10px_var(--color-sea)]",
   },
   radiate: {
-    bg: "bg-phase-radiate/15",
-    todayBg: "bg-phase-radiate/45",
-    border: "border-phase-radiate",
-    text: "text-phase-radiate",
-    solidBg: "bg-phase-radiate",
-    glow: "shadow-[0_0_10px_var(--color-phase-radiate)]",
+    bg: "bg-day-radiate",
+    todayBg: "bg-surface",
+    border: "border-gold",
+    text: "text-gold",
+    solidBg: "bg-day-radiate",
+    glow: "shadow-[0_0_10px_var(--color-gold)]",
   },
   exhale: {
-    bg: "bg-phase-exhale/15",
-    todayBg: "bg-phase-exhale/45",
-    border: "border-phase-exhale",
-    text: "text-phase-exhale",
-    solidBg: "bg-phase-exhale",
-    glow: "shadow-[0_0_10px_var(--color-phase-exhale)]",
+    bg: "bg-day-rest",
+    todayBg: "bg-surface",
+    border: "border-sea",
+    text: "text-sea",
+    solidBg: "bg-day-rest",
+    glow: "shadow-[0_0_10px_var(--color-sea)]",
   },
 };
 

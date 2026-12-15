@@ -418,7 +418,7 @@ export function WeeklyRhythmCalendar({
                 })()}
               {isToday ? (
                 <span
-                  className={`flex h-6 w-6 items-center justify-center rounded-full ${style.solidBg} font-body text-sm font-semibold text-obsidian ring-2 ring-ivory/50 ${style.glow}`}
+                  className={`flex h-6 w-6 items-center justify-center rounded-full ${style.solidBg} font-body text-sm font-semibold text-ink ring-2 ring-ink/30 ${style.glow}`}
                 >
                   {dayNumber}
                 </span>

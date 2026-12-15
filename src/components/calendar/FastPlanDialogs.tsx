@@ -69,10 +69,10 @@ function FastTypeButton({
       onClick={onSelect}
       aria-pressed={selected}
       className={`flex flex-1 flex-col items-center gap-1.5 rounded-xl border px-3 py-3 font-accent text-xs transition-colors ${
-        selected ? `${style.solidBg} border-transparent text-obsidian` : `border-ivory/20 text-ivory hover:bg-ivory/10`
+        selected ? `${style.solidBg} border-transparent text-ink` : `border-ivory/20 text-ivory hover:bg-ivory/10`
       }`}
     >
-      <Icon className={`h-5 w-5 ${selected ? "text-obsidian" : style.text}`} />
+      <Icon className={`h-5 w-5 ${selected ? "text-ink" : style.text}`} />
       {fastTypeLabel(type)}
     </button>
   );

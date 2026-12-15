@@ -42,10 +42,10 @@ const PHASE_SWATCHES: { block: PhaseBlockName; descriptor: string }[] = [
 ];
 
 const PHASE_SWATCH_BG: Record<PhaseBlockName, string> = {
-  inhale: "bg-phase-inhale",
-  bloom: "bg-phase-bloom",
-  radiate: "bg-phase-radiate",
-  exhale: "bg-phase-exhale",
+  inhale: "bg-day-rise",
+  bloom: "bg-day-bloom",
+  radiate: "bg-day-radiate",
+  exhale: "bg-day-rest",
 };
 
 function PhasesFigure() {
