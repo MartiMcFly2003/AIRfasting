@@ -1,9 +1,9 @@
 import { redirect } from "next/navigation";
-import Link from "next/link";
-import { LogOutButton } from "@/components/auth/LogOutButton";
 import { ManageSubscriptionLink } from "@/components/billing/ManageSubscriptionLink";
 import { PaymentIssueBanner } from "@/components/billing/PaymentIssueBanner";
 import { CalendarTrackManager } from "@/components/calendar/CalendarTrackManager";
+import { AppTabBar } from "@/components/rhythm/AppTabBar";
+import { RhythmHeader } from "@/components/rhythm/RhythmHeader";
 import { MonthNav } from "@/components/calendar/MonthNav";
 import { TimeZoneConfirmDialog } from "@/components/calendar/TimeZoneConfirmDialog";
 import { TimeZoneTravelDialog } from "@/components/calendar/TimeZoneTravelDialog";
@@ -11,6 +11,7 @@ import type { PauseReason } from "@/components/calendar/PauseDialogs";
 import {
   addDays,
   daysInMonth,
+  getPhaseDayInfo,
   TRACK_PROTOCOL,
   toISODate,
   type ISODate,
@@ -19,6 +20,7 @@ import {
 } from "@/lib/calendar";
 import type { FastLog, FastPlan } from "@/lib/calendar/fast-plans";
 import { getMoonHighlightsForMonth, getMoonAnchorsForRange } from "@/lib/calendar/moon-highlights";
+import { PHASE_LABELS } from "@/components/calendar/MonthCalendar";
 import { rowToActiveFast } from "@/lib/calendar/persistence/active-fast";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
@@ -207,69 +209,96 @@ export default async function CalendarPage({ searchParams }: CalendarPageProps) 
   ]);
   const todayISO = isCurrentMonth ? toISODate(viewedMonth, now.getUTCDate()) : undefined;
 
+  // What the header says under the title. Only the banded tracks have a phase and a cycle day
+  // to report — the weekly rhythm and the no-cycle track are not laid out in blocks, so they get
+  // the plain line rather than a phase invented for them.
+  const todayForHeader = toISODate(currentMonth, now.getUTCDate());
+  //
+  // The menstrual track throws without a cycle rather than guessing one, so somebody who has
+  // not logged a period yet gets the plain line instead of a crashed calendar. That is most of
+  // the first session for a new account.
+  const isBanded = track !== "weekly_rhythm" && track !== "no_cycle";
+  const hasCycleToBandWith = track !== "menstrual" || initialPeriodDate != null;
+  let standfirst = "Your month at a glance";
+  if (isBanded && hasCycleToBandWith) {
+    const info = getPhaseDayInfo(
+      todayForHeader,
+      track,
+      initialPeriodDate
+        ? { cycleStartDate: initialPeriodDate, cycleLength: initialCycleLength ?? 28 }
+        : undefined,
+      moonAnchors,
+    );
+    standfirst = `${PHASE_LABELS[info.block]} · Day ${info.cycleDay} · ${
+      info.fastingPossible ? "Fast-friendly" : "Nourish"
+    }`;
+  }
+
   return (
-    <main className="flex flex-1 flex-col items-center gap-10 px-6 py-16">
-      {showPaymentIssue && (
-        <PaymentIssueBanner
-          frozen={profile.dunning_frozen_at != null}
-          daysRemaining={graceDaysRemaining(dunning, now)}
-        />
-      )}
+    /* The shell the rest of the app is moving into: the halo header, and a bottom bar that is
+       always there. The calendar itself is unchanged underneath it — everything that plans a
+       fast, logs a period or runs the timer is the same code it was. */
+    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-ground">
+      <RhythmHeader monthLabel={monthLabel.toUpperCase()} title="Your rhythm" standfirst={standfirst} />
 
-      {needsTimeZoneConfirmation ? (
-        <TimeZoneConfirmDialog
-          userId={user.id}
-          savedTimeZone={profile.timezone}
-          needsOptIn={profile.notifications_prompt_answered_at == null}
-        />
-      ) : (
-        currentZone && (
-          <TimeZoneTravelDialog
-            userId={user.id}
-            currentZone={currentZone}
-            declinedZone={profile.timezone_travel_declined}
+      <main className="flex flex-1 flex-col items-center gap-8 px-6 pt-5 pb-8">
+        {showPaymentIssue && (
+          <PaymentIssueBanner
+            frozen={profile.dunning_frozen_at != null}
+            daysRemaining={graceDaysRemaining(dunning, now)}
           />
-        )
-      )}
+        )}
 
-      <MonthNav
-        current={viewedMonth}
-        monthLabel={monthLabel}
-        isCurrentMonth={isCurrentMonth}
-        isForecasted={isForecasted}
-      />
+        {needsTimeZoneConfirmation ? (
+          <TimeZoneConfirmDialog
+            userId={user.id}
+            savedTimeZone={profile.timezone}
+            needsOptIn={profile.notifications_prompt_answered_at == null}
+          />
+        ) : (
+          currentZone && (
+            <TimeZoneTravelDialog
+              userId={user.id}
+              currentZone={currentZone}
+              declinedZone={profile.timezone_travel_declined}
+            />
+          )
+        )}
 
-      <CalendarTrackManager
-        initialActiveFast={rowToActiveFast(profile)}
-        serverNow={serverNow}
-        initialTrack={track}
-        tier={tier}
-        viewedMonth={viewedMonth}
-        todayISO={todayISO}
-        moonHighlights={moonHighlights}
-        moonAnchors={moonAnchors}
-        monthLabel={monthLabel}
-        content={content}
-        initialPeriodDate={initialPeriodDate}
-        userId={user.id}
-        initialPeriodHistory={initialPeriodHistory}
-        initialNoPeriodMonths={initialNoPeriodMonths}
-        initialFastPlans={initialFastPlans}
-        initialFastLogs={initialFastLogs}
-        initialCycleLength={initialCycleLength}
-        initialPause={initialPause}
-        initialDryFastingExperience={profile.dry_fasting_experience}
-        introSeen={profile.calendar_intro_seen_at !== null}
-      />
+        <MonthNav
+          current={viewedMonth}
+          monthLabel={monthLabel}
+          isCurrentMonth={isCurrentMonth}
+          isForecasted={isForecasted}
+        />
 
-      {tier === "premium" && <ManageSubscriptionLink />}
-      <Link
-        href="/settings"
-        className="font-accent text-xs text-silver hover:text-ivory hover:underline"
-      >
-        Account settings
-      </Link>
-      <LogOutButton />
-    </main>
+        <CalendarTrackManager
+          initialActiveFast={rowToActiveFast(profile)}
+          serverNow={serverNow}
+          initialTrack={track}
+          tier={tier}
+          viewedMonth={viewedMonth}
+          todayISO={todayISO}
+          moonHighlights={moonHighlights}
+          moonAnchors={moonAnchors}
+          monthLabel={monthLabel}
+          content={content}
+          initialPeriodDate={initialPeriodDate}
+          userId={user.id}
+          initialPeriodHistory={initialPeriodHistory}
+          initialNoPeriodMonths={initialNoPeriodMonths}
+          initialFastPlans={initialFastPlans}
+          initialFastLogs={initialFastLogs}
+          initialCycleLength={initialCycleLength}
+          initialPause={initialPause}
+          initialDryFastingExperience={profile.dry_fasting_experience}
+          introSeen={profile.calendar_intro_seen_at !== null}
+        />
+
+        {tier === "premium" && <ManageSubscriptionLink />}
+      </main>
+
+      <AppTabBar active="rhythm" />
+    </div>
   );
 }

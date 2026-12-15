@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import Link from "next/link";
+import { LogOutButton } from "@/components/auth/LogOutButton";
 import { DeleteAccountSection } from "@/components/settings/DeleteAccountSection";
 import { NotificationPreferencesSection } from "@/components/settings/NotificationPreferencesSection";
 import { TimeZoneSection } from "@/components/settings/TimeZoneSection";
@@ -49,12 +49,12 @@ export default async function SettingsPage() {
         <div className="mt-6 border-t border-ivory/10 pt-6">
           <DeleteAccountSection subscriptionStatus={profile?.subscription_status ?? null} />
         </div>
-        <Link
-          href="/calendar"
-          className="mt-6 block text-center font-accent text-xs text-silver hover:text-ivory hover:underline"
-        >
-          Back to calendar
-        </Link>
+        {/* Logging out lived under the calendar, which is now a tab in a shell rather than a
+            page with links at the foot of it. This is the screen that tab points at, so this is
+            where it belongs. */}
+        <div className="mt-6 flex justify-center border-t border-ivory/10 pt-6">
+          <LogOutButton />
+        </div>
       </div>
     </main>
   );
