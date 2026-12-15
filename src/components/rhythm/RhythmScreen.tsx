@@ -117,7 +117,11 @@ export function RhythmScreen({
   } · ${todayInfo.fastingPossible ? "Fast-friendly" : "Nourish"}`;
 
   return (
-    <div className="flex min-h-dvh flex-col bg-ground">
+    /* Capped and centred rather than fluid. This is a phone screen — the circles are sized by
+       the column, so letting it fill a laptop turns the days into saucers and the month into
+       something you scroll. On a wide window it sits as a phone-width column, which is also how
+       it will be seen once it is installed to a Home Screen. */
+    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-ground">
       <RhythmHeader monthLabel={monthLabel} title="Your rhythm" standfirst={standfirst} />
 
       <main className="flex-1 px-6 pb-8">
