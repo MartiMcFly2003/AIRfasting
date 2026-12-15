@@ -3,7 +3,7 @@
 Running list. Add to it as things come up; strike things off when she answers, and move the
 answer down to **Answered** so it doesn't get asked twice.
 
-Last updated: 14 December 2026. Launch: 20 January.
+Last updated: 15 December 2026. Launch: 20 January.
 
 ---
 
@@ -117,8 +117,26 @@ built, the offer appears for **Monday, Friday, Saturday and Sunday — four days
 That's the honest consequence of a three-day block, but it may be more prompting than she
 pictured. Should it be narrower — only when the fast itself is on a weekend, say?
 
----
+## Decided here — only speak up if you disagree
 
+### 8. Bloom is no longer rose — tell us if that matters
+
+**Already decided here, and only needs her if she objects.** Noted because the colour carries
+meaning in her language, not because we are waiting on it.
+
+The four phases split two and two by what you do: Rise and Radiate are fast-friendly, Bloom and
+Rest are nourish. In the calendar that split should be visible without reading a legend.
+
+So the four colours are now two families of two. The fasting phases are warm — Rise light,
+Radiate deeper. The nourishing phases are cool — Bloom light, Rest deeper. Within each pair the
+lighter one is the earlier phase, so the step reads as the cycle building.
+
+The cost is that **Bloom moves from rose to a light sea-green**. If the rose specifically matters
+to what Bloom means, say so and we will keep it and mark the fasting days another way instead.
+
+Phase names and the food guidance attached to each phase are unchanged.
+
+---
 ## Answered — don't ask again
 
 | Question | Her answer |

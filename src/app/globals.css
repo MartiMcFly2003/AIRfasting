@@ -78,6 +78,26 @@
   --color-phase-radiate: #a0552f;
   --color-phase-exhale: #4a6a73;
 
+  /* ── day colours, two families of two ────────────────────────────────── */
+  /* What the rebuilt calendar paints its day circles with, and the reason there are two hues
+     rather than four: Rise and Radiate are the fast-friendly phases, Bloom and Rest the
+     nourishing ones, and that split is the thing the eye should catch first. Four separate hues
+     cannot be told apart at a glance, so they are nested instead — warm for fasting, cool for
+     nourishing, and within each family the lighter step is the earlier phase, which makes the
+     lightness read as the cycle building rather than as decoration.
+
+     Named for what the app calls them (Rise, Bloom, Radiate, Rest) rather than for the internal
+     block names (inhale, bloom, radiate, exhale), because a token that paints the Rest days
+     should not be spelled `exhale`. PHASE_LABELS in MonthCalendar.tsx holds the one map between
+     the two vocabularies.
+
+     Day numbers sit on these in `ink`, which clears 4.5:1 on all four. The deep companion for
+     markers and rings is `gold` on the warm pair and `sea` on the cool pair. */
+  --color-day-rise: #efe0c0;      /* warm, light — fast-friendly */
+  --color-day-radiate: #e3c893;   /* warm, deep  — fast-friendly */
+  --color-day-bloom: #dde7e5;     /* cool, light — nourish */
+  --color-day-rest: #c2d5d2;      /* cool, deep  — nourish */
+
   /* ── aliases, kept only while screens migrate ────────────────────────── */
   --color-obsidian: var(--color-ground);
   --color-ivory: var(--color-ink);
@@ -123,6 +143,11 @@
   --color-phase-bloom: var(--color-phase-bloom);
   --color-phase-radiate: var(--color-phase-radiate);
   --color-phase-exhale: var(--color-phase-exhale);
+
+  --color-day-rise: var(--color-day-rise);
+  --color-day-radiate: var(--color-day-radiate);
+  --color-day-bloom: var(--color-day-bloom);
+  --color-day-rest: var(--color-day-rest);
 
   /* aliases — remove with the last screen that uses them. `gold` is no longer among them: it
      became a role token of its own above, since the moon and the air-fast marker are gold in
