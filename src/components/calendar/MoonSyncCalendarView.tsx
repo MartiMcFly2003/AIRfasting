@@ -34,6 +34,7 @@ import { MoonHighlightDialog } from "./MoonHighlightDialog";
 import { MoonSyncInstructions } from "./MoonSyncInstructions";
 import { DateEntryDialog } from "./PeriodLogDialogs";
 import { PhaseFoodTipPanel } from "./PhaseFoodTipPanel";
+import { foodPanelLine } from "@/lib/nutrition/phase-food";
 import { PremiumUpsellDialog } from "./PremiumUpsellDialog";
 
 export interface MoonSyncCalendarViewProps {
@@ -363,7 +364,9 @@ export function MoonSyncCalendarView({
         Plan a fast outside my rhythm
       </button>
 
-      {todayBlock && <PhaseFoodTipPanel block={todayBlock} tip={content[`food_${todayBlock}`]} />}
+      {todayBlock && todayISO && (
+        <PhaseFoodTipPanel block={todayBlock} tip={foodPanelLine(todayBlock, todayISO)} />
+      )}
 
       {dialog.step === "log" && (
         <DateEntryDialog

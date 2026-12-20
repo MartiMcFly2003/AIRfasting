@@ -4,8 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { PHASE_LABELS } from "@/components/calendar/MonthCalendar";
-import type { MoonHighlightType, PhaseBlockName } from "@/lib/calendar";
+import type { ISODate, MoonHighlightType, PhaseBlockName } from "@/lib/calendar";
 import { fastTypeLabelLower, fastTypeWord, type FastPlan } from "@/lib/calendar/fast-plans";
+import { PhaseFoodSheet } from "@/components/nutrition/PhaseFoodSheet";
+import { foodPanelLine } from "@/lib/nutrition/phase-food";
 import { useActiveFast, type ActiveFast } from "@/lib/calendar/use-active-fast";
 import { haloButtonClass, haloButtonStyle } from "./haloButton";
 
@@ -22,7 +24,7 @@ export interface TodayScreenProps {
    * One object rather than four loose props because they are only ever meaningful together.
    * They used to be separate, with a "default to Rise" fallback for the trackless tracks, which
    * meant a man on the weekly rhythm was shown a cycle phase, a cycle day, and Rise's
-   * oestrogen-supportive food guidance. Nothing to default to is the honest state, so it is now
+   * estrogen-supportive food guidance. Nothing to default to is the honest state, so it is now
    * the representable one.
    */
   cyclePhase: {
@@ -54,6 +56,9 @@ export interface TodayScreenProps {
   planIsToday: boolean;
   /** What to call them, or null. Null is the ordinary case and reads fine — see the greeting. */
   firstName: string | null;
+  /** Today, resolved once on the server. The food suggestion is drawn from it, so it has to be
+   *  the date the server rendered with or the first paint would differ from the second. */
+  today: ISODate;
 }
 
 const MOON_LABELS: Record<MoonHighlightType, string> = {
@@ -62,13 +67,6 @@ const MOON_LABELS: Record<MoonHighlightType, string> = {
   ekadashi: "Ekadashi",
 };
 
-/** One line on what the phase is for. Fasting guidance comes from fastingPossible, not here. */
-const PHASE_INTENT: Record<PhaseBlockName, string> = {
-  inhale: "Energy is returning. A good window to fast.",
-  bloom: "Building up. Nourish rather than restrict.",
-  radiate: "Your strongest days. Fasting is well supported.",
-  exhale: "Winding down. Warmth, rest, and no fasting.",
-};
 
 function greeting(hour: number): string {
   if (hour < 12) return "Good morning";
@@ -220,20 +218,28 @@ function Rituals() {
   );
 }
 
-/** One tappable line: a small label, the thing itself, and a chevron that says it opens. */
+/**
+ * One tappable line: a small label, the thing itself, and a chevron that says it opens.
+ *
+ * Either a link or a button, because the two rows here go to different kinds of place — the
+ * moon to a calendar, the food to a sheet over this screen — and a link that opens a sheet
+ * lies to anyone who long-presses it or reads the status bar.
+ */
 function Row({
   eyebrow,
   href,
+  onClick,
   footnote,
   children,
 }: {
   eyebrow: string;
-  href: string;
+  href?: string;
+  onClick?: () => void;
   footnote?: string;
   children: React.ReactNode;
 }) {
-  return (
-    <Link href={href} className="flex items-center justify-between gap-4 py-3.5 text-left">
+  const inner = (
+    <>
       <span>
         <span className="block font-accent text-[11px] uppercase tracking-[0.14em] text-ink-faint">
           {eyebrow}
@@ -246,7 +252,17 @@ function Row({
       <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 shrink-0 text-ink-faint">
         <path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
+    </>
+  );
+  const shared = "flex w-full items-center justify-between gap-4 py-3.5 text-left";
+  return href ? (
+    <Link href={href} className={shared}>
+      {inner}
     </Link>
+  ) : (
+    <button type="button" onClick={onClick} className={shared}>
+      {inner}
+    </button>
   );
 }
 
@@ -260,6 +276,7 @@ export function TodayScreen({
   comingUp,
   planIsToday,
   firstName,
+  today,
 }: TodayScreenProps) {
   const { activeFast, elapsedMs } = useActiveFast(userId, initialActiveFast, serverNow);
   const hour = new Date().getHours();
@@ -270,6 +287,7 @@ export function TodayScreen({
   // A nourish day only overrides the ring when nothing is actually running: somebody who
   // started a fast anyway is shown their fast, not a word telling them they are not doing it.
   const isNourishDay = !activeFast && cyclePhase != null && !cyclePhase.fastingPossible;
+  const [foodSheetOpen, setFoodSheetOpen] = useState(false);
 
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-6 px-5 pb-28 pt-7">
@@ -399,10 +417,10 @@ export function TodayScreen({
           {cyclePhase && (
             <Row
               eyebrow="Today&rsquo;s nourishment"
-              href="/calendar"
-              footnote={cyclePhase.foodGuidance ? "Tap to see what else to eat today" : undefined}
+              onClick={() => setFoodSheetOpen(true)}
+              footnote="Tap for more"
             >
-              {cyclePhase.foodGuidance ?? PHASE_INTENT[cyclePhase.block]}
+              {foodPanelLine(cyclePhase.block, today)}
             </Row>
           )}
         </section>
@@ -429,6 +447,10 @@ export function TodayScreen({
         >
           See your fasting history
         </Link>
+      )}
+
+      {foodSheetOpen && cyclePhase && (
+        <PhaseFoodSheet block={cyclePhase.block} onClose={() => setFoodSheetOpen(false)} />
       )}
     </div>
   );

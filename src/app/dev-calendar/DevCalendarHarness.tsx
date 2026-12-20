@@ -73,7 +73,7 @@ const MONTH = 12;
 /** The real Rise food tip, so the men's pathway can be checked against the actual copy rather
  *  than a stand-in that would hide the problem it is here to prove is gone. */
 const RISE_FOOD_TIP =
-  "Oestrogen-supportive foods. Seed cycling: flaxseed + pumpkin seed. Lighter eating around fasting days.";
+  "Estrogen-supportive foods. Seed cycling: flaxseed + pumpkin seed. Lighter eating around fasting days.";
 
 export function DevCalendarHarness() {
   const [log, setLog] = useState<string[]>([]);
@@ -195,6 +195,7 @@ export function DevCalendarHarness() {
           comingUp={{ date: "2026-12-22", type: "ekadashi" }}
           planIsToday={false}
           firstName={null}
+          today={"2026-12-20" as ISODate}
         />
         <h2 className="mt-4 font-accent text-xs uppercase tracking-wider text-silver">
           Today — nourish day: the ring names the day rather than the missing fast
@@ -214,6 +215,7 @@ export function DevCalendarHarness() {
           comingUp={{ date: "2026-12-22", type: "full_moon" }}
           planIsToday={false}
           firstName={null}
+          today={"2026-12-20" as ISODate}
         />
         <h2 className="mt-4 font-accent text-xs uppercase tracking-wider text-silver">
           Today — weekly rhythm / men (no phase): no phase pill, no phase panel, no food tip
@@ -228,6 +230,7 @@ export function DevCalendarHarness() {
           comingUp={null}
           planIsToday={false}
           firstName={null}
+          today={"2026-12-20" as ISODate}
         />
       </section>
 

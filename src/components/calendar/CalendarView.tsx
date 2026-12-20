@@ -34,6 +34,7 @@ import { MonthCalendar, PhaseLegend, PHASE_LABELS } from "./MonthCalendar";
 import { MoonHighlightDialog } from "./MoonHighlightDialog";
 import { CycleDeviationDialog, DateEntryDialog } from "./PeriodLogDialogs";
 import { PhaseFoodTipPanel } from "./PhaseFoodTipPanel";
+import { foodPanelLine } from "@/lib/nutrition/phase-food";
 import { PremiumUpsellDialog } from "./PremiumUpsellDialog";
 
 function todayAsISODate(): ISODate {
@@ -398,7 +399,9 @@ export function CalendarView({
         Plan a fast outside my rhythm
       </button>
 
-      {todayBlock && <PhaseFoodTipPanel block={todayBlock} tip={content[`food_${todayBlock}`]} />}
+      {todayBlock && todayISO && (
+        <PhaseFoodTipPanel block={todayBlock} tip={foodPanelLine(todayBlock, todayISO)} />
+      )}
 
       {dialog.step === "log" && (
         <DateEntryDialog

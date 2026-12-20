@@ -147,7 +147,7 @@ export default async function TodayPage() {
     (contentResult.data ?? []).map((row) => [row.key, row.value ?? ""]),
   );
   // Null, not a default phase: the tracks without one have nothing true to put here, and a
-  // stand-in is what showed oestrogen-supportive guidance to people with no cycle.
+  // stand-in is what showed estrogen-supportive guidance to people with no cycle.
   const cyclePhase = phaseInfo
     ? {
         block: phaseInfo.block,
@@ -169,6 +169,7 @@ export default async function TodayPage() {
         comingUp={comingUp}
         planIsToday={nextPlan?.plannedDate === today}
         firstName={profile.first_name ?? null}
+        today={today}
       />
       <TabBar />
     </>
