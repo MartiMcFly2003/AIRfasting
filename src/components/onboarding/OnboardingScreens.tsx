@@ -240,6 +240,19 @@ export function IdentityScreen({ answers, onChange }: ScreenProps) {
     <>
       <DialogTitle>Let&apos;s get to know you</DialogTitle>
       <DialogBody>A couple of questions to tailor your calendar.</DialogBody>
+      {/* Optional, and the only field here that is. It buys one warmer line a day on Today and
+          nothing else, which is not worth blocking somebody over. */}
+      <label className="mt-4 block">
+        <span className={FIELD_LABEL}>First name (optional)</span>
+        <input
+          type="text"
+          autoComplete="given-name"
+          maxLength={40}
+          value={answers.firstName ?? ""}
+          onChange={(e) => onChange({ firstName: e.target.value })}
+          className={TEXT_INPUT}
+        />
+      </label>
       <div className="mt-4 flex flex-col gap-2">
         {GENDER_OPTIONS.map((opt) => (
           <ChoiceButton

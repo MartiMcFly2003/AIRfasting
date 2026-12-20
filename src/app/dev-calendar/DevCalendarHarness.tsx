@@ -189,6 +189,7 @@ export function DevCalendarHarness() {
           hasFasted={false}
           comingUp={{ date: "2026-12-22", type: "ekadashi" }}
           planIsToday={false}
+          firstName={null}
         />
         <h2 className="mt-4 font-accent text-xs uppercase tracking-wider text-silver">
           Today — nourish day: the ring names the day rather than the missing fast
@@ -207,6 +208,7 @@ export function DevCalendarHarness() {
           hasFasted={false}
           comingUp={{ date: "2026-12-22", type: "full_moon" }}
           planIsToday={false}
+          firstName={null}
         />
         <h2 className="mt-4 font-accent text-xs uppercase tracking-wider text-silver">
           Today — weekly rhythm / men (no phase): no phase pill, no phase panel, no food tip
@@ -220,6 +222,7 @@ export function DevCalendarHarness() {
           hasFasted={false}
           comingUp={null}
           planIsToday={false}
+          firstName={null}
         />
       </section>
 

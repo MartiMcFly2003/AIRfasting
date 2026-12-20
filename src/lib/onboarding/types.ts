@@ -29,6 +29,11 @@ export type Goal =
  * maps this down to the OnboardingProfile contract once the wizard completes.
  */
 export interface OnboardingAnswers {
+  /**
+   * What to call them. Optional on purpose: the greeting leaves it out rather than falling
+   * back to a placeholder, so refusing to give one costs nothing.
+   */
+  firstName?: string;
   gender?: Gender;
   age?: number;
   cycleStatus?: CycleStatus;

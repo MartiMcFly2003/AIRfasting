@@ -52,6 +52,8 @@ export interface TodayScreenProps {
    * clocks sit either side of midnight.
    */
   planIsToday: boolean;
+  /** What to call them, or null. Null is the ordinary case and reads fine — see the greeting. */
+  firstName: string | null;
 }
 
 const MOON_LABELS: Record<MoonHighlightType, string> = {
@@ -257,6 +259,7 @@ export function TodayScreen({
   hasFasted,
   comingUp,
   planIsToday,
+  firstName,
 }: TodayScreenProps) {
   const { activeFast, elapsedMs } = useActiveFast(userId, initialActiveFast, serverNow);
   const hour = new Date().getHours();
@@ -284,7 +287,12 @@ export function TodayScreen({
             </span>
           )}
         </div>
-        <h1 className="mt-5 font-heading text-[2rem] leading-tight text-ink">{greeting(hour)}</h1>
+        {/* No name, no comma. "Good morning" is a complete greeting; "Good morning," with
+            nothing after it is a bug somebody can see, and a placeholder or an email address
+            in its place is worse than the plain line. */}
+        <h1 className="mt-5 font-heading text-[2rem] leading-tight text-ink">
+          {firstName ? `${greeting(hour)}, ${firstName}` : greeting(hour)}
+        </h1>
         <p className="mt-1 font-body text-[15px] text-ink-muted">{formatLongDay(new Date())}</p>
       </header>
 

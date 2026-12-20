@@ -55,7 +55,7 @@ export default async function TodayPage() {
   const { data: profile } = await supabase
     .from("user_profiles")
     .select(
-      `track, last_period_date, cycle_length, timezone, home_timezone, timezone_reverts_on, ${ACTIVE_FAST_COLUMNS}`,
+      `first_name, track, last_period_date, cycle_length, timezone, home_timezone, timezone_reverts_on, ${ACTIVE_FAST_COLUMNS}`,
     )
     .eq("user_id", user.id)
     .single();
@@ -168,6 +168,7 @@ export default async function TodayPage() {
         hasFasted={(logsResult.count ?? 0) > 0}
         comingUp={comingUp}
         planIsToday={nextPlan?.plannedDate === today}
+        firstName={profile.first_name ?? null}
       />
       <TabBar />
     </>

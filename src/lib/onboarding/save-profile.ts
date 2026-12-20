@@ -36,6 +36,9 @@ export async function saveOnboardingProfile(userId: string, answers: OnboardingA
   const timezone = answers.timezone ?? detectTimeZone();
   const { error } = await supabase.from("user_profiles").upsert({
     user_id: userId,
+    // Trimmed, and empty becomes null rather than an empty string, so the greeting has one
+    // thing to test rather than two.
+    first_name: answers.firstName?.trim() || null,
     gender: answers.gender ?? null,
     age: answers.age ?? null,
     plan_type: profile.planType,

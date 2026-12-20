@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { LogOutButton } from "@/components/auth/LogOutButton";
+import { NameSection } from "@/components/settings/NameSection";
 import { DeleteAccountSection } from "@/components/settings/DeleteAccountSection";
 import { NotificationPreferencesSection } from "@/components/settings/NotificationPreferencesSection";
 import { TimeZoneSection } from "@/components/settings/TimeZoneSection";
@@ -16,7 +17,7 @@ export default async function SettingsPage() {
   const { data: profile } = await supabase
     .from("user_profiles")
     .select(
-      "subscription_status, notifications_opt_in, marketing_opt_in, timezone, home_timezone, timezone_reverts_on, fast_reminder_24h_opt_in, fast_reminder_1h_opt_in",
+      "first_name, subscription_status, notifications_opt_in, marketing_opt_in, timezone, home_timezone, timezone_reverts_on, fast_reminder_24h_opt_in, fast_reminder_1h_opt_in",
     )
     .eq("user_id", user.id)
     .single();
@@ -27,6 +28,11 @@ export default async function SettingsPage() {
         <h1 className="font-heading text-2xl tracking-wide text-ivory">Account settings</h1>
         {profile && (
           <div className="mt-6">
+            <NameSection userId={user.id} initialFirstName={profile.first_name ?? null} />
+          </div>
+        )}
+        {profile && (
+          <div className="mt-6 border-t border-ivory/10 pt-6">
             <NotificationPreferencesSection
               userId={user.id}
               initialNotificationsOptIn={profile.notifications_opt_in ?? false}
