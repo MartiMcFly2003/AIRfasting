@@ -3,7 +3,7 @@
 Running list. Add to it as things come up; strike things off when she answers, and move the
 answer down to **Answered** so it doesn't get asked twice.
 
-Last updated: 15 December 2026. Launch: 20 January.
+Last updated: 20 December 2026. Launch: 20 January.
 
 ---
 
@@ -26,20 +26,19 @@ prep copy she wrote months ago: *"Tomorrow is a fasting day you've planned. Keep
 and easier to digest today. Hydrate well. Avoid heavy meals late at night."* If that's right
 for this rhythm too, nothing more is needed.
 
-### 2. The cycle food tips, marked up for men
+### 2. Food for the menopause and men pathways
 
-She asked to see the current four and said she'd mark what comes out for the men pathway. They
-are:
+Her phase text of 20 December covers Rise, Bloom, Radiate and Rest, and is live. It is keyed to
+cycle phases, which these two pathways do not have — they have day types instead. So three
+things are still missing, and nothing shows for either pathway until they arrive.
 
-- **Rise** — Oestrogen-supportive foods. Seed cycling: flaxseed + pumpkin seed. Lighter eating
-  around fasting days.
-- **Bloom** — Protein, minerals, high-fibre foods. Stable blood glucose. Gut support.
-- **Radiate** — Low-carb on fasting days. Medium carbs if energy drops.
-- **Rest** — Progesterone-supportive foods: root vegetables, seeds, complex carbs. No strict
-  restriction.
-
-Related: the no-cycle pathway currently shows **no** hormone or food guidance at all. Is
-silence right there, or does it need its own wording?
+- **The tips themselves**, one short panel line and one longer tip each, for **Prepare**,
+  **Deep-fast**, **Soft Landing** and **Nourish** days. Her own checklist promised these; the
+  text did not come with it.
+- **The food lists.** The four lists behind the daily rotation are per phase. Do these pathways
+  get their own lists, or do they draw from the same four, and if so on what cadence?
+- **Seed cycling.** It follows a cycle, and these people do not have one. Does it follow the
+  moon instead, or drop out entirely?
 
 ### 3. Images
 
@@ -116,6 +115,29 @@ built, the offer appears for **Monday, Friday, Saturday and Sunday — four days
 
 That's the honest consequence of a three-day block, but it may be more prompting than she
 pictured. Should it be narrower — only when the fast itself is on a weekend, say?
+
+### 9. On a long cycle, which phase absorbs the extra days?
+
+Confirmed on 20 December that the phases stretch with the cycle and the food advice per phase
+stays valid. The app does stretch them — but it stretches all four **in proportion**, and that
+is the bit worth her eye.
+
+The day ranges she wrote (Rise 1-10, Bloom 11-15, Radiate 16-19, Rest 20-28) are the 28-day
+reference. On a 35-day cycle the app scales every boundary by 35/28, giving Rise 1-13, Bloom
+14-19, Radiate 20-24, Rest 25-35.
+
+The textbook picture is that the luteal phase holds near-constant at about 12-14 days and the
+**follicular** phase takes up nearly all the variation. By that reading a 35-day cycle would
+put ovulation near day 21, not day 19, and Rest would start around day 23, not day 25.
+
+It matters because it decides which day somebody is told to come off fasting and start eating
+root veg and carbs. Two days early or late is a real difference to how the week feels.
+
+**The question:** on a long cycle, should Rise and Bloom take all the extra days and
+Radiate + Rest stay about 13 days, or is proportional stretching what she intends? Short
+cycles are the same question in reverse.
+
+---
 
 ## Decided here — only speak up if you disagree
 
