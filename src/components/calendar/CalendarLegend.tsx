@@ -6,7 +6,7 @@ import {
   StopIcon,
   WaterFastIcon,
 } from "./PhaseIcons";
-import { EkadashiSparkleIcon, FullMoonIcon, NewMoonIcon } from "./MoonIcons";
+import { EkadashiDotIcon, MoonDayDotIcon } from "./MoonDot";
 
 /**
  * What the symbols on the calendar mean.
@@ -91,32 +91,28 @@ const GROUPS: MarkerGroup[] = [
     markers: [
       // Drawn faint, exactly as an ordinary moon day is on the grid, so the brighter ringed
       // badge below reads as the difference it actually is rather than as a different symbol.
+      //
+      // New and full moon share one entry because the grid now draws them the same: hollow.
+      // The day still says which it is when you tap it, and to a screen reader.
       {
-        Icon: NewMoonIcon,
-        tone: "text-gold opacity-35",
+        Icon: MoonDayDotIcon,
+        tone: "text-gold opacity-50",
         badge: "",
-        glyph: "h-[21px] w-[21px]",
-        label: "New moon",
+        glyph: "h-[15px] w-[15px]",
+        label: "Moon day — new or full",
       },
       {
-        Icon: FullMoonIcon,
-        tone: "text-gold opacity-35",
+        Icon: EkadashiDotIcon,
+        tone: "text-gold opacity-50",
         badge: "",
-        glyph: "h-[21px] w-[21px]",
-        label: "Full moon",
-      },
-      {
-        Icon: EkadashiSparkleIcon,
-        tone: "text-gold opacity-35",
-        badge: "",
-        glyph: "h-[25px] w-[25px]",
+        glyph: "h-[15px] w-[15px]",
         label: "Ekadashi",
       },
       {
-        Icon: EkadashiSparkleIcon,
-        tone: "text-gold opacity-80",
+        Icon: EkadashiDotIcon,
+        tone: "text-gold",
         badge: "ring-1 ring-gold/50",
-        glyph: "h-[25px] w-[25px]",
+        glyph: "h-[15px] w-[15px]",
         label: "Brighter, with a ring: a moon day your rhythm allows — tap to plan a fast",
       },
     ],
@@ -165,11 +161,11 @@ export function MarkerLegend() {
           </div>
         ))}
       </div>
-      {/* The phase-start badge sits apart: it is the only marker that describes the days after
-          it rather than the day it is on, and it borrows whichever phase colour it begins. */}
+      {/* The phases sit apart: they are the only thing here that is not a mark on a day. There
+          used to be a badge for where one began; the colours do that now, so this says so. */}
       <p className="mt-3 border-t border-ink/5 pt-2.5 font-body text-[13px] leading-snug text-ink-muted">
-        A circled icon on a day&apos;s top-left corner marks where a new phase begins — its colour
-        is the phase it opens.
+        A phase begins wherever the colour changes. Warm days are the fast-friendly ones, cool
+        days the nourishing ones, and the lighter shade of each pair is the earlier phase.
       </p>
     </section>
   );

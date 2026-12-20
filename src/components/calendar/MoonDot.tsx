@@ -1,3 +1,4 @@
+import type { SVGProps } from "react";
 import type { MoonHighlightType } from "@/lib/calendar";
 
 /**
@@ -24,5 +25,28 @@ export function MoonDot({ type, dim }: { type: MoonHighlightType; dim: boolean }
         type === "ekadashi" ? "bg-gold" : "border border-gold"
       } ${dim ? "opacity-50" : ""}`}
     />
+  );
+}
+
+/**
+ * The same two marks, as icons, for the legend.
+ *
+ * The legend draws every mark larger than the grid does — a key has to be more legible than the
+ * thing it explains — and its entries are icon components, so these exist rather than scaling
+ * the dot above. Filled and hollow must stay in step with MoonDot: change one, change both.
+ */
+export function MoonDayDotIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" {...props}>
+      <circle cx="8" cy="8" r="5" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
+  );
+}
+
+export function EkadashiDotIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" {...props}>
+      <circle cx="8" cy="8" r="5" fill="currentColor" />
+    </svg>
   );
 }

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { MonthCalendar } from "@/components/calendar/MonthCalendar";
+import { MarkerLegend } from "@/components/calendar/CalendarLegend";
+import { MonthCalendar, PhaseLegend } from "@/components/calendar/MonthCalendar";
 import { ChangeRhythmDialog } from "@/components/calendar/ChangeRhythmDialog";
 import { PlanFastDialog } from "@/components/calendar/FastPlanDialogs";
 import { PHASE_LABELS } from "@/components/calendar/MonthCalendar";
@@ -121,6 +122,12 @@ export function DevCalendarHarness() {
         }}
         tier="premium"
       />
+
+      {/* The real calendar draws these under the month; the harness renders MonthCalendar on
+          its own, so without them a change to a marker could be checked here while the key
+          explaining it quietly went stale. */}
+      <PhaseLegend />
+      <MarkerLegend />
 
       <h2 className="font-accent text-sm uppercase tracking-[0.2em] text-silver">
         Weekly rhythm — nothing planned
