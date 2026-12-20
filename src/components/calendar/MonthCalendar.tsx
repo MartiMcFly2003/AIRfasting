@@ -1,5 +1,6 @@
 "use client";
 
+import { MoonDot } from "./MoonDot";
 import { useEffect, useMemo, useState } from "react";
 import {
   daysBetween,
@@ -34,13 +35,10 @@ import {
   StopIcon,
   WaterFastIcon,
 } from "./PhaseIcons";
-import { EkadashiSparkleIcon, FullMoonIcon, NewMoonIcon } from "./MoonIcons";
 
-const MOON_HIGHLIGHT_ICONS: Record<MoonHighlightType, (props: React.SVGProps<SVGSVGElement>) => React.JSX.Element> = {
-  new_moon: NewMoonIcon,
-  full_moon: FullMoonIcon,
-  ekadashi: EkadashiSparkleIcon,
-};
+/* The drawn moon glyphs are no longer used here — the month shows dots. They stay in
+ * MoonIcons.tsx for Sacred, where the lunar month is the subject and a sparkle earns its
+ * space. */
 
 const MOON_HIGHLIGHT_LABELS: Record<MoonHighlightType, string> = {
   new_moon: "New Moon",
@@ -49,6 +47,7 @@ const MOON_HIGHLIGHT_LABELS: Record<MoonHighlightType, string> = {
 };
 
 const WEEKDAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
 
 /**
  * How a day cell is painted, by phase.
@@ -310,7 +309,7 @@ export function MonthCalendar({
             daysSincePeriodStart % cycleLength === 0;
           const isNextForecastedPeriodStart = isForecastedPeriodStart && daysSincePeriodStart === cycleLength;
           const moonHighlight = moonHighlights?.[day.date];
-          const MoonIcon = moonHighlight ? MOON_HIGHLIGHT_ICONS[moonHighlight] : null;
+
 
           const existingPlan = fastPlanByDate.get(day.date);
           const refeedInfo = !existingPlan ? refeedDays?.[day.date] : undefined;
@@ -423,8 +422,8 @@ export function MonthCalendar({
                   where the colour changes, and with two families of two that change is visible
                   down the whole column. A glyph repeating it was one more thing to learn for
                   information already on the screen. */}
-              {MoonIcon && moonHighlight && (
-                <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
+              {moonHighlight && (
+                <span className="pointer-events-none absolute inset-0 flex items-end justify-center pb-[3px]">
                   {planSuggestedMoonFast ? (
                     <button
                       type="button"
@@ -434,29 +433,23 @@ export function MonthCalendar({
                         planSuggestedMoonFast();
                       }}
                       aria-label={`${moonSuggestionName(suggestedMoonFast!)} — a suggested fast day on ${day.date}. Plan a fast.`}
-                      className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                      className="group pointer-events-auto flex h-full w-full items-end justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
                     >
                       {/* Brighter where the day is being offered, so "the moon is here" and
                           "the moon is here and today suits it" are not the same mark. */}
-                      <MoonIcon
-                        className={`text-gold opacity-80 ${moonHighlight === "ekadashi" ? "h-11 w-11" : "h-9 w-9"}`}
-                      />
+                      <MoonDot type={moonHighlight} dim={false} />
                     </button>
                   ) : onMoonHighlightClick ? (
                     <button
                       type="button"
                       onClick={() => onMoonHighlightClick(day.date, moonHighlight)}
                       aria-label={`${MOON_HIGHLIGHT_LABELS[moonHighlight]} on ${day.date} — more info`}
-                      className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                      className="group pointer-events-auto flex h-full w-full items-end justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
                     >
-                      <MoonIcon
-                        className={`text-gold opacity-35 ${moonHighlight === "ekadashi" ? "h-11 w-11" : "h-9 w-9"}`}
-                      />
+                      <MoonDot type={moonHighlight} dim />
                     </button>
                   ) : (
-                    <MoonIcon
-                      className={`text-gold ${suggestedMoonFast ? "opacity-80" : "opacity-35"} ${moonHighlight === "ekadashi" ? "h-11 w-11" : "h-9 w-9"}`}
-                    />
+                    <MoonDot type={moonHighlight} dim={!suggestedMoonFast} />
                   )}
                 </span>
               )}
@@ -470,7 +463,7 @@ export function MonthCalendar({
                   Full Moon on 16 and the day after the New Moon on 1 — a glyph day and a
                   day-after day cannot coincide, so this and the glyph button never compete for
                   the same 44px. */}
-              {planSuggestedMoonFast && !MoonIcon && (
+              {planSuggestedMoonFast && !moonHighlight && (
                 <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
                   <button
                     type="button"

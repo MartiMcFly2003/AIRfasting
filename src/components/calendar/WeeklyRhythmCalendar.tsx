@@ -1,5 +1,6 @@
 "use client";
 
+import { MoonDot } from "./MoonDot";
 import {
   deepFastingWeekdaysInWeek,
   getWeeklyDayLabel,
@@ -13,15 +14,9 @@ import type { FastOccupiedInfo, RefeedDayInfo } from "@/lib/calendar/refeed";
 import { earliestNextStartOn, runsPastMorning } from "@/lib/calendar/refeed";
 import { suggestedDeepFastDay } from "@/lib/calendar/moon-suggestions";
 import { FAST_MARKER_STYLE } from "./MonthCalendar";
-import { EkadashiSparkleIcon, FullMoonIcon, NewMoonIcon } from "./MoonIcons";
 import { StopIcon } from "./PhaseIcons";
 import { MARKER_DOT_INTERACTIVE, markerDotClass, markerHitClass } from "./markerHit";
 
-const MOON_HIGHLIGHT_ICONS: Record<MoonHighlightType, (props: React.SVGProps<SVGSVGElement>) => React.JSX.Element> = {
-  new_moon: NewMoonIcon,
-  full_moon: FullMoonIcon,
-  ekadashi: EkadashiSparkleIcon,
-};
 const MOON_HIGHLIGHT_LABELS: Record<MoonHighlightType, string> = {
   new_moon: "New Moon",
   full_moon: "Full Moon",
@@ -233,7 +228,7 @@ export function WeeklyRhythmCalendar({
           const isToday = date === todayISO;
           const dayNumber = Number(date.slice(8, 10));
           const moonHighlight = moonHighlights?.[date];
-          const MoonIcon = moonHighlight ? MOON_HIGHLIGHT_ICONS[moonHighlight] : null;
+
 
           // Where this week's deep fast is proposed: on the moon date itself, or within two
           // days of one. Only while the week has not chosen yet and the day is free — once a
@@ -270,8 +265,8 @@ export function WeeklyRhythmCalendar({
                   </span>
                 )
               )}
-              {MoonIcon && moonHighlight && (
-                <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
+              {moonHighlight && (
+                <span className="pointer-events-none absolute inset-0 flex items-end justify-center pb-[3px]">
                   {/* The glyph is a 44px button over a 43.9px cell, so it covers the whole
                       thing and stops the click reaching the cell — which meant a moon day was
                       the one day of the week that could not be made the deep-fast day, the
@@ -285,11 +280,9 @@ export function WeeklyRhythmCalendar({
                         handleCellBodyClick(date, dayLabel, existingPlan);
                       }}
                       aria-label={`${MOON_HIGHLIGHT_LABELS[moonHighlight]} on ${date} — suggested for this week's deep fast. Choose this day.`}
-                      className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                      className="group pointer-events-auto flex h-full w-full items-end justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
                     >
-                      <MoonIcon
-                        className={`text-gold opacity-80 ${moonHighlight === "ekadashi" ? "h-11 w-11" : "h-9 w-9"}`}
-                      />
+                      <MoonDot type={moonHighlight} dim={false} />
                     </button>
                   ) : onMoonHighlightClick ? (
                     <button
@@ -299,16 +292,12 @@ export function WeeklyRhythmCalendar({
                         onMoonHighlightClick(date, moonHighlight);
                       }}
                       aria-label={`${MOON_HIGHLIGHT_LABELS[moonHighlight]} on ${date} — more info`}
-                      className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                      className="group pointer-events-auto flex h-full w-full items-end justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
                     >
-                      <MoonIcon
-                        className={`text-gold opacity-35 ${moonHighlight === "ekadashi" ? "h-11 w-11" : "h-9 w-9"}`}
-                      />
+                      <MoonDot type={moonHighlight} dim />
                     </button>
                   ) : (
-                    <MoonIcon
-                      className={`text-gold opacity-35 ${moonHighlight === "ekadashi" ? "h-11 w-11" : "h-9 w-9"}`}
-                    />
+                    <MoonDot type={moonHighlight} dim />
                   )}
                 </span>
               )}
