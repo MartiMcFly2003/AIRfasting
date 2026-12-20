@@ -1,9 +1,10 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { PHASE_LABELS } from "@/components/calendar/MonthCalendar";
-import type { PhaseBlockName } from "@/lib/calendar";
+import type { MoonHighlightType, PhaseBlockName } from "@/lib/calendar";
 import { fastTypeLabelLower, fastTypeWord, type FastPlan } from "@/lib/calendar/fast-plans";
 import { useActiveFast, type ActiveFast } from "@/lib/calendar/use-active-fast";
 import { haloButtonClass, haloButtonStyle } from "./haloButton";
@@ -35,20 +36,30 @@ export interface TodayScreenProps {
   nextPlan: FastPlan | null;
   /** True once they have completed at least one fast; stats stay hidden until then. */
   hasFasted: boolean;
+  /**
+   * The next sacred date ahead of today, whatever track they are on.
+   *
+   * It sits on this screen as well as in the calendar because it is the one piece of the
+   * lunar month that changes what somebody might do tomorrow — and a date you only meet by
+   * opening a calendar is a date you meet too late.
+   */
+  comingUp: { date: string; type: MoonHighlightType } | null;
+  /**
+   * Whether `nextPlan` falls on today.
+   *
+   * Decided on the server, where "today" is resolved once against their zone. Working it out
+   * in the browser would mean the first paint and the server disagreeing whenever the two
+   * clocks sit either side of midnight.
+   */
+  planIsToday: boolean;
 }
 
-const PHASE_TEXT: Record<PhaseBlockName, string> = {
-  inhale: "text-phase-inhale",
-  bloom: "text-phase-bloom",
-  radiate: "text-phase-radiate",
-  exhale: "text-phase-exhale",
+const MOON_LABELS: Record<MoonHighlightType, string> = {
+  new_moon: "New Moon",
+  full_moon: "Full Moon",
+  ekadashi: "Ekadashi",
 };
-const PHASE_DOT: Record<PhaseBlockName, string> = {
-  inhale: "bg-phase-inhale",
-  bloom: "bg-phase-bloom",
-  radiate: "bg-phase-radiate",
-  exhale: "bg-phase-exhale",
-};
+
 /** One line on what the phase is for. Fasting guidance comes from fastingPossible, not here. */
 const PHASE_INTENT: Record<PhaseBlockName, string> = {
   inhale: "Energy is returning. A good window to fast.",
@@ -61,6 +72,11 @@ function greeting(hour: number): string {
   if (hour < 12) return "Good morning";
   if (hour < 18) return "Good afternoon";
   return "Good evening";
+}
+
+/** "Friday, 9 October" — the line under the greeting, which is read once and wants words. */
+function formatLongDay(date: Date): string {
+  return date.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
 }
 
 function formatDay(isoDate: string): string {
@@ -90,14 +106,9 @@ function Ring({ children, progress }: { children: React.ReactNode; progress: num
   const circumference = 2 * Math.PI * r;
   return (
     <div className="relative h-[184px] w-[184px]">
-      <div
-        aria-hidden="true"
-        className="absolute -inset-6 rounded-full"
-        style={{
-          background:
-            "radial-gradient(circle at 50% 30%, var(--color-halo-core) 0%, color-mix(in srgb, var(--color-halo-glow) 90%, transparent) 26%, color-mix(in srgb, var(--color-halo-mid) 45%, transparent) 46%, color-mix(in srgb, var(--color-halo-rim) 20%, transparent) 60%, transparent 72%)",
-        }}
-      />
+      {/* The ring drew its own radial glow until the photograph went behind it. Two halos, one
+          painted and one photographed, read as a smudge rather than as light — the picture has a
+          real one, so this one goes. */}
       <svg viewBox="0 0 184 184" className="relative h-full w-full" aria-hidden="true">
         <defs>
           <linearGradient id="airRing" x1="0" y1="0" x2="1" y2="1">
@@ -207,6 +218,36 @@ function Rituals() {
   );
 }
 
+/** One tappable line: a small label, the thing itself, and a chevron that says it opens. */
+function Row({
+  eyebrow,
+  href,
+  footnote,
+  children,
+}: {
+  eyebrow: string;
+  href: string;
+  footnote?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Link href={href} className="flex items-center justify-between gap-4 py-3.5 text-left">
+      <span>
+        <span className="block font-accent text-[11px] uppercase tracking-[0.14em] text-ink-faint">
+          {eyebrow}
+        </span>
+        <span className="mt-1.5 block font-body text-[15px] leading-relaxed text-ink">{children}</span>
+        {footnote && (
+          <span className="mt-1 block font-body text-xs text-ink-faint">{footnote}</span>
+        )}
+      </span>
+      <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 shrink-0 text-ink-faint">
+        <path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </Link>
+  );
+}
+
 export function TodayScreen({
   userId,
   initialActiveFast,
@@ -214,6 +255,8 @@ export function TodayScreen({
   cyclePhase,
   nextPlan,
   hasFasted,
+  comingUp,
+  planIsToday,
 }: TodayScreenProps) {
   const { activeFast, elapsedMs } = useActiveFast(userId, initialActiveFast, serverNow);
   const hour = new Date().getHours();
@@ -221,33 +264,43 @@ export function TodayScreen({
   const goalHours = activeFast && nextPlan?.plannedHours ? Number(nextPlan.plannedHours) : 16;
   const progress = activeFast ? elapsedMs / (goalHours * 3600_000) : null;
   const { h, m, s } = elapsedParts(elapsedMs);
+  // A nourish day only overrides the ring when nothing is actually running: somebody who
+  // started a fast anyway is shown their fast, not a word telling them they are not doing it.
+  const isNourishDay = !activeFast && cyclePhase != null && !cyclePhase.fastingPossible;
 
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-6 px-5 pb-28 pt-7">
-      <header className="flex items-start justify-between gap-3">
-        <div>
-          <p className="font-body text-base text-ink-muted">{greeting(hour)}</p>
-          <h1 className="font-heading text-[26px] tracking-[0.12em] text-ink">Today</h1>
-        </div>
-        <Link
-          href="/calendar"
-          className={`flex min-h-[44px] items-center gap-2 rounded-full border border-line bg-surface px-3.5 ${
-            cyclePhase ? PHASE_TEXT[cyclePhase.block] : "text-ink-muted"
-          }`}
-        >
+      {/* The wordmark and where you are, on one line — the same pair the Rhythm header opens
+          with, so the two screens read as one app rather than two. The phase is a label here
+          rather than a link: Rhythm is a tap away in the bar below, and a header that is also a
+          button invites a tap that leads somewhere you did not ask to go. */}
+      <header>
+        <div className="flex items-baseline justify-between gap-3">
+          <span className="font-accent text-[11px] tracking-[0.3em] text-ink">AIR</span>
           {cyclePhase && (
-            <span className={`h-2.5 w-2.5 rounded-full ${PHASE_DOT[cyclePhase.block]}`} aria-hidden="true" />
+            <span className="font-accent text-[11px] tracking-[0.2em] text-ink-muted">
+              {PHASE_LABELS[cyclePhase.block].toUpperCase()} · DAY {cyclePhase.cycleDay} ·{" "}
+              {cyclePhase.fastingPossible ? "FAST" : "NOURISH"}
+            </span>
           )}
-          <span className="font-accent text-sm font-medium">
-            {cyclePhase ? `${PHASE_LABELS[cyclePhase.block]} · Day ${cyclePhase.cycleDay}` : "Calendar"}
-          </span>
-        </Link>
+        </div>
+        <h1 className="mt-5 font-heading text-[2rem] leading-tight text-ink">{greeting(hour)}</h1>
+        <p className="mt-1 font-body text-[15px] text-ink-muted">{formatLongDay(new Date())}</p>
       </header>
 
-      <section
-        className="flex flex-col items-center gap-3.5 rounded-[30px] border border-line bg-surface px-5 py-6"
-        style={{ boxShadow: "0 16px 40px color-mix(in srgb, var(--color-halo-deep) 16%, transparent)" }}
-      >
+      {/* The halo sits behind the ring rather than beside it, so the ring on the screen and the
+          ring in the picture are the same object. The photo is cropped to its waterline, which
+          is what gives the section a bottom edge without a border drawn across it. */}
+      <section className="relative flex flex-col items-center gap-3.5 overflow-hidden rounded-[30px] border border-line px-5 py-7">
+        <Image
+          src="/home-hero-wide.jpg"
+          alt=""
+          fill
+          priority
+          sizes="(min-width: 640px) 576px, 100vw"
+          className="object-cover object-[center_42%]"
+        />
+        <div className="relative flex w-full flex-col items-center gap-3.5">
         <Ring progress={progress}>
           {activeFast ? (
             <>
@@ -262,16 +315,32 @@ export function TodayScreen({
               </span>
             </>
           ) : (
+            /* The big word names what the day IS, not what it lacks. "No fast planned" told
+               somebody on a rest day that they had failed to do something, when the day was
+               never for fasting — Nourish is the instruction, and it is the whole point of a
+               cycle-aware app that it can say so. */
             <>
-              <span className="font-accent text-xs uppercase tracking-[0.2em] text-ink-faint">
-                {nextPlan ? "Ready" : "No fast planned"}
+              <span className="font-heading text-[34px] leading-none text-ink">
+                {isNourishDay
+                  ? "Nourish"
+                  : nextPlan?.plannedHours
+                    ? `${Number(nextPlan.plannedHours)}h`
+                    : "—"}
               </span>
-              <span className="font-heading text-[36px] leading-none text-ink">
-                {nextPlan?.plannedHours ? `${Number(nextPlan.plannedHours)}h` : "—"}
+              <span className="font-accent text-[11px] uppercase tracking-[0.2em] text-ink-faint">
+                {isNourishDay
+                  ? "No fast today"
+                  : planIsToday
+                    ? "Fast day"
+                    : nextPlan
+                      ? "Ready"
+                      : "No fast planned"}
               </span>
-              <span className="font-body text-sm text-ink-muted">
-                {nextPlan ? fastTypeLabelLower(nextPlan.fastType) : "plan one when you're ready"}
-              </span>
+              {!isNourishDay && nextPlan && (
+                <span className="font-body text-sm text-ink-muted">
+                  {fastTypeLabelLower(nextPlan.fastType)}
+                </span>
+              )}
             </>
           )}
         </Ring>
@@ -281,18 +350,19 @@ export function TodayScreen({
           className={haloButtonClass}
           style={haloButtonStyle}
         >
-          {activeFast ? "Enter the fast" : nextPlan ? "Go to your plan" : "Plan a fast"}
+          {activeFast ? "Enter the fast" : nextPlan ? "Get on AIR" : "Plan a fast"}
         </Link>
 
-        {!activeFast && nextPlan && (
-          <p className="font-body text-sm text-ink-muted">
-            Next planned:{" "}
-            <span className="font-medium text-ink">
-              {formatDay(nextPlan.plannedDate)}
-              {nextPlan.plannedHours ? ` · ${Number(nextPlan.plannedHours)}h ${fastTypeWord(nextPlan.fastType)}` : ""}
-            </span>
-          </p>
-        )}
+          {!activeFast && nextPlan && (
+            <p className="rounded-full bg-surface/70 px-3.5 py-1 font-body text-sm text-ink-muted backdrop-blur-sm">
+              Next planned:{" "}
+              <span className="font-medium text-ink">
+                {formatDay(nextPlan.plannedDate)}
+                {nextPlan.plannedHours ? ` · ${Number(nextPlan.plannedHours)}h ${fastTypeWord(nextPlan.fastType)}` : ""}
+              </span>
+            </p>
+          )}
+        </div>
       </section>
 
       <Rituals />
@@ -300,19 +370,32 @@ export function TodayScreen({
       {/* No phase, no panel. The weekly-rhythm tracks need their own three tips — deep-fast,
           support and nourish — which Divya is writing; until they exist, showing nothing beats
           showing a cycle's guidance to someone who hasn't got one. */}
-      {cyclePhase && (
-        <section className="rounded-[22px] border border-line bg-surface p-4">
-          <h2 className={`font-accent text-xs font-semibold uppercase tracking-[0.2em] ${PHASE_TEXT[cyclePhase.block]}`}>
-            {PHASE_LABELS[cyclePhase.block]} ·{" "}
-            {cyclePhase.fastingPossible ? "fasting supported" : "nourish day"}
-          </h2>
-          <p className="mt-2.5 font-body text-base leading-relaxed text-ink">
-            {PHASE_INTENT[cyclePhase.block]}
-          </p>
-          {cyclePhase.foodGuidance && (
-            <p className="mt-2.5 font-body text-base leading-relaxed text-ink-muted">
-              {cyclePhase.foodGuidance}
-            </p>
+      {/* Two rows rather than one panel. They answer different questions — what is coming, and
+          what to eat — and a single card headed with the phase name made both look like
+          footnotes to the phase rather than the things somebody opened the app for. */}
+      {(comingUp || cyclePhase) && (
+        <section className="divide-y divide-line rounded-[22px] border border-line bg-surface px-4">
+          {comingUp && (
+            <Row eyebrow="Coming up" href="/calendar">
+              <span className="flex items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className={`h-[7px] w-[7px] shrink-0 rounded-full ${
+                    comingUp.type === "ekadashi" ? "bg-gold" : "border border-gold"
+                  }`}
+                />
+                {MOON_LABELS[comingUp.type]} · {formatDay(comingUp.date)}
+              </span>
+            </Row>
+          )}
+          {cyclePhase && (
+            <Row
+              eyebrow="Today&rsquo;s nourishment"
+              href="/calendar"
+              footnote={cyclePhase.foodGuidance ? "Tap to see what else to eat today" : undefined}
+            >
+              {cyclePhase.foodGuidance ?? PHASE_INTENT[cyclePhase.block]}
+            </Row>
           )}
         </section>
       )}

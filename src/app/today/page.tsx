@@ -9,7 +9,7 @@ import {
   type Track,
 } from "@/lib/calendar";
 import type { FastPlan } from "@/lib/calendar/fast-plans";
-import { getMoonAnchorsForRange } from "@/lib/calendar/moon-highlights";
+import { getMoonAnchorsForRange, getMoonHighlightsForRange } from "@/lib/calendar/moon-highlights";
 import { FALLBACK_LOCATION, locationForTimeZone } from "@/lib/calendar/zone-location";
 import { effectiveTimeZone } from "@/lib/timezone-preference";
 import {
@@ -96,19 +96,38 @@ export default async function TodayPage() {
   // contain the New Moon that began it, forward far enough to contain the Full Moon that turns
   // it. The location comes from their confirmed zone, the same way the calendar resolves it, so
   // this screen and that one agree about which day a moon fell on.
+  // The zone is resolved for everyone now, not just the moon-sync tracks. Sacred dates are
+  // sacred whatever rhythm you follow, and the Coming Up row needs a sunrise to hang them on —
+  // the same one the calendar uses, so the two screens never disagree about which day a moon
+  // fell on.
+  const zone = effectiveTimeZone(
+    {
+      timezone: profile.timezone,
+      homeTimezone: profile.home_timezone,
+      revertsOn: profile.timezone_reverts_on,
+    },
+    new Date(),
+  );
+  const { lat, lon } = locationForTimeZone(zone) ?? FALLBACK_LOCATION;
+
   let moonAnchors: MoonAnchors | undefined;
   if (banded && track !== "menstrual") {
-    const zone = effectiveTimeZone(
-      {
-        timezone: profile.timezone,
-        homeTimezone: profile.home_timezone,
-        revertsOn: profile.timezone_reverts_on,
-      },
-      new Date(),
-    );
-    const { lat, lon } = locationForTimeZone(zone) ?? FALLBACK_LOCATION;
     moonAnchors = await getMoonAnchorsForRange(addDays(today, -45), addDays(today, 45), lat, lon);
   }
+
+  // The next sacred date, looking a lunation and a half ahead so there is always one to show.
+  const upcomingMoons = await getMoonHighlightsForRange(
+    addDays(today, 1),
+    addDays(today, 45),
+    lat,
+    lon,
+  );
+  const nextMoonDate = (Object.keys(upcomingMoons) as (keyof typeof upcomingMoons)[])
+    .sort()
+    .at(0);
+  const comingUp = nextMoonDate
+    ? { date: nextMoonDate as string, type: upcomingMoons[nextMoonDate]! }
+    : null;
 
   const phaseInfo = banded
     ? getPhaseDayInfo(
@@ -147,6 +166,8 @@ export default async function TodayPage() {
         cyclePhase={cyclePhase}
         nextPlan={nextPlan}
         hasFasted={(logsResult.count ?? 0) > 0}
+        comingUp={comingUp}
+        planIsToday={nextPlan?.plannedDate === today}
       />
       <TabBar />
     </>

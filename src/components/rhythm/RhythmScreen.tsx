@@ -13,7 +13,7 @@ import {
   type MoonHighlightType,
   type PhaseBlockName,
 } from "@/lib/calendar";
-import { AppTabBar } from "./AppTabBar";
+import { TabBar } from "@/components/shell/TabBar";
 import { PhaseRibbon, type RibbonSegment } from "./PhaseRibbon";
 import { RhythmGrid, RhythmLegend, type RhythmDay } from "./RhythmGrid";
 import { RhythmHeader, RhythmTabs } from "./RhythmHeader";
@@ -124,7 +124,7 @@ export function RhythmScreen({
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-ground">
       <RhythmHeader monthLabel={monthLabel} title="Your rhythm" standfirst={standfirst} />
 
-      <main className="flex-1 px-6 pt-5 pb-8">
+      <main className="flex-1 px-6 pt-5 pb-28">
         <RhythmTabs
           tabs={[
             { id: "rhythm", label: "My rhythm" },
@@ -165,7 +165,7 @@ export function RhythmScreen({
         )}
       </main>
 
-      <AppTabBar active="rhythm" />
+      <TabBar />
     </div>
   );
 }

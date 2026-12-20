@@ -187,6 +187,26 @@ export function DevCalendarHarness() {
           }}
           nextPlan={null}
           hasFasted={false}
+          comingUp={{ date: "2026-12-22", type: "ekadashi" }}
+          planIsToday={false}
+        />
+        <h2 className="mt-4 font-accent text-xs uppercase tracking-wider text-silver">
+          Today — nourish day: the ring names the day rather than the missing fast
+        </h2>
+        <TodayScreen
+          userId="dev-harness"
+          initialActiveFast={null}
+          serverNow={Date.UTC(2026, 11, 9, 9, 0, 0)}
+          cyclePhase={{
+            block: "exhale",
+            cycleDay: 24,
+            fastingPossible: false,
+            foodGuidance: "Root veg, lentils, complex carbs, protein. Sesame + sunflower seeds.",
+          }}
+          nextPlan={null}
+          hasFasted={false}
+          comingUp={{ date: "2026-12-22", type: "full_moon" }}
+          planIsToday={false}
         />
         <h2 className="mt-4 font-accent text-xs uppercase tracking-wider text-silver">
           Today — weekly rhythm / men (no phase): no phase pill, no phase panel, no food tip
@@ -198,6 +218,8 @@ export function DevCalendarHarness() {
           cyclePhase={null}
           nextPlan={null}
           hasFasted={false}
+          comingUp={null}
+          planIsToday={false}
         />
       </section>
 

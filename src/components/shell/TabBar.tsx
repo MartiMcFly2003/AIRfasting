@@ -40,9 +40,10 @@ function Icon({ name, active }: { name: string; active: boolean }) {
     );
   if (name === "Rhythm")
     return (
+      // A crescent, not a calendar grid. The tab leads to a cycle, and a grid of squares is
+      // the thing this redesign is getting away from.
       <svg {...common}>
-        <rect x="3.3" y="4.9" width="17.4" height="15.8" rx="2.6" />
-        <path d="M3.3 9.6h17.4M8 2.9v3.5M16 2.9v3.5" />
+        <path d="M19 14.8A8 8 0 1 1 9.2 5a6.3 6.3 0 0 0 9.8 9.8Z" />
       </svg>
     );
   if (name === "Coach")
@@ -94,7 +95,7 @@ export function TabBar() {
                 <Link
                   href={tab.href}
                   aria-current={active ? "page" : undefined}
-                  className={`${shared} ${active ? "text-gold" : "text-ink-faint hover:text-ink-muted"}`}
+                  className={`${shared} ${active ? "text-ink" : "text-ink-faint hover:text-ink-muted"}`}
                 >
                   {body}
                 </Link>

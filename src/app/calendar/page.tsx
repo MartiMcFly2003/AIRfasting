@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { ManageSubscriptionLink } from "@/components/billing/ManageSubscriptionLink";
 import { PaymentIssueBanner } from "@/components/billing/PaymentIssueBanner";
 import { CalendarTrackManager } from "@/components/calendar/CalendarTrackManager";
-import { AppTabBar } from "@/components/rhythm/AppTabBar";
+import { TabBar } from "@/components/shell/TabBar";
 import { RhythmHeader } from "@/components/rhythm/RhythmHeader";
 import { MonthNav } from "@/components/calendar/MonthNav";
 import { TimeZoneConfirmDialog } from "@/components/calendar/TimeZoneConfirmDialog";
@@ -241,7 +241,7 @@ export default async function CalendarPage({ searchParams }: CalendarPageProps) 
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-ground">
       <RhythmHeader monthLabel={monthLabel.toUpperCase()} title="Your rhythm" standfirst={standfirst} />
 
-      <main className="flex flex-1 flex-col items-center gap-8 px-6 pt-5 pb-8">
+      <main className="flex flex-1 flex-col items-center gap-8 px-6 pt-5 pb-28">
         {showPaymentIssue && (
           <PaymentIssueBanner
             frozen={profile.dunning_frozen_at != null}
@@ -298,7 +298,7 @@ export default async function CalendarPage({ searchParams }: CalendarPageProps) 
         {tier === "premium" && <ManageSubscriptionLink />}
       </main>
 
-      <AppTabBar active="rhythm" />
+      <TabBar />
     </div>
   );
 }
