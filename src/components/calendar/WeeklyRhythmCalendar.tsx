@@ -38,12 +38,13 @@ const WEEKDAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
  *  than Protocols 1/2's phase washes too, since a single quiet tint read as barely-there. */
 const DAY_STYLES: Record<
   WeeklyDayLabel,
-  { bg: string; todayBg: string; border: string; text: string; solidBg: string; glow: string; label: string }
+  { bg: string; todayBg: string; border: string; ring: string; text: string; solidBg: string; glow: string; label: string }
 > = {
   fasting: {
     bg: "bg-gold-soft/15",
     todayBg: "bg-gold-soft/22",
     border: "border-gold",
+    ring: "ring-gold",
     text: "text-gold",
     solidBg: "bg-gold",
     glow: "shadow-[0_0_10px_var(--color-gold-soft)]",
@@ -57,6 +58,7 @@ const DAY_STYLES: Record<
     bg: "bg-sea-soft/12",
     todayBg: "bg-sea-soft/22",
     border: "border-sea-soft",
+    ring: "ring-sea-soft",
     text: "text-ink-muted",
     solidBg: "bg-sea-soft",
     glow: "shadow-[0_0_10px_var(--color-sea-soft)]",
@@ -66,6 +68,7 @@ const DAY_STYLES: Record<
     bg: "bg-sea-soft/25",
     todayBg: "bg-sea-soft/40",
     border: "border-sea",
+    ring: "ring-sea",
     text: "text-sea",
     solidBg: "bg-action",
     glow: "shadow-[0_0_10px_var(--color-sea-soft)]",
@@ -75,6 +78,7 @@ const DAY_STYLES: Record<
     bg: "bg-ink/12",
     todayBg: "bg-ink/22",
     border: "border-ink-muted",
+    ring: "ring-ink-muted",
     text: "text-ink",
     solidBg: "bg-ink-muted",
     glow: "shadow-[0_0_10px_var(--color-ink-muted)]",
@@ -84,6 +88,7 @@ const DAY_STYLES: Record<
     bg: "bg-ink/5",
     todayBg: "bg-ink/16",
     border: "border-ink/10",
+    ring: "ring-ink/25",
     text: "text-ink-muted",
     solidBg: "bg-ink/40",
     glow: "shadow-[0_0_10px_theme(colors.ink/40%)]",
@@ -242,7 +247,7 @@ export function WeeklyRhythmCalendar({
             <div
               key={date}
               onClick={() => handleCellBodyClick(date, dayLabel, existingPlan)}
-              className={`relative aspect-square cursor-pointer rounded-xl border-t-2 ${isToday ? style.todayBg : style.bg} ${style.border} flex items-center justify-center transition-colors ${
+              className={`relative aspect-square cursor-pointer rounded-full ${isToday ? `${style.todayBg} ring-[1.5px] ring-inset ${style.ring}` : style.bg} flex items-center justify-center transition-colors ${
                 suggestedDeepFast ? "ring-1 ring-inset ring-gold/50" : ""
               }`}
             >

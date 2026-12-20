@@ -70,12 +70,13 @@ const WEEKDAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
  */
 const BLOCK_STYLES: Record<
   PhaseBlockName,
-  { bg: string; todayBg: string; border: string; text: string; solidBg: string; glow: string }
+  { bg: string; todayBg: string; border: string; ring: string; text: string; solidBg: string; glow: string }
 > = {
   inhale: {
     bg: "bg-day-rise",
     todayBg: "bg-surface",
     border: "border-gold",
+    ring: "ring-gold",
     text: "text-gold",
     solidBg: "bg-day-rise",
     glow: "shadow-[0_0_10px_var(--color-gold)]",
@@ -84,6 +85,7 @@ const BLOCK_STYLES: Record<
     bg: "bg-day-bloom",
     todayBg: "bg-surface",
     border: "border-sea",
+    ring: "ring-sea",
     text: "text-sea",
     solidBg: "bg-day-bloom",
     glow: "shadow-[0_0_10px_var(--color-sea)]",
@@ -92,6 +94,7 @@ const BLOCK_STYLES: Record<
     bg: "bg-day-radiate",
     todayBg: "bg-surface",
     border: "border-gold",
+    ring: "ring-gold",
     text: "text-gold",
     solidBg: "bg-day-radiate",
     glow: "shadow-[0_0_10px_var(--color-gold)]",
@@ -100,6 +103,7 @@ const BLOCK_STYLES: Record<
     bg: "bg-day-rest",
     todayBg: "bg-surface",
     border: "border-sea",
+    ring: "ring-sea",
     text: "text-sea",
     solidBg: "bg-day-rest",
     glow: "shadow-[0_0_10px_var(--color-sea)]",
@@ -410,7 +414,14 @@ export function MonthCalendar({
               onPointerEnter={isPremiumPlannable && dragAnchor ? () => setDragCurrent(day.date) : undefined}
               onClick={planAfterFrom ? () => onPlanAfterOccupied?.(day.date) : undefined}
               style={isInteractiveCell ? { touchAction: "none" } : undefined}
-              className={`relative aspect-square rounded-xl border-t-2 ${isToday ? style.todayBg : style.bg} ${style.border} flex items-center justify-center transition-colors ${
+              /* Circles, not rounded squares. The markers keep their corner positions and now
+                 straddle the rim, which reads as a badge pinned to the day rather than as
+                 something tucked into a box — and the geometry in markerHit.ts, measured
+                 against a real phone, survives untouched.
+
+                 The phase border goes: a 2px top border on a circle is drawn as a crescent,
+                 not a line. Today keeps an outline, as an inset ring that follows the shape. */
+              className={`relative aspect-square rounded-full ${isToday ? `${style.todayBg} ring-[1.5px] ring-inset ${style.ring}` : style.bg} flex items-center justify-center transition-colors ${
                 isInteractiveCell ? "cursor-pointer select-none" : ""
               } ${isPreviewCell ? "outline outline-2 outline-ivory/60" : ""} ${planSuggestedMoonFast && !isPreviewCell ? "ring-1 ring-inset ring-gold/50" : ""}`}
             >
