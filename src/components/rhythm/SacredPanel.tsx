@@ -54,13 +54,19 @@ function formatShortDay(date: ISODate): string {
 export function SacredPanel({
   moonHighlights,
   today,
+  month,
   monthLabel,
 }: {
-  moonHighlights: Record<ISODate, MoonHighlightType>;
-  today: ISODate;
+  moonHighlights: Partial<Record<ISODate, MoonHighlightType>>;
+  /** Marks one row as today and dims the ones gone by. Null before the browser has resolved
+   *  the time zone, when nothing is marked rather than the server's idea of today standing in
+   *  for hers. */
+  today: ISODate | null;
+  /** The month being read, as YYYY-MM. Follows the calendar's month navigation rather than
+   *  today, so paging forward shows that month's dates and not this one's. */
+  month: string;
   monthLabel: string;
 }) {
-  const month = today.slice(0, 7);
   const dates = Object.keys(moonHighlights)
     .filter((date) => date.startsWith(month))
     .sort() as ISODate[];
@@ -70,11 +76,11 @@ export function SacredPanel({
   const kinds: MoonHighlightType[] = [];
   for (const date of dates) {
     const kind = moonHighlights[date];
-    if (!kinds.includes(kind)) kinds.push(kind);
+    if (kind && !kinds.includes(kind)) kinds.push(kind);
   }
 
   return (
-    <div className="pt-6">
+    <div className="w-full max-w-xl pt-6">
       <p className="font-body text-[15px] leading-relaxed text-ink-muted">
         The month&rsquo;s lunar dates, and what they are. Your own fasting days stay on My
         rhythm &mdash; this is for reading.
@@ -92,9 +98,10 @@ export function SacredPanel({
           <ul className="mt-2 divide-y divide-line rounded-2xl bg-surface px-5">
             {dates.map((date) => {
               const kind = moonHighlights[date];
+              if (!kind) return null;
               const Glyph = GLYPHS[kind];
-              const isToday = date === today;
-              const isPast = date < today;
+              const isToday = today != null && date === today;
+              const isPast = today != null && date < today;
               return (
                 <li key={date} className="flex items-center gap-3.5 py-3.5">
                   <Glyph

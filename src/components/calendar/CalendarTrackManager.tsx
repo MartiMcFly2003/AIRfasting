@@ -35,6 +35,8 @@ import {
 import { useActiveFast, type ActiveFast } from "@/lib/calendar/use-active-fast";
 import { CalendarIntro } from "./CalendarIntro";
 import { CalendarView } from "./CalendarView";
+import { RhythmTabs } from "@/components/rhythm/RhythmHeader";
+import { SacredPanel } from "@/components/rhythm/SacredPanel";
 import { CycleHistoryPanel } from "./CycleHistoryPanel";
 import { FastAnalysisPanel, FastPlanSummaryPanel } from "./FastPlanningPanels";
 import { LiveFastTracker } from "./LiveFastTracker";
@@ -193,6 +195,10 @@ export function CalendarTrackManager({
     elapsedMs,
     syncError: fastSyncError,
   } = useActiveFast(userId ?? "", initialActiveFast, serverNow);
+
+  /** Which half of the month is showing. Not in the URL: it is a view preference, and a link
+   *  somebody shares should land on the planning side regardless of where they left it. */
+  const [tab, setTab] = useState("rhythm");
 
   function reportSyncError(e: unknown) {
     console.error(e);
@@ -451,6 +457,28 @@ export function CalendarTrackManager({
         onStop={handleStopFast}
       />
 
+      {/* The same month seen twice. Switching unmounts the other side, which also closes any
+          dialog open on it — right, since the dialogs all act on a day you can no longer see. */}
+      <div className="w-full max-w-xl">
+        <RhythmTabs
+          tabs={[
+            { id: "rhythm", label: "My rhythm" },
+            { id: "sacred", label: "Sacred" },
+          ]}
+          active={tab}
+          onChange={setTab}
+        />
+      </div>
+
+      {tab === "sacred" ? (
+        <SacredPanel
+          moonHighlights={moonHighlights}
+          today={todayISO ?? null}
+          month={`${viewedMonth.year}-${String(viewedMonth.month).padStart(2, "0")}`}
+          monthLabel={monthLabel}
+        />
+      ) : (
+        <>
       {protocol === "protocol1" && (
         <CalendarView
           viewedMonth={viewedMonth}
@@ -538,6 +566,8 @@ export function CalendarTrackManager({
 
       <FastPlanSummaryPanel plans={getPlansForMonth(fastPlans, viewedMonth)} monthLabel={monthLabel} />
       <FastAnalysisPanel plans={fastPlans} logs={fastLogs} />
+        </>
+      )}
 
       {showIntro && (
         <CalendarIntro
