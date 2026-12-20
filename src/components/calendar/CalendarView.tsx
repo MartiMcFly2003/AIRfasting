@@ -138,8 +138,6 @@ export function CalendarView({
     getPhaseDayInfo(toISODate(viewedMonth, i + 1), "menstrual", menstrualCycle),
   );
 
-  const dayBeforeMonth = addDays(toISODate(viewedMonth, 1), -1);
-  const previousBlock = getPhaseDayInfo(dayBeforeMonth, "menstrual", menstrualCycle).block;
 
   const refeedDays = useMemo(() => computeRefeedDays(fastPlans, fastLogs), [fastPlans, fastLogs]);
   const occupiedDays = useMemo(() => computeFastOccupiedDays(fastPlans, fastLogs), [fastPlans, fastLogs]);
@@ -361,7 +359,6 @@ export function CalendarView({
         year={viewedMonth.year}
         month={viewedMonth.month}
         days={days}
-        previousBlock={previousBlock}
         periodStartDate={periodStartDate}
         cycleLength={cycleLength}
         todayISO={todayISO}

@@ -28,7 +28,6 @@ import {
 } from "./markerHit";
 import {
   DryFastIcon,
-  PHASE_ICONS,
   PausedMarkerIcon,
   PeriodForecastIcon,
   PeriodStartIcon,
@@ -138,7 +137,6 @@ export interface MonthCalendarProps {
   /** One entry per day of the month, in date order. */
   days: PhaseDayInfo[];
   /** Block of the day immediately before the 1st, so a phase starting on day 1 is still detected. */
-  previousBlock?: PhaseBlockName;
   /** The date the user actually logged as their period start — distinct from later predicted cycle-day-1s. */
   periodStartDate?: ISODate;
   /** Needed to project future period dates from periodStartDate; only relevant alongside it. */
@@ -204,7 +202,6 @@ export function MonthCalendar({
   year,
   month,
   days,
-  previousBlock,
   periodStartDate,
   cycleLength,
   todayISO,
@@ -303,8 +300,6 @@ export function MonthCalendar({
           const style = BLOCK_STYLES[day.block];
           const isToday = day.date === todayISO;
           const dayNumber = Number(day.date.slice(8, 10));
-          const priorBlock = days[i - leadingBlanks - 1]?.block ?? previousBlock;
-          const isBlockStart = priorBlock !== undefined && priorBlock !== day.block;
           const isPeriodStart = day.date === periodStartDate;
           const daysSincePeriodStart = periodStartDate ? daysBetween(periodStartDate, day.date) : 0;
           const isForecastedPeriodStart =
@@ -314,7 +309,6 @@ export function MonthCalendar({
             daysSincePeriodStart > 0 &&
             daysSincePeriodStart % cycleLength === 0;
           const isNextForecastedPeriodStart = isForecastedPeriodStart && daysSincePeriodStart === cycleLength;
-          const Icon = PHASE_ICONS[day.block];
           const moonHighlight = moonHighlights?.[day.date];
           const MoonIcon = moonHighlight ? MOON_HIGHLIGHT_ICONS[moonHighlight] : null;
 
@@ -425,16 +419,10 @@ export function MonthCalendar({
                 isInteractiveCell ? "cursor-pointer select-none" : ""
               } ${isPreviewCell ? "outline outline-2 outline-ivory/60" : ""} ${planSuggestedMoonFast && !isPreviewCell ? "ring-1 ring-inset ring-gold/50" : ""}`}
             >
-              {/* Top left, where a western reader looks first: this marks the day a phase
-                  begins, which is the one thing on the cell that explains the days after it.
-                  The other corners are taken — period bottom left, fast bottom right. */}
-              {isBlockStart && (
-                <span
-                  className={`absolute -top-1.5 -left-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-obsidian ring-1 ${style.border}`}
-                >
-                  <Icon className={`h-4 w-4 ${style.text}`} strokeWidth={2} />
-                </span>
-              )}
+              {/* A phase-start badge used to sit here. The colours now say it: a phase begins
+                  where the colour changes, and with two families of two that change is visible
+                  down the whole column. A glyph repeating it was one more thing to learn for
+                  information already on the screen. */}
               {MoonIcon && moonHighlight && (
                 <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
                   {planSuggestedMoonFast ? (

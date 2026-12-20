@@ -142,8 +142,6 @@ export function MoonSyncCalendarView({
     getPhaseDayInfo(toISODate(viewedMonth, i + 1), "moon_sync", undefined, moonAnchors),
   );
 
-  const dayBeforeMonth = addDays(toISODate(viewedMonth, 1), -1);
-  const previousBlock = getPhaseDayInfo(dayBeforeMonth, "moon_sync", undefined, moonAnchors).block;
 
   const refeedDays = useMemo(() => computeRefeedDays(fastPlans, fastLogs), [fastPlans, fastLogs]);
   const occupiedDays = useMemo(() => computeFastOccupiedDays(fastPlans, fastLogs), [fastPlans, fastLogs]);
@@ -318,7 +316,6 @@ export function MoonSyncCalendarView({
         year={viewedMonth.year}
         month={viewedMonth.month}
         days={days}
-        previousBlock={previousBlock}
         periodStartDate={periodStartDate}
         todayISO={todayISO}
         onAdjustPeriod={periodStartDate ? () => setDialog({ step: "adjust" }) : undefined}

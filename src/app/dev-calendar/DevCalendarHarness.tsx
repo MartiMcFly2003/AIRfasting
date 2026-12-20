@@ -89,7 +89,6 @@ export function DevCalendarHarness() {
     const date = `2026-12-${String(i + 1).padStart(2, "0")}` as ISODate;
     return getMoonSyncDayInfo(date, MOON_ANCHORS);
   });
-  const previousBlock = getMoonSyncDayInfo("2026-11-30" as ISODate, MOON_ANCHORS).block;
 
   return (
     <main className="flex min-h-screen flex-col items-center gap-6 px-6 py-10">
@@ -101,7 +100,6 @@ export function DevCalendarHarness() {
         year={YEAR}
         month={MONTH}
         days={days}
-        previousBlock={previousBlock}
         todayISO="2026-12-08"
         moonHighlights={MOON_HIGHLIGHTS}
         moonSuggestionRule={MOON_RULE}
