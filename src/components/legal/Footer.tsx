@@ -10,7 +10,9 @@ const LINK_CLASS = "hover:text-ivory hover:underline";
  *  second row of links below a fixed nav is both ugly and easy to miss — and the nav is the
  *  thing a thumb is reaching for there. Everywhere else, including Me itself, keeps the
  *  footer, so the links are never more than one tap away. */
-const SHELL_ROUTES = ["/calendar", "/today", "/fast"];
+// The dev harnesses render the same shell, and are here so a screen can be judged before it
+// is wired up. A footer they would not have in the real app makes that judgement wrong.
+const SHELL_ROUTES = ["/calendar", "/today", "/fast", "/dev-rhythm", "/dev-calendar"];
 
 export function Footer() {
   const pathname = usePathname();

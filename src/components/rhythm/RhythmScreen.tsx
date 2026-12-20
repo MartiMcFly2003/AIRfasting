@@ -17,6 +17,7 @@ import { TabBar } from "@/components/shell/TabBar";
 import { PhaseRibbon, type RibbonSegment } from "./PhaseRibbon";
 import { RhythmGrid, RhythmLegend, type RhythmDay } from "./RhythmGrid";
 import { RhythmHeader, RhythmTabs } from "./RhythmHeader";
+import { SacredPanel } from "./SacredPanel";
 
 export interface RhythmScreenProps {
   today: ISODate;
@@ -155,13 +156,7 @@ export function RhythmScreen({
             </div>
           </div>
         ) : (
-          <div className="pt-6">
-            <p className="font-body text-[15px] leading-relaxed text-ink-muted">
-              The month&rsquo;s lunar dates in full, Ekadashi explained, and the faith calendar
-              when it arrives. This is the reading view &mdash; your own fasting days stay on My
-              rhythm, where the app can reason about them together.
-            </p>
-          </div>
+          <SacredPanel moonHighlights={moonHighlights} today={today} monthLabel={monthLabel} />
         )}
       </main>
 
