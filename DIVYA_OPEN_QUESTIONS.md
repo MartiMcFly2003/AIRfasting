@@ -3,7 +3,7 @@
 Running list. Add to it as things come up; strike things off when she answers, and move the
 answer down to **Answered** so it doesn't get asked twice.
 
-Last updated: 20 December 2026. Launch: 20 January.
+Last updated: 30 December 2026. Launch: 20 January.
 
 ---
 
@@ -136,6 +136,31 @@ root veg and carbs. Two days early or late is a real difference to how the week 
 **The question:** on a long cycle, should Rise and Bloom take all the extra days and
 Radiate + Rest stay about 13 days, or is proportional stretching what she intends? Short
 cycles are the same question in reverse.
+
+### 10. Who keeps the sacred dates right, year by year?
+
+The Sacred screen is built from your list — the eight traditions and the twenty-four days. The
+sixteen dated ones are in for **2027 only**, exactly as you wrote them.
+
+Most of those dates move. Your own notes say Ramadan is *by moon sighting* and Vesak *varies by
+country*; Ash Wednesday and Good Friday follow Easter; Clean Monday follows Pascha, which is a
+different date again; and the six Jewish fasts follow the Hebrew calendar. So the table is right
+for the launch year and wrong from January 2028, silently, unless somebody replaces it.
+
+Three things we need from you:
+
+1. **Who checks the list each year, and by when?** It wants doing before January, not after.
+2. **Which days should not name a date at all?** For something set by a local sighting or by a
+   country’s own observance, we could show “date varies” and the month rather than print a day
+   that will be wrong for a good number of people. Ramadan and Vesak are the obvious two — are
+   there others?
+3. **Is one calendar year the right span?** The screen shows 2027. If people want next year’s
+   dates in November, it needs to roll forward rather than sit on a calendar year.
+
+The screen prints the year it is describing, so a stale table is at least visible rather than
+quietly wrong. That is a safety net, not an answer.
+
+Not urgent for launch — it is right for 2027. It stops being right twelve months later.
 
 ---
 

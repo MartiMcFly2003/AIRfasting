@@ -471,12 +471,7 @@ export function CalendarTrackManager({
       </div>
 
       {tab === "sacred" ? (
-        <SacredPanel
-          moonHighlights={moonHighlights}
-          today={todayISO ?? null}
-          month={`${viewedMonth.year}-${String(viewedMonth.month).padStart(2, "0")}`}
-          monthLabel={monthLabel}
-        />
+        <SacredPanel today={todayISO ?? null} />
       ) : (
         <>
       {protocol === "protocol1" && (

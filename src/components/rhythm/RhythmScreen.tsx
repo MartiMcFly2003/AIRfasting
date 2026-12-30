@@ -156,12 +156,7 @@ export function RhythmScreen({
             </div>
           </div>
         ) : (
-          <SacredPanel
-            moonHighlights={moonHighlights}
-            today={today}
-            month={today.slice(0, 7)}
-            monthLabel={monthLabel}
-          />
+          <SacredPanel today={today} />
         )}
       </main>
 
