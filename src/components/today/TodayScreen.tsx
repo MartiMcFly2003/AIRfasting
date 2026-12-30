@@ -319,7 +319,7 @@ export function TodayScreen({
           is what gives the section a bottom edge without a border drawn across it. */}
       <section className="relative flex flex-col items-center gap-3.5 overflow-hidden rounded-[30px] border border-line px-5 py-7">
         <Image
-          src="/home-hero-wide.jpg"
+          src="/home-hero-wide-v2.jpg"
           alt=""
           fill
           priority

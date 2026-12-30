@@ -27,10 +27,10 @@ function HaloBackdrop() {
   const common = { alt: "", sizes: "100vw", priority: true };
   const {
     props: { srcSet: wide },
-  } = getImageProps({ ...common, width: 1920, height: 1080, src: "/home-hero-wide.jpg" });
+  } = getImageProps({ ...common, width: 1920, height: 1080, src: "/home-hero-wide-v2.jpg" });
   const {
     props: { srcSet: portrait, ...rest },
-  } = getImageProps({ ...common, width: 923, height: 2000, src: "/home-hero-portrait.jpg" });
+  } = getImageProps({ ...common, width: 923, height: 2000, src: "/home-hero-portrait-v2.jpg" });
 
   return (
     <picture>

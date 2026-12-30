@@ -25,7 +25,7 @@ export function RhythmHeader({ monthLabel, title, standfirst }: RhythmHeaderProp
   return (
     <header className="relative overflow-hidden">
       <Image
-        src="/home-hero-wide.jpg"
+        src="/home-hero-wide-v2.jpg"
         alt=""
         fill
         priority
