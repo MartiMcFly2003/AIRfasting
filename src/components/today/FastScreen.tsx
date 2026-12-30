@@ -168,6 +168,11 @@ export function FastScreen({ userId, initialActiveFast, serverNow }: FastScreenP
 
     try {
       await insertFastLog(userId, log);
+      // The rhythm grid draws from fast_logs, which it read on the server. Without this the
+      // router can serve its cached payload for another half minute, so a fast finished here
+      // — an unplanned one especially, which exists nowhere else — would be missing from the
+      // calendar of somebody who went straight there to look for it.
+      router.refresh();
     } catch (caught) {
       // The fast is already stopped; refusing to move on would strand them on a dead timer.
       // Say so, keep the summary, and let them close it.

@@ -170,6 +170,7 @@ export default async function TodayPage() {
         planIsToday={nextPlan?.plannedDate === today}
         firstName={profile.first_name ?? null}
         today={today}
+        durationTip={content["education_duration"] ?? null}
       />
       <TabBar />
     </>

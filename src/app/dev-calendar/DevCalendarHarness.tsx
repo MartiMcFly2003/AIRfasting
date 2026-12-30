@@ -194,6 +194,7 @@ export function DevCalendarHarness() {
           hasFasted={false}
           comingUp={{ date: "2026-12-22", type: "ekadashi" }}
           planIsToday={false}
+          durationTip={"Most people start with 16 hours and build from there."}
           firstName={null}
           today={"2026-12-20" as ISODate}
         />
@@ -214,6 +215,7 @@ export function DevCalendarHarness() {
           hasFasted={false}
           comingUp={{ date: "2026-12-22", type: "full_moon" }}
           planIsToday={false}
+          durationTip={"Most people start with 16 hours and build from there."}
           firstName={null}
           today={"2026-12-20" as ISODate}
         />
@@ -229,6 +231,7 @@ export function DevCalendarHarness() {
           hasFasted={false}
           comingUp={null}
           planIsToday={false}
+          durationTip={"Most people start with 16 hours and build from there."}
           firstName={null}
           today={"2026-12-20" as ISODate}
         />

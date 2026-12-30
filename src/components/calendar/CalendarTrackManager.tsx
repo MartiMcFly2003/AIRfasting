@@ -22,7 +22,6 @@ import {
   getCycleLengths,
 } from "@/lib/calendar/cycle-analysis";
 import { getPlansForMonth, type FastLog, type FastPlan } from "@/lib/calendar/fast-plans";
-import { insertFastLog } from "@/lib/calendar/persistence/fast-logs";
 import { syncPeriodHistory } from "@/lib/calendar/persistence/period-logs";
 import {
   markCalendarIntroSeen,
@@ -37,8 +36,6 @@ import { CalendarView } from "./CalendarView";
 import { RhythmTabs } from "@/components/rhythm/RhythmHeader";
 import { SacredPanel } from "@/components/rhythm/SacredPanel";
 import { FastPlanSummaryPanel } from "./FastPlanningPanels";
-import { LiveFastTracker } from "./LiveFastTracker";
-import { ChangeRhythmDialog, type FastingRhythmOption } from "./ChangeRhythmDialog";
 import { MoonSyncCalendarView } from "./MoonSyncCalendarView";
 import {
   IrregularPeriodDialog,
@@ -183,18 +180,18 @@ export function CalendarTrackManager({
   const [introDismissed, setIntroDismissed] = useState(false);
   const [showUnpauseDialog, setShowUnpauseDialog] = useState(false);
   const [showLogHistoricDialog, setShowLogHistoricDialog] = useState(false);
-  const [showChangeRhythmDialog, setShowChangeRhythmDialog] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
   // Dismissing the prep/refeed nudge only silences it for the current day — it naturally
   // reappears once todayISO advances, with no extra persistence needed.
   const [nudgeDismissedDate, setNudgeDismissedDate] = useState<ISODate | null>(null);
-  const {
-    activeFast,
-    start: startFast,
-    stop: stopFast,
-    elapsedMs,
-    syncError: fastSyncError,
-  } = useActiveFast(userId ?? "", initialActiveFast, serverNow);
+  // Starting and stopping moved to Today. This page still needs to know WHICH plan is
+  // running, so the grid can mark that day — hence the hook stays, with only the reading
+  // half of it used here.
+  const { activeFast, syncError: fastSyncError } = useActiveFast(
+    userId ?? "",
+    initialActiveFast,
+    serverNow,
+  );
 
   /** Which half of the month is showing. Not in the URL: it is a view preference, and a link
    *  somebody shares should land on the planning side regardless of where they left it. */
@@ -289,14 +286,6 @@ export function CalendarTrackManager({
     !irregularDialogDismissed &&
     (regularity.status === "irregular" || isLate);
 
-  const todaysPlan = todayISO ? fastPlans.find((p) => p.plannedDate === todayISO) : undefined;
-
-  // The live-tracked fast isn't necessarily against todaysPlan (e.g. still running past
-  // midnight from a plan made for yesterday), so its target has to be looked up by planId
-  // independently rather than reusing todaysPlan.
-  const activeFastPlan = activeFast?.planId ? fastPlans.find((p) => p.id === activeFast.planId) : undefined;
-  const activeFastTargetHours = activeFastPlan?.plannedHours ?? undefined;
-
   // Purely informational — unrelated to the RefeedInfoDialog/computeRefeedDays blocking
   // mechanism, which only ever fires for fasts past the refeed threshold. This nudge fires
   // after any fast at all.
@@ -310,28 +299,6 @@ export function CalendarTrackManager({
     showPrepNudge = !showRefeedNudge && fastPlans.some((p) => p.plannedDate === tomorrow);
   }
   const prepRefeedTip = showRefeedNudge ? content["refeed_day_after"] : content["prep_day_before"];
-
-  async function handleStopFast() {
-    const finished = await stopFast();
-    if (!finished) return;
-    const plan = finished.planId ? fastPlans.find((p) => p.id === finished.planId) : undefined;
-    const endedAt = new Date();
-    const actualMinutes = Math.max(1, Math.round((endedAt.getTime() - new Date(finished.startedAt).getTime()) / 60000));
-    const newLog: FastLog = {
-      id: crypto.randomUUID(),
-      planId: finished.planId,
-      loggedDate: todayISO ?? todayAsISODate(),
-      fastType: finished.fastType,
-      plannedHours: plan?.plannedHours ?? null,
-      actualMinutes,
-      // Real start/end timestamps, not just a duration — lets computeRefeedDays block
-      // subsequent days from an actual long fast, whether or not it was pre-planned.
-      startedAt: finished.startedAt,
-      endedAt: endedAt.toISOString(),
-    };
-    setFastLogs([...fastLogs, newLog]);
-    if (userId) void insertFastLog(userId, newLog).catch(reportSyncError);
-  }
 
   /** She has said she is an experienced air faster, which takes the ladder away. Recorded on
    *  the same profile field onboarding fills in, so the two cannot disagree. */
@@ -349,17 +316,6 @@ export function CalendarTrackManager({
     setPause({ reason });
     setIrregularDialogDismissed(true);
     if (userId) void savePauseState(userId, { reason }).catch(reportSyncError);
-  }
-
-  function handleChooseRhythm(next: FastingRhythmOption) {
-    changeTrack(next);
-    // A deliberate manual switch supersedes an automatic pause the same way the dedicated
-    // unpause flows already do — otherwise a stale "Fasting paused" strip could linger on a
-    // track its detection logic no longer even runs against.
-    setPause(null);
-    setIrregularDialogDismissed(false);
-    setShowChangeRhythmDialog(false);
-    if (userId) void savePauseState(userId, null).catch(reportSyncError);
   }
 
   function handleSwitchToMoonSyncFromIrregular() {
@@ -419,16 +375,6 @@ export function CalendarTrackManager({
           onDismiss={() => setNudgeDismissedDate(todayISO ?? null)}
         />
       )}
-
-      <LiveFastTracker
-        activeFast={activeFast}
-        elapsedMs={elapsedMs}
-        activeFastTargetHours={activeFastTargetHours}
-        todaysPlan={todaysPlan}
-        durationTip={content["education_duration"]}
-        onStart={startFast}
-        onStop={handleStopFast}
-      />
 
       {/* The same month seen twice. Switching unmounts the other side, which also closes any
           dialog open on it — right, since the dialogs all act on a day you can no longer see. */}
@@ -513,14 +459,6 @@ export function CalendarTrackManager({
         />
       )}
 
-      <button
-        type="button"
-        onClick={() => setShowChangeRhythmDialog(true)}
-        className="font-accent text-xs text-silver hover:text-ivory hover:underline"
-      >
-        Change fasting rhythm
-      </button>
-
       <FastPlanSummaryPanel plans={getPlansForMonth(fastPlans, viewedMonth)} monthLabel={monthLabel} />
         </>
       )}
@@ -585,13 +523,6 @@ export function CalendarTrackManager({
         />
       )}
 
-      {showChangeRhythmDialog && (
-        <ChangeRhythmDialog
-          currentTrack={track}
-          onChoose={handleChooseRhythm}
-          onCancel={() => setShowChangeRhythmDialog(false)}
-        />
-      )}
     </>
   );
 }

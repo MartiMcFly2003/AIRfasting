@@ -6,6 +6,7 @@ import { useState } from "react";
 import { PHASE_LABELS } from "@/lib/calendar";
 import type { ISODate, MoonHighlightType, PhaseBlockName } from "@/lib/calendar";
 import { fastTypeLabelLower, fastTypeWord, type FastPlan } from "@/lib/calendar/fast-plans";
+import { StartFastDialog } from "@/components/calendar/FastPlanDialogs";
 import { PhaseFoodSheet } from "@/components/nutrition/PhaseFoodSheet";
 import { foodPanelLine } from "@/lib/nutrition/phase-food";
 import { useActiveFast, type ActiveFast } from "@/lib/calendar/use-active-fast";
@@ -59,6 +60,8 @@ export interface TodayScreenProps {
   /** Today, resolved once on the server. The food suggestion is drawn from it, so it has to be
    *  the date the server rendered with or the first paint would differ from the second. */
   today: ISODate;
+  /** Copy about typical fast lengths, shown inside the start dialog. */
+  durationTip: string | null;
 }
 
 const MOON_LABELS: Record<MoonHighlightType, string> = {
@@ -277,8 +280,9 @@ export function TodayScreen({
   planIsToday,
   firstName,
   today,
+  durationTip,
 }: TodayScreenProps) {
-  const { activeFast, elapsedMs } = useActiveFast(userId, initialActiveFast, serverNow);
+  const { activeFast, elapsedMs, start, syncError } = useActiveFast(userId, initialActiveFast, serverNow);
   const hour = new Date().getHours();
 
   const goalHours = activeFast && nextPlan?.plannedHours ? Number(nextPlan.plannedHours) : 16;
@@ -288,6 +292,7 @@ export function TodayScreen({
   // started a fast anyway is shown their fast, not a word telling them they are not doing it.
   const isNourishDay = !activeFast && cyclePhase != null && !cyclePhase.fastingPossible;
   const [foodSheetOpen, setFoodSheetOpen] = useState(false);
+  const [startDialogOpen, setStartDialogOpen] = useState(false);
 
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-6 px-5 pb-28 pt-7">
@@ -371,13 +376,56 @@ export function TodayScreen({
           )}
         </Ring>
 
-        <Link
-          href={activeFast ? "/fast" : "/calendar"}
-          className={haloButtonClass}
-          style={haloButtonStyle}
-        >
-          {activeFast ? "Enter the fast" : nextPlan ? "Get on AIR" : "Plan a fast"}
-        </Link>
+        {/* Starting a fast happens here now, not under the calendar.
+
+            The unplanned path is the one that matters: somebody decides at four in the
+            afternoon, with nothing in the calendar for today. StartFastDialog takes the type,
+            the fast begins with a null planId, and ending it on /fast writes a fast_log like
+            any other — which is how it turns up on the rhythm grid without ever having been
+            planned there.
+
+            Starting does not navigate. The ring on this screen goes live, which is the same
+            thing the tracker under the calendar used to do; being thrown onto another screen
+            the instant you commit is a worse answer than watching it start. */}
+        {activeFast ? (
+          <Link href="/fast" className={haloButtonClass} style={haloButtonStyle}>
+            Enter the fast
+          </Link>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              if (planIsToday && nextPlan) {
+                void start(
+                  nextPlan.fastType,
+                  nextPlan.id,
+                  nextPlan.plannedHours ? Number(nextPlan.plannedHours) : null,
+                );
+              } else {
+                setStartDialogOpen(true);
+              }
+            }}
+            className={haloButtonClass}
+            style={haloButtonStyle}
+          >
+            {planIsToday ? "Get on AIR" : "Start a fast"}
+          </button>
+        )}
+
+          {!activeFast && !nextPlan && (
+            <Link
+              href="/calendar"
+              className="rounded-full bg-surface/70 px-3.5 py-1 font-body text-sm text-ink-muted backdrop-blur-sm"
+            >
+              Or plan one on Rhythm
+            </Link>
+          )}
+
+          {syncError && (
+            <p role="alert" className="rounded-full bg-surface/70 px-3.5 py-1 font-body text-sm text-rose backdrop-blur-sm">
+              {syncError}
+            </p>
+          )}
 
           {!activeFast && nextPlan && (
             <p className="rounded-full bg-surface/70 px-3.5 py-1 font-body text-sm text-ink-muted backdrop-blur-sm">
@@ -390,6 +438,17 @@ export function TodayScreen({
           )}
         </div>
       </section>
+
+      {startDialogOpen && (
+        <StartFastDialog
+          durationTip={durationTip ?? undefined}
+          onConfirm={(fastType) => {
+            void start(fastType, null, null);
+            setStartDialogOpen(false);
+          }}
+          onCancel={() => setStartDialogOpen(false)}
+        />
+      )}
 
       <Rituals />
 

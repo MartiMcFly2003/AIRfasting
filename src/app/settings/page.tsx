@@ -3,6 +3,7 @@ import { LogOutButton } from "@/components/auth/LogOutButton";
 import { NameSection } from "@/components/settings/NameSection";
 import { DeleteAccountSection } from "@/components/settings/DeleteAccountSection";
 import { NotificationPreferencesSection } from "@/components/settings/NotificationPreferencesSection";
+import { ChangeRhythmSection } from "@/components/settings/ChangeRhythmSection";
 import { RhythmRecordSection } from "@/components/settings/RhythmRecordSection";
 import { TimeZoneSection } from "@/components/settings/TimeZoneSection";
 import { TRACK_PROTOCOL, type ISODate, type Track } from "@/lib/calendar";
@@ -109,6 +110,11 @@ export default async function SettingsPage() {
               initialReminder24h={profile.fast_reminder_24h_opt_in ?? true}
               initialReminder1h={profile.fast_reminder_1h_opt_in ?? true}
             />
+          </div>
+        )}
+        {profile?.track && (
+          <div className="mt-6 border-t border-ivory/10 pt-6">
+            <ChangeRhythmSection userId={user.id} track={profile.track as Track} />
           </div>
         )}
         {profile && (
