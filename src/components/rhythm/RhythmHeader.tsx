@@ -68,6 +68,9 @@ interface RhythmTabsProps {
  */
 export function RhythmTabs({ tabs, active, onChange }: RhythmTabsProps) {
   return (
+    /* pt-3 is a tap target, not spacing. With padding on the bottom alone the tab was 34px
+       tall — under the 44px a thumb wants, and these two sit close together. The underline is
+       unmoved: it hangs off the bottom border, which the padding does not touch. */
     <div role="tablist" aria-label="Calendar view" className="flex gap-7 border-b border-line">
       {tabs.map((tab) => {
         const selected = tab.id === active;
@@ -78,7 +81,7 @@ export function RhythmTabs({ tabs, active, onChange }: RhythmTabsProps) {
             type="button"
             aria-selected={selected}
             onClick={() => onChange(tab.id)}
-            className={`-mb-px border-b-2 pb-3 font-accent text-[13px] tracking-[0.12em] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-gold ${
+            className={`-mb-px border-b-2 px-1 pb-3 pt-3 font-accent text-[13px] tracking-[0.12em] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-gold ${
               selected
                 ? "border-ink text-ink"
                 : "border-transparent text-ink-faint hover:text-ink-muted"
