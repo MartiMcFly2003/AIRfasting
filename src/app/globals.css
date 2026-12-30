@@ -205,3 +205,27 @@ body {
     opacity: 1;
   }
 }
+
+/* The hero's water.
+ *
+ * The photograph's ripples stop about 60% down and fade to flat haze — which is the part a
+ * phone fills with the tagline and the buttons, so the bottom of the screen read as fog rather
+ * than sea. Darkening it only made dimmer fog: texture was what was missing, and no grade
+ * creates texture.
+ *
+ * Two repeating gradients a few degrees off horizontal, crossing and drifting at different
+ * speeds. The technique is Divya's, from the website's own `.lg-water`; the angles, periods and
+ * soft-light blend are hers. Soft-light rather than a plain overlay so the ripples take the
+ * colour under them and stay water rather than becoming white lines on top of it.
+ */
+@keyframes hero-water {
+  to { background-position: 0 40px, 0 -56px; }
+}
+/* Each band drifts at its own speed. Equal speeds would lock them into one moving sheet, which
+   is the stripe effect again, only sliding. */
+.hero-water-0 { animation: hero-water 13s linear infinite; }
+.hero-water-1 { animation: hero-water 19s linear infinite; }
+.hero-water-2 { animation: hero-water 27s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-water { animation: none; }
+}

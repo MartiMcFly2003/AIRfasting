@@ -47,10 +47,77 @@ function HaloBackdrop() {
   );
 }
 
+/**
+ * Ripples for the lower half, where the photograph has none.
+ *
+ * Three bands rather than one even field, because a flat repeat reads as stripes and water
+ * does not: on a real surface the ripples crowd together towards the horizon and open out as
+ * they come towards you. Each band keeps the same crossing pair of gradients — the technique
+ * and the soft-light blend are Divya's, from the website's `.lg-water` — and only the period
+ * and the strength change down the screen.
+ *
+ * Masked to start below the horizon and ease off before the very bottom, so it never runs
+ * under the buttons at full strength. It sits above the backdrop and below the content, which
+ * is why the text over it stays perfectly crisp.
+ */
+/*
+ * Near the horizon the ripples are catching the light, so they are white and blended with
+ * soft-light, as on the website. Further down they cannot be: soft-light does almost nothing
+ * over a near-white ground, and the foot of this photograph is pale haze. What shows there is
+ * the trough rather than the crest, so the lower bands are a deep teal multiplied in — the
+ * shadow side of the same ripple.
+ *
+ * The two dark bands overlap, and the tagline and the buttons sit in that overlap. At full
+ * strength a trough from each could land together and take the tagline to 4.25:1 and the Log
+ * in pill to 4.17:1, under the 4.5 floor this app keeps. Their peaks multiplied together stay
+ * at or under 0.10, which holds the worst case at 4.8.
+ *
+ * Every stop is a fraction of the water rather than of the screen. The horizon sits at 61% of
+ * the tall crop and 74% of the wide one, so stops measured from the top of the screen would
+ * paint ripples across the sky on a laptop — which is exactly what they did. `--sea` carries
+ * the horizon and each band is placed between it and the bottom edge.
+ */
+const SEA = "40,67,70";
+const WATER_BANDS = [
+  { at: [0, 0.08, 0.4, 0.52], period: 7, alpha: 0.5, opacity: 0.5, rgb: "255,255,255", blend: "soft-light" },
+  { at: [0.34, 0.46, 0.76, 0.86], period: 13, alpha: 0.11, opacity: 0.5, rgb: SEA, blend: "multiply" },
+  { at: [0.68, 0.82, 0.97, 1], period: 22, alpha: 0.09, opacity: 0.5, rgb: SEA, blend: "multiply" },
+];
+
+function WaterShimmer() {
+  // Reads as: start at the horizon, and travel this fraction of the way from it to the foot.
+  const down = (f: number) => `calc(var(--sea) + ${f} * (100% - var(--sea)))`;
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 [--sea:61%] md:[--sea:74%]">
+      {WATER_BANDS.map((b, i) => {
+        const [a0, a1, a2, a3] = b.at;
+        const mask = `linear-gradient(180deg, transparent ${down(a0)}, #000 ${down(a1)}, #000 ${down(a2)}, transparent ${down(a3)})`;
+        const fine = Math.round(b.period * 0.62);
+        return (
+          <div
+            key={b.period}
+            className={`hero-water hero-water-${i} absolute inset-0`}
+            style={{
+              mixBlendMode: b.blend as "soft-light" | "multiply",
+              opacity: b.opacity,
+              backgroundImage:
+                `repeating-linear-gradient(176deg, rgba(${b.rgb},0) 0 ${fine}px, rgba(${b.rgb},${b.alpha}) ${fine + 1}px, rgba(${b.rgb},0) ${b.period}px),` +
+                `repeating-linear-gradient(184deg, rgba(${b.rgb},0) 0 ${b.period}px, rgba(${b.rgb},${b.alpha * 0.7}) ${b.period + 1}px, rgba(${b.rgb},0) ${Math.round(b.period * 1.45)}px)`,
+              backgroundSize: `100% ${b.period * 5}px, 100% ${Math.round(b.period * 7)}px`,
+              WebkitMaskImage: mask,
+              maskImage: mask,
+            }}
+          />
+        );
+      })}
+    </div>
+  );
+}
 export default function Home() {
   return (
     <main className="relative flex flex-1 flex-col overflow-hidden">
       <HaloBackdrop />
+      <WaterShimmer />
 
       {/* The ring is empty inside, and the wordmark is what goes there — only the wordmark.
           The tagline is four lines wide and the ring narrows as it falls, so inside it the
