@@ -23,7 +23,6 @@ import {
 } from "@/lib/calendar/cycle-analysis";
 import { getPlansForMonth, type FastLog, type FastPlan } from "@/lib/calendar/fast-plans";
 import { insertFastLog } from "@/lib/calendar/persistence/fast-logs";
-import { syncNoPeriodMonths } from "@/lib/calendar/persistence/no-period-months";
 import { syncPeriodHistory } from "@/lib/calendar/persistence/period-logs";
 import {
   markCalendarIntroSeen,
@@ -37,8 +36,7 @@ import { CalendarIntro } from "./CalendarIntro";
 import { CalendarView } from "./CalendarView";
 import { RhythmTabs } from "@/components/rhythm/RhythmHeader";
 import { SacredPanel } from "@/components/rhythm/SacredPanel";
-import { CycleHistoryPanel } from "./CycleHistoryPanel";
-import { FastAnalysisPanel, FastPlanSummaryPanel } from "./FastPlanningPanels";
+import { FastPlanSummaryPanel } from "./FastPlanningPanels";
 import { LiveFastTracker } from "./LiveFastTracker";
 import { ChangeRhythmDialog, type FastingRhythmOption } from "./ChangeRhythmDialog";
 import { MoonSyncCalendarView } from "./MoonSyncCalendarView";
@@ -49,9 +47,8 @@ import {
   UnpauseDialog,
   type PauseReason,
 } from "./PauseDialogs";
-import { DateEntryDialog, MonthEntryDialog } from "./PeriodLogDialogs";
+import { DateEntryDialog } from "./PeriodLogDialogs";
 import { PrepRefeedBanner } from "./PrepRefeedBanner";
-import { ProgressPanel } from "./ProgressPanel";
 import { RegularDetectedBanner } from "./RegularDetectedBanner";
 import { WeeklyRhythmCalendarView } from "./WeeklyRhythmCalendarView";
 
@@ -166,7 +163,11 @@ export function CalendarTrackManager({
         ? [initialPeriodDate]
         : MOCK_PERIOD_HISTORY,
   );
-  const [noPeriodMonths, setNoPeriodMonths] = useState<ISODate[]>(initialNoPeriodMonths ?? []);
+  // Read-only here now. The panel that edited it is on Me; this page only needs the
+  // months to tell the prolonged-absence dialog how many have been accounted for, and
+  // taking it straight from the prop means a change made on Me is picked up by the
+  // router.refresh() that follows it rather than being trapped in stale state.
+  const noPeriodMonths = initialNoPeriodMonths ?? [];
   const [cycleLength, setCycleLength] = useState(initialCycleLength ?? MOCK_CYCLE_LENGTH);
   const [pause, setPause] = useState<PauseState | null>(initialPause ?? null);
   // Held in state as well as persisted, so claiming it in the planner opens the longer lengths
@@ -182,7 +183,6 @@ export function CalendarTrackManager({
   const [introDismissed, setIntroDismissed] = useState(false);
   const [showUnpauseDialog, setShowUnpauseDialog] = useState(false);
   const [showLogHistoricDialog, setShowLogHistoricDialog] = useState(false);
-  const [showLogNoPeriodDialog, setShowLogNoPeriodDialog] = useState(false);
   const [showChangeRhythmDialog, setShowChangeRhythmDialog] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
   // Dismissing the prep/refeed nudge only silences it for the current day — it naturally
@@ -230,29 +230,6 @@ export function CalendarTrackManager({
   function handleConfirmHistoricPeriod(date: ISODate) {
     handlePeriodHistoryChange([...periodHistory, date]);
     setShowLogHistoricDialog(false);
-  }
-
-  function handleDeletePeriod(date: ISODate) {
-    handlePeriodHistoryChange(periodHistory.filter((d) => d !== date));
-  }
-
-  function handleNoPeriodMonthsChange(nextUnsorted: ISODate[]) {
-    const next = [...new Set(nextUnsorted)].sort();
-    if (userId) void syncNoPeriodMonths(userId, noPeriodMonths, next).catch(reportSyncError);
-    setNoPeriodMonths(next);
-  }
-
-  function isMonthTaken(month: string): boolean {
-    return periodHistory.some((date) => date.startsWith(month));
-  }
-
-  function handleConfirmNoPeriodMonth(month: string) {
-    handleNoPeriodMonthsChange([...noPeriodMonths, `${month}-01`]);
-    setShowLogNoPeriodDialog(false);
-  }
-
-  function handleDeleteNoPeriodMonth(monthDate: ISODate) {
-    handleNoPeriodMonthsChange(noPeriodMonths.filter((m) => m !== monthDate));
   }
 
   function handleCycleLengthChange(next: number) {
@@ -425,10 +402,6 @@ export function CalendarTrackManager({
         </div>
       )}
 
-      {tier === "premium" && (
-        <ProgressPanel fastLogs={fastLogs} fastPlans={fastPlans} todayISO={todayISO} />
-      )}
-
       {showRegularBanner && (
         <RegularDetectedBanner
           averageCycleLength={regularity.averageCycleLength!}
@@ -540,17 +513,6 @@ export function CalendarTrackManager({
         />
       )}
 
-      {(protocol === "protocol1" || protocol === "protocol2") && (
-        <CycleHistoryPanel
-          periodHistory={periodHistory}
-          noPeriodMonths={noPeriodMonths}
-          onLogHistoric={() => setShowLogHistoricDialog(true)}
-          onLogNoPeriod={() => setShowLogNoPeriodDialog(true)}
-          onDeletePeriod={handleDeletePeriod}
-          onDeleteNoPeriod={handleDeleteNoPeriodMonth}
-        />
-      )}
-
       <button
         type="button"
         onClick={() => setShowChangeRhythmDialog(true)}
@@ -560,7 +522,6 @@ export function CalendarTrackManager({
       </button>
 
       <FastPlanSummaryPanel plans={getPlansForMonth(fastPlans, viewedMonth)} monthLabel={monthLabel} />
-      <FastAnalysisPanel plans={fastPlans} logs={fastLogs} />
         </>
       )}
 
@@ -621,20 +582,6 @@ export function CalendarTrackManager({
           confirmLabel="Add to history"
           onConfirm={handleConfirmHistoricPeriod}
           onCancel={() => setShowLogHistoricDialog(false)}
-        />
-      )}
-
-      {showLogNoPeriodDialog && (
-        <MonthEntryDialog
-          title="No period this month"
-          description="Record a month where you didn't get a period — useful for irregular or perimenopausal cycles."
-          initialMonth={todayAsISODate().slice(0, 7)}
-          min={`${new Date().getUTCFullYear()}-01`}
-          max={todayAsISODate().slice(0, 7)}
-          confirmLabel="Mark as no period"
-          onConfirm={handleConfirmNoPeriodMonth}
-          onCancel={() => setShowLogNoPeriodDialog(false)}
-          isMonthTaken={isMonthTaken}
         />
       )}
 
