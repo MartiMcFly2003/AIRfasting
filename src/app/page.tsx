@@ -1,14 +1,26 @@
 import { getImageProps } from "next/image";
 import Link from "next/link";
-import { PHASE_ICONS } from "@/components/calendar/PhaseIcons";
+import { PHASE_LABELS } from "@/lib/calendar";
+import { DAY_FILL } from "@/components/rhythm/day-colours";
 import type { PhaseBlockName } from "@/lib/calendar";
 
-const PHASE_PILLS: { block: PhaseBlockName; bg: string }[] = [
-  { block: "inhale", bg: "bg-phase-inhale" },
-  { block: "bloom", bg: "bg-phase-bloom" },
-  { block: "radiate", bg: "bg-phase-radiate" },
-  { block: "exhale", bg: "bg-phase-exhale" },
-];
+/**
+ * The four phases, in the colours the app actually paints them.
+ *
+ * These were the last place the saturated `phase-*` palette and the four phase glyphs were
+ * used — neither appears anywhere else now, so someone signing up met four symbols and four
+ * colours here and never saw them again. The page was teaching a language the app had
+ * dropped.
+ *
+ * So they borrow `DAY_FILL` and `PHASE_LABELS` rather than keeping their own copies, which is
+ * what let them drift out of step in the first place. The two warm chips are the fast-friendly
+ * phases and the two cool ones the nourishing phases, the same pairing the calendar shows.
+ *
+ * The labels are ink, not the gold and sea the calendar marks days with. Those carry a dot or
+ * a ring at 3:1, but as words on these grounds they come to 4.44, 3.58 and 4.43 — under the
+ * 4.5 a label needs. Ink is 7.41 to 9.52 across the four.
+ */
+const PHASE_PILLS: PhaseBlockName[] = ["inhale", "bloom", "radiate", "exhale"];
 
 /**
  * The halo, art-directed rather than scaled.
@@ -152,19 +164,16 @@ export default function Home() {
         {/* Pushed to the bottom of whatever room is left, so the buttons sit on the pale band
             at the foot of the tall crop instead of floating over the water. */}
         <div className="mt-auto flex flex-col items-center gap-7 pt-10 md:mt-0 md:pt-8">
-          <div aria-hidden="true" className="flex gap-3">
-            {PHASE_PILLS.map(({ block, bg }) => {
-              const Icon = PHASE_ICONS[block];
-              return (
-                <span
-                  key={block}
-                  className={`flex h-9 w-[60px] items-center justify-center rounded-full ${bg}`}
-                >
-                  <Icon className="h-5 w-5 text-ground" strokeWidth={1.9} />
-                </span>
-              );
-            })}
-          </div>
+          <ul aria-label="The four phases of the cycle" className="flex gap-2">
+            {PHASE_PILLS.map((block) => (
+              <li
+                key={block}
+                className={`rounded-full px-3.5 py-1.5 font-accent text-xs font-medium tracking-wide text-ink ${DAY_FILL[block]}`}
+              >
+                {PHASE_LABELS[block]}
+              </li>
+            ))}
+          </ul>
 
           <div className="flex gap-4">
             <Link

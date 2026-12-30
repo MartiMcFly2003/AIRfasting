@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { PHASE_LABELS } from "@/components/calendar/MonthCalendar";
+import { PHASE_LABELS } from "@/lib/calendar";
 import {
   addDays,
   daysInMonth,

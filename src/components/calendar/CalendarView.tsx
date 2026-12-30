@@ -30,7 +30,8 @@ import {
 } from "@/lib/calendar/moon-suggestions";
 import { FastContinuationDialog, LogActualHoursDialog, PlanFastDialog, RefeedInfoDialog } from "./FastPlanDialogs";
 import { MarkerLegend } from "./CalendarLegend";
-import { MonthCalendar, PhaseLegend, PHASE_LABELS } from "./MonthCalendar";
+import { MonthCalendar, PhaseLegend } from "./MonthCalendar";
+import { PHASE_LABELS } from "@/lib/calendar";
 import { MoonHighlightDialog } from "./MoonHighlightDialog";
 import { CycleDeviationDialog, DateEntryDialog } from "./PeriodLogDialogs";
 import { PhaseFoodTipPanel } from "./PhaseFoodTipPanel";

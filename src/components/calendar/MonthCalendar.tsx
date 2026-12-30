@@ -4,6 +4,7 @@ import { MoonDot } from "./MoonDot";
 import { useEffect, useMemo, useState } from "react";
 import {
   daysBetween,
+  PHASE_LABELS,
   eachDate,
   type ISODate,
   type MoonHighlightType,
@@ -108,18 +109,6 @@ const BLOCK_STYLES: Record<
   },
 };
 
-/** The four phase names users see: Rise, Bloom, Radiate, Rest — the wording Divya uses in the
- *  protocol and in anything written for clients. The PhaseBlockName keys stay `inhale`/`exhale`
- *  because those are also content keys in the database (`food_inhale`), so only the display name
- *  differs. This is the ONLY place these four words are defined; anything needing them imports
- *  from here rather than keeping a copy — three separate copies are how the calendar and the
- *  instructions ended up naming the same phases differently. */
-export const PHASE_LABELS: Record<PhaseBlockName, string> = {
-  inhale: "Rise",
-  bloom: "Bloom",
-  radiate: "Radiate",
-  exhale: "Rest",
-};
 
 export const FAST_MARKER_STYLE: Record<
   FastType,

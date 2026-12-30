@@ -5,7 +5,7 @@ import { MarkerLegend } from "@/components/calendar/CalendarLegend";
 import { MonthCalendar, PhaseLegend } from "@/components/calendar/MonthCalendar";
 import { ChangeRhythmDialog } from "@/components/calendar/ChangeRhythmDialog";
 import { PlanFastDialog } from "@/components/calendar/FastPlanDialogs";
-import { PHASE_LABELS } from "@/components/calendar/MonthCalendar";
+import { PHASE_LABELS } from "@/lib/calendar";
 import { WeeklyRhythmCalendar } from "@/components/calendar/WeeklyRhythmCalendar";
 import { TodayScreen } from "@/components/today/TodayScreen";
 import type { FastPlan } from "@/lib/calendar/fast-plans";

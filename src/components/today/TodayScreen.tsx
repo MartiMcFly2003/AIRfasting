@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { PHASE_LABELS } from "@/components/calendar/MonthCalendar";
+import { PHASE_LABELS } from "@/lib/calendar";
 import type { ISODate, MoonHighlightType, PhaseBlockName } from "@/lib/calendar";
 import { fastTypeLabelLower, fastTypeWord, type FastPlan } from "@/lib/calendar/fast-plans";
 import { PhaseFoodSheet } from "@/components/nutrition/PhaseFoodSheet";

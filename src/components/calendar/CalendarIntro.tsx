@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { PhaseBlockName } from "@/lib/calendar";
 import { DialogShell } from "./DialogPrimitives";
-import { PHASE_LABELS } from "./MonthCalendar";
+import { PHASE_LABELS } from "@/lib/calendar";
 import {
   DryFastIcon,
   PeriodStartIcon,

@@ -20,7 +20,7 @@ import {
 } from "@/lib/calendar";
 import type { FastLog, FastPlan } from "@/lib/calendar/fast-plans";
 import { getMoonHighlightsForMonth, getMoonAnchorsForRange } from "@/lib/calendar/moon-highlights";
-import { PHASE_LABELS } from "@/components/calendar/MonthCalendar";
+import { PHASE_LABELS } from "@/lib/calendar";
 import { rowToActiveFast } from "@/lib/calendar/persistence/active-fast";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";

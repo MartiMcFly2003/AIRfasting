@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { DialogShell, DialogTitle } from "@/components/calendar/DialogPrimitives";
-import { PHASE_LABELS } from "@/components/calendar/MonthCalendar";
+import { PHASE_LABELS } from "@/lib/calendar";
 import type { PhaseBlockName } from "@/lib/calendar";
 import {
   GLOSSARY,

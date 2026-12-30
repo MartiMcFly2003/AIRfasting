@@ -1,7 +1,7 @@
 "use client";
 
 import type { PhaseBlockName } from "@/lib/calendar";
-import { PHASE_LABELS } from "./MonthCalendar";
+import { PHASE_LABELS } from "@/lib/calendar";
 
 export interface PhaseFoodTipPanelProps {
   block: PhaseBlockName;

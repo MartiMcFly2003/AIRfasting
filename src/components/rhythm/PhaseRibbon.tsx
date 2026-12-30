@@ -1,6 +1,6 @@
 "use client";
 
-import { PHASE_LABELS } from "@/components/calendar/MonthCalendar";
+import { PHASE_LABELS } from "@/lib/calendar";
 import type { PhaseBlockName } from "@/lib/calendar";
 import { DAY_FILL } from "./day-colours";
 
