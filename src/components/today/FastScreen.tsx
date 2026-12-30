@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { fastTypeWord, type FastLog } from "@/lib/calendar/fast-plans";
+import { fastTypeWord, type FastLog, type FastType } from "@/lib/calendar/fast-plans";
 import { insertFastLog } from "@/lib/calendar/persistence/fast-logs";
 import { useActiveFast, type ActiveFast } from "@/lib/calendar/use-active-fast";
 import { MAX_PLANNABLE_FAST_HOURS } from "@/lib/calendar/refeed";
@@ -20,16 +20,29 @@ export interface FastScreenProps {
 /**
  * The fasting stages, as the coach defined them.
  *
- * These are a clinical claim and not mine to invent — the thresholds come from the coach's own
- * design, and the screen says "approximate" next to them because when a body crosses each one
- * depends on sleep, the last meal and the person.
+ * These are a clinical claim and not mine to invent — the thresholds are transcribed from the
+ * coach's own design, and the screen says "approximate" next to them because when a body
+ * crosses each one depends on sleep, the last meal and the person.
+ *
+ * They differ by fast type: an air fast, with no water either, moves through the stages
+ * faster than a water fast does. One set applied to both — which is what this was — told an
+ * air faster at hour 13 that they were burning fat when the coach's design puts them in
+ * autophagy. The same screen, lying to half the people reading it.
  */
-const STAGES = [
-  { label: "Glucose", from: 0, to: 12 },
-  { label: "Fat burn", from: 12, to: 16 },
-  { label: "Autophagy", from: 16, to: 24 },
-  { label: "Renewal", from: 24, to: 36 },
-] as const;
+const STAGES_BY_TYPE: Record<FastType, readonly { label: string; from: number; to: number }[]> = {
+  dry: [
+    { label: "Glucose", from: 0, to: 8 },
+    { label: "Fat burn", from: 8, to: 12 },
+    { label: "Autophagy", from: 12, to: 24 },
+    { label: "Renewal", from: 24, to: 36 },
+  ],
+  water: [
+    { label: "Glucose", from: 0, to: 12 },
+    { label: "Fat burn", from: 12, to: 17 },
+    { label: "Autophagy", from: 17, to: 24 },
+    { label: "Renewal", from: 24, to: 36 },
+  ],
+};
 
 const MOODS = ["Light", "Clear", "Tired", "Hungry"] as const;
 
@@ -514,7 +527,7 @@ export function FastScreen({ userId, initialActiveFast, serverNow }: FastScreenP
           <span className="font-accent text-xs text-ink-faint">approximate</span>
         </div>
         <ul className="mt-3 grid grid-cols-4 gap-2">
-          {STAGES.map((stage) => {
+          {STAGES_BY_TYPE[activeFast.fastType].map((stage) => {
             const done = hours >= stage.to;
             const now = hours >= stage.from && hours < stage.to;
             return (
@@ -543,6 +556,18 @@ export function FastScreen({ userId, initialActiveFast, serverNow }: FastScreenP
         <p className="mt-3 font-body text-sm leading-relaxed text-ink-muted">
           When a body crosses each stage depends on sleep, your last meal and you. Treat these as
           a guide, not a measurement.
+        </p>
+      </section>
+
+      {/* The one thing on this screen addressed to the person rather than to their biology.
+          Straight from the coach's design, including the second half: somebody who is told
+          they may stop is far likelier to be able to carry on. */}
+      <section className="rounded-[22px] border border-line bg-surface p-4">
+        <h2 className="font-accent text-xs font-semibold uppercase tracking-[0.2em] text-gold">
+          Breathe
+        </h2>
+        <p className="mt-2 font-body text-base leading-relaxed text-ink">
+          Four in, six out. You can end early at any time.
         </p>
       </section>
 

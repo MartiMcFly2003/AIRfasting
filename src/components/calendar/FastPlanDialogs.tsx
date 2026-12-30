@@ -586,6 +586,12 @@ export function LogActualHoursDialog({
     </DialogShell>
   );
 }
+/** The lengths Divya's design offers on Today, in her order.
+ *
+ *  Separate from DEEP_FAST_HOURS, which is the planning ladder: these are the lengths somebody
+ *  reaches for when they decide to begin right now. 16 is pre-selected because it is where her
+ *  own mock sits and where most people start. */
+const START_FAST_HOURS = [12, 16, 20, 24, 36] as const;
 
 export interface StartFastDialogProps {
   initialFastType?: FastType;
@@ -593,7 +599,7 @@ export interface StartFastDialogProps {
   linkedPlanLabel?: string;
   /** Contextual copy on typical fast durations — informational only, shown to every tier. */
   durationTip?: string;
-  onConfirm: (fastType: FastType) => void;
+  onConfirm: (fastType: FastType, goalHours: number | null) => void;
   onCancel: () => void;
 }
 
@@ -605,12 +611,42 @@ export function StartFastDialog({
   onCancel,
 }: StartFastDialogProps) {
   const [fastType, setFastType] = useState<FastType | null>(initialFastType ?? null);
+  const [goalHours, setGoalHours] = useState<number | null>(16);
+  const [step, setStep] = useState<"form" | "disclaimer">("form");
+
+  // Starting a long air fast clears the same bar as planning one. Without this check the
+  // quickest route to a 36-hour dry fast would also be the only one with no warning on it.
+  function handleStart() {
+    if (!fastType) return;
+    if (fastType === "dry" && goalHours !== null && goalHours >= DRY_DISCLAIMER_THRESHOLD_HOURS) {
+      setStep("disclaimer");
+      return;
+    }
+    onConfirm(fastType, goalHours);
+  }
+
+  if (step === "disclaimer") {
+    return (
+      <DialogShell>
+        <DialogTitle>Extended air fasting</DialogTitle>
+        <DialogBody>
+          {`Air fasts — no food and no water — of ${DRY_DISCLAIMER_THRESHOLD_HOURS} hours or longer are for experienced fasters only. Make sure you've prepared properly beforehand, and follow proper refeeding guidelines afterward — your body needs both to handle a fast this long safely.`}
+        </DialogBody>
+        <div className="mt-5 flex flex-col gap-2">
+          <PrimaryButton onClick={() => fastType && onConfirm(fastType, goalHours)}>
+            I understand, start fast
+          </PrimaryButton>
+          <CancelLink onClick={() => setStep("form")}>Back</CancelLink>
+        </div>
+      </DialogShell>
+    );
+  }
 
   return (
     <DialogShell>
       <DialogTitle>Start a fast</DialogTitle>
       <DialogBody>
-        {linkedPlanLabel ? `This will log against ${linkedPlanLabel}.` : "Choose a type to start tracking now."}
+        {linkedPlanLabel ? `This will log against ${linkedPlanLabel}.` : "Choose a type and a length to start tracking now."}
       </DialogBody>
 
       <div className="mt-4 flex gap-2">
@@ -618,10 +654,53 @@ export function StartFastDialog({
         <FastTypeButton type="dry" selected={fastType === "dry"} onSelect={() => setFastType("dry")} />
       </div>
 
+      {/* A length, not only a type.
+          Without one the fast was stored open-ended, and then the ring on Today had nothing to
+          fill toward while the fasting portal called that same fast "open-ended" — one fast,
+          two different stories about it. Open is still on offer, because fasting with no target
+          is a real choice rather than a missing answer. */}
+      <fieldset className="mt-4">
+        <legend className="font-accent text-xs font-semibold uppercase tracking-[0.2em] text-silver">
+          How long
+        </legend>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {START_FAST_HOURS.map((option) => {
+            const selected = goalHours === option;
+            return (
+              <button
+                key={option}
+                type="button"
+                onClick={() => setGoalHours(option)}
+                aria-pressed={selected}
+                className={`min-w-[56px] flex-1 rounded-lg border px-3 py-2 font-accent text-sm transition-colors ${
+                  selected
+                    ? "border-transparent bg-action text-action-ink"
+                    : "border-ivory/20 text-ivory hover:bg-ivory/10"
+                }`}
+              >
+                {option}h
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => setGoalHours(null)}
+            aria-pressed={goalHours === null}
+            className={`min-w-[56px] flex-1 rounded-lg border px-3 py-2 font-accent text-sm transition-colors ${
+              goalHours === null
+                ? "border-transparent bg-action text-action-ink"
+                : "border-ivory/20 text-ivory hover:bg-ivory/10"
+            }`}
+          >
+            Open
+          </button>
+        </div>
+      </fieldset>
+
       {durationTip && <p className="mt-2 font-body text-xs text-silver">{durationTip}</p>}
 
       <div className="mt-5 flex flex-col gap-2">
-        <PrimaryButton onClick={() => fastType && onConfirm(fastType)} disabled={!fastType}>
+        <PrimaryButton onClick={handleStart} disabled={!fastType}>
           Start
         </PrimaryButton>
         <CancelLink onClick={onCancel}>Cancel</CancelLink>

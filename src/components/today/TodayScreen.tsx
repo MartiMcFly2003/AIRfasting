@@ -285,8 +285,14 @@ export function TodayScreen({
   const { activeFast, elapsedMs, start, syncError } = useActiveFast(userId, initialActiveFast, serverNow);
   const hour = new Date().getHours();
 
-  const goalHours = activeFast && nextPlan?.plannedHours ? Number(nextPlan.plannedHours) : 16;
-  const progress = activeFast ? elapsedMs / (goalHours * 3600_000) : null;
+  // The running fast's own goal, not the next plan's.
+  //
+  // Reading it off nextPlan meant an unplanned fast — which has no plan to read — fell back to
+  // a hard-coded 16 hours and filled the ring against a number nobody chose, while the fasting
+  // portal, looking at the very same fast, called it open-ended and drew no progress at all.
+  // An open-ended fast now fills nothing here either: the clock runs, the circle waits.
+  const goalHours = activeFast?.goalHours ?? null;
+  const progress = activeFast && goalHours ? elapsedMs / (goalHours * 3600_000) : null;
   const { h, m, s } = elapsedParts(elapsedMs);
   // A nourish day only overrides the ring when nothing is actually running: somebody who
   // started a fast anyway is shown their fast, not a word telling them they are not doing it.
@@ -379,10 +385,10 @@ export function TodayScreen({
         {/* Starting a fast happens here now, not under the calendar.
 
             The unplanned path is the one that matters: somebody decides at four in the
-            afternoon, with nothing in the calendar for today. StartFastDialog takes the type,
-            the fast begins with a null planId, and ending it on /fast writes a fast_log like
-            any other — which is how it turns up on the rhythm grid without ever having been
-            planned there.
+            afternoon, with nothing in the calendar for today. StartFastDialog takes the type and
+            a length, the fast begins with a null planId, and ending it on /fast writes a
+            fast_log like any other — which is how it turns up on the rhythm grid without ever
+            having been planned there.
 
             Starting does not navigate. The ring on this screen goes live, which is the same
             thing the tracker under the calendar used to do; being thrown onto another screen
@@ -442,8 +448,8 @@ export function TodayScreen({
       {startDialogOpen && (
         <StartFastDialog
           durationTip={durationTip ?? undefined}
-          onConfirm={(fastType) => {
-            void start(fastType, null, null);
+          onConfirm={(fastType, hours) => {
+            void start(fastType, null, hours);
             setStartDialogOpen(false);
           }}
           onCancel={() => setStartDialogOpen(false)}
